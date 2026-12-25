@@ -12,6 +12,6 @@ Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou
 
 ## Utilisation
 
-Ouvrir `index.html`, écrire un prénom, puis toucher « Copier le lien ». Le prénom est contenu dans le lien (`#pour-Marie`).
+Ouvrir `index.html`, écrire un prénom, puis toucher « Copier le lien » (ou « Partager » sur téléphone). Le prénom est contenu dans le lien (`#pour-Marie`).
 
 Aucune installation : une page HTML et trois images dans `img/`.

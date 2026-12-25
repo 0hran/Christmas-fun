@@ -25,7 +25,7 @@ button:hover{background:#f3dfe3}
 form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}
 label{display:grid;gap:4px;text-align:left;font-size:15px;flex:0 1 240px}
 input{width:100%}#copy{flex:none}
-form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding:0 16px;background:var(--snow)}#out{max-width:400px;margin:0 auto;padding-top:12px}#lien{font-weight:500;font-size:16px;-webkit-user-select:all;user-select:all}
+form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding:0 16px;background:var(--snow)}#out:not([hidden]){max-width:400px;margin:0 auto;padding-top:12px;display:flex;gap:8px;align-items:center}#envoi{flex:none}#lien{flex:1;padding:8px 12px;border:2px dashed #c9a3ab;border-radius:8px;background:#fff;font-size:15px;line-height:1.35;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
 #dit{text-align:center;font-size:15px}#dit:not(:empty){padding:8px 0 2px}
 #st{min-height:1.5em;margin:6px auto 0;font-size:15px;overflow-wrap:anywhere;max-width:32em}
 @media(max-height:480px){header{padding-top:10px}#st{margin-top:0}}
@@ -33,7 +33,7 @@ form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding
 <div id="stage"><canvas id="globe" role="img" aria-label="Ville de bord de mer sous la neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><div id="st" role="status"></div></header>
 </div>
-<form id="edit"><div class="row"><label for="name">Prénom à afficher<input id="name" maxlength="24" autocomplete="off" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div><div id="pop"><div id="out" hidden><input id="lien" readonly aria-label="Lien de la carte"></div><div id="dit" role="status"></div></div></form>
+<form id="edit"><div class="row"><label for="pour">Prénom à afficher<input id="pour" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div><div id="pop"><div id="out" hidden><div id="lien"></div><button type="button" id="envoi" hidden>Partager</button></div><div id="dit" role="status"></div></div></form>
 </main>
 <script>{
 const BASE='';
@@ -504,25 +504,29 @@ if(touch){
 }
 
 /* Personnalisation */
-function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;setName(p?dec(h.slice(5)):$('name').value)}
-$('name').addEventListener('input',e=>{setName(e.target.value);$('out').hidden=true;$('dit').textContent='';$('copy').textContent='Copier le lien';self.claude?.hot?.snapshot(()=>({name:$('name').value}))});
-$('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('dit').textContent="Écris d'abord un prénom.";$('name').focus();return}
-  const L=$('lien');L.value=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name);$('out').hidden=false;
-  /* deux méthodes de copie, car certains navigateurs bloquent l'une ou l'autre */
-  let done=false;const pick=()=>{L.focus({preventScroll:true});L.select();L.setSelectionRange(0,L.value.length)};
-  pick();try{done=document.execCommand('copy')}catch{}
-  try{await navigator.clipboard.writeText(L.value);done=true}catch{}
+function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;setName(p?dec(h.slice(5)):$('pour').value)}
+$('pour').addEventListener('input',e=>{setName(e.target.value);$('out').hidden=true;$('dit').textContent='';$('copy').textContent='Copier le lien';self.claude?.hot?.snapshot(()=>({name:$('pour').value}))});
+$('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('dit').textContent="Écris d'abord un prénom.";$('pour').focus();return}
+  const L=$('lien'),url=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name);L.textContent=url;$('out').hidden=false;$('envoi').hidden=!navigator.share;
+  /* deux méthodes de copie, car certains navigateurs bloquent l'une ou l'autre. Le lien est du texte, pas un champ :
+     sur Android, un appui long y propose « Copier » et non le remplissage automatique. */
+  document.activeElement?.blur();
+  let done=false;const pick=()=>{const q=getSelection(),g=document.createRange();g.selectNodeContents(L);q.removeAllRanges();q.addRange(g)};
+  const put=e=>{e.clipboardData.setData('text/plain',url);e.preventDefault()};document.addEventListener('copy',put);
+  pick();try{done=document.execCommand('copy')}catch{}document.removeEventListener('copy',put);
+  try{await navigator.clipboard.writeText(url);done=true}catch{}
   if(done){$('copy').textContent='Lien copié';$('dit').textContent=`Lien pour ${name} copié, colle-le où tu veux.`}
-  else{pick();$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}});
+  else{pick();$('dit').textContent=navigator.share?'Touche « Partager », ou appuie longtemps sur le lien.':'Appuie longtemps sur le lien, puis choisis « Copier ».'}});
+$('envoi').addEventListener('click',async()=>{try{await navigator.share({title:'Joyeux Noël '+name,url:$('lien').textContent})}catch(e){if(e.name!=='AbortError'){$('envoi').hidden=true;$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}}});
 addEventListener('hashchange',route);
-self.claude?.hot?.ready?.(d=>{if(d?.name){$('name').value=d.name;route()}});
+self.claude?.hot?.ready?.(d=>{if(d?.name){$('pour').value=d.name;route()}});
 route();document.fonts?.load('400 40px "Caveat Brush"').then(()=>{hidden.key='';prepare();if(calm)draw(0)}).catch(()=>{});
 if(!touch){say("Un message est caché dans la mer : attends qu'elle gèle.");setTimeout(()=>say(''),14000)}
 if(!calm)run();
 /* Une version plus récente est en ligne : on remplace la copie gardée par le navigateur, une seule fois */
 if(location.protocol==='https:'||location.hostname==='localhost')(async()=>{
   const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),m=h.ok&&h.headers.get('last-modified');
-  if(!m||Date.parse(m)-Date.parse(document.lastModified)<2000||$('name').value)return;
+  if(!m||Date.parse(m)-Date.parse(document.lastModified)<2000||$('pour').value)return;
   if(sessionStorage.getItem('maj')===m)return;
   sessionStorage.setItem('maj',m);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()
 })().catch(()=>{});
