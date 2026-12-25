@@ -96,7 +96,19 @@ let W=0,H=0,WL=0,acc=calm?.7:0,idle=0,bg=null,near=null,far=null,seaTex=null;
 const wake=()=>{idle=0;if(calm){calm=false;run()}};
 const img=n=>{const i=new Image();i.src='img/'+n+'.webp';i.onload=()=>size();return i};
 const photo=img('menton'),iNear=img('neige-toits'),iFar=img('neige-loin'),ok=i=>i.complete&&i.naturalWidth;
-const sky=Array.from({length:320},()=>({x:Math.random(),y:Math.random(),z:Math.random()**1.6*.9+.35,p:rnd(0,T),vx:0,vy:0}));
+/* Flocons à toutes les distances : z = proximité (taille, vitesse, flou). k : 0 point, 1 point lumineux, 2 cristal, 3 étoile, 4 flou au premier plan */
+const sky=Array.from({length:330},(_,i)=>{const u=i/330,k=u<.64?0:u<.83?1:u<.895?2:u<.93?3:4,q=Math.random();
+  return{x:Math.random(),y:Math.random(),k,z:k===0?.3+q*q*.75:k===1?.45+q**1.6*1.1:k===2?.5+q**2*1.9:k===3?.5+q*.7:1.5+q*q*2.2,p:rnd(0,T),a:rnd(0,T),w:rnd(-.9,.9),m:i%3,vx:0,vy:0}});
+const flake=(()=>{const S=[],make=(n,f)=>{const k=document.createElement('canvas');k.width=k.height=n;const g=k.getContext('2d');g.translate(n/2,n/2);f(g,n/2);S.push(k)};
+  const halo=(g,q,L)=>{const G=g.createRadialGradient(0,0,0,0,0,q);L.forEach(([o,a])=>G.addColorStop(o,`rgba(255,255,255,${a})`));g.fillStyle=G;g.fillRect(-q,-q,2*q,2*q)};
+  make(48,(g,q)=>halo(g,q,[[0,1],[.22,.98],[.4,.45],[1,0]])); /* point lumineux */
+  make(64,(g,q)=>halo(g,q,[[0,.62],[.55,.5],[.8,.2],[1,0]])); /* flou */
+  make(72,(g,q)=>{halo(g,q*.6,[[0,.5],[1,0]]);g.fillStyle='#fff';g.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2;g.lineTo(Math.cos(a)*q*.92,Math.sin(a)*q*.92);g.lineTo(Math.cos(a+Math.PI/4)*q*.2,Math.sin(a+Math.PI/4)*q*.2)}g.fill()}); /* étoile */
+  const arms=[[[.38,.3],[.64,.24]],[[.3,.2],[.52,.34],[.76,.16]],[[.55,.36]]];
+  for(const B of arms)make(112,(g,q)=>{g.strokeStyle='#fff';g.lineCap='round';g.shadowColor='rgba(255,255,255,.7)';g.shadowBlur=5;
+    for(let i=0;i<6;i++){g.save();g.rotate(i*Math.PI/3);g.lineWidth=5.4;g.beginPath();g.moveTo(0,0);g.lineTo(q*.86,0);g.stroke();g.lineWidth=4.2;g.beginPath();for(const[o,l]of B)for(const e of[-1,1]){g.moveTo(q*o,0);g.lineTo(q*(o+l*.62),e*q*l*.9)}g.stroke();g.restore()}
+    g.lineWidth=3.6;g.beginPath();for(let i=0;i<=6;i++)g.lineTo(Math.cos(i*Math.PI/3)*q*.2,Math.sin(i*Math.PI/3)*q*.2);g.stroke()});
+  return S})();
 /* L'eau. Au repos : une surface plane de volume constant (phi = direction du bas).
    Dès que ça bouge : un vrai fluide (méthode FLIP), des milliers de particules dans un verre qui a la forme de l'écran. */
 let phi=0,om=0,lvl=0,snap=false,clock=0,still=1,quietT=1,rawX=0,rawY=1,stir=null;
@@ -108,7 +120,7 @@ function fill(){ /* remplit le verre jusqu'au niveau, dans le sens de la pesante
   const P=[],dx=Math.sin(phi),dy=Math.cos(phi);let odd=0;
   for(let y=1+R;y<ny-1-R*.9;y+=R*1.76,odd^=1)for(let x=1+R+odd*R;x<nx-1-R*.9;x+=2*R){const X=(x-1)*F.hx-W/2,Y=(y-1)*F.hy-H/2,d=X*dx+Y*dy-lvl;if(d>-F.hy*.85)P.push([x,y,Math.max(0,Math.min(1,d/(H*.38)))])}
   const n=F.n=P.length;for(const k of['x','y','u','v','c','f','j','i','w','ox','oy'])F[k]=new Float32Array(n);F.sorted=new Int32Array(n);
-  P.forEach((p,i)=>{F.x[i]=p[0];F.y[i]=p[1];F.c[i]=p[2];F.j[i]=rnd(-.2,.2)});F.calm=0;F.id=new Int32Array(n).fill(-1);F.broken=false;F.epoch=0;F.mean=0;F.tick=0;F.speed=0;F.pile=new Float32Array(72);F.top=new Float32Array(72);F.gi=new Float32Array(m);F.gc=new Float32Array(m);F.bx=Math.sin(phi);F.by=Math.cos(phi);F.lx=F.bx;F.ly=F.by;plates();
+  P.forEach((p,i)=>{F.x[i]=p[0];F.y[i]=p[1];F.c[i]=p[2];F.j[i]=rnd(-.2,.2)});F.calm=0;F.id=new Int32Array(n).fill(-1);F.broken=false;F.epoch=0;F.mean=0;F.tick=0;F.speed=0;F.pile=new Float32Array(72);F.fr=new Float32Array(72);F.ang=phi;F.lv=lvl;F.jag=Float32Array.from({length:260},()=>Math.random());F.top=new Float32Array(72);F.gi=new Float32Array(m);F.gc=new Float32Array(m);F.bx=Math.sin(phi);F.by=Math.cos(phi);F.lx=F.bx;F.ly=F.by;plates();
   F.gw=a*2+3;F.gh=b*2+3;F.fld=new Float32Array(F.gw*F.gh);F.fc=new Float32Array(F.gw*F.gh);F.ff=new Float32Array(F.gw*F.gh);
   /* près des parois, il manque des voisines : on compense */
   const Rk=2.7,side=(k,g)=>{let a=0,b=0;for(let q=-3;q<=3;q+=.25){const w=Math.max(0,1-q*q/Rk/Rk)**2;b+=w;if(k+q>=1.2&&k+q<=g-2.2)a+=w}return Math.max(.42,a/b)};
@@ -155,18 +167,21 @@ function fluid(dt,ax,ay){
 /* La glace, c'est l'eau elle-même : chaque particule porte sa part de gel (i), sa neige (w) et le numéro de sa plaque (id) */
 const PX=7,PY=5.2,EP=1;
 function plates(){F.pw=Math.ceil(F.nx/PX)+1;F.ph=Math.ceil(F.ny/PY)+1;const K=F.K=F.pw*F.ph;F.sx=new Float32Array(K);F.sy=new Float32Array(K);for(let k=0;k<K;k++){F.sx[k]=(k%F.pw+rnd(.12,.88))*PX;F.sy[k]=(Math.floor(k/F.pw)+rnd(.12,.88))*PY}
-  const m=K*EP;for(const k of['qn','qx','qy','rx','ry','qu','qv','qs','qc','qi','qw','cx','cy','an'])F[k]=new Float32Array(m);F.old=[];F.knit=1;F.shade=Float32Array.from({length:m},()=>Math.random())}
+  const m=K*EP;for(const k of['qn','qx','qy','rx','ry','qu','qv','qs','qc','qi','qw','cx','cy','an','dp'])F[k]=new Float32Array(m);F.old=[];F.knit=1;F.shade=Float32Array.from({length:m},()=>Math.random())}
 function plateAt(x,y){const a=Math.floor(x/PX),b=Math.floor(y/PY);let best=1e9,id=0;for(let j=Math.max(0,b-1);j<=Math.min(F.ph-1,b+1);j++)for(let i=Math.max(0,a-1);i<=Math.min(F.pw-1,a+1);i++){const k=j*F.pw+i,d=(F.sx[k]-x)**2+((F.sy[k]-y)*1.25)**2;if(d<best){best=d;id=k}}return F.epoch%EP*F.K+id}
 function crack(){ /* la banquise se rompt : chaque plaque devient un glaçon rigide */
   F.broken=true;F.txt=hidden.I?{i:hidden.i,I:hidden.I}:null;const{n,i:ice,id,x,y,ox,oy,qn,qx,qy}=F;qn.fill(0);qx.fill(0);qy.fill(0);
   for(let k=0;k<n;k++)if(id[k]>=0){qn[id[k]]++;qx[id[k]]+=x[k];qy[id[k]]+=y[k]}
   for(let k=0;k<n;k++)if(id[k]>=0){const p=id[k];ox[k]=x[k]-qx[p]/qn[p];oy[k]=y[k]-qy[p]/qn[p]}
-  for(let p=0;p<qn.length;p++)if(qn[p]){F.cx[p]=qx[p]/qn[p];F.cy[p]=qy[p]/qn[p];F.an[p]=0}
+  for(let p=0;p<qn.length;p++)if(qn[p]){F.cx[p]=qx[p]/qn[p];F.cy[p]=qy[p]/qn[p];F.an[p]=0;F.dp[p]=clamp(depth((F.cx[p]-1)*F.hx,(F.cy[p]-1)*F.hy)/Math.max(60,thick()))}
   /* la neige posée retombe dans l'eau */
   for(let k=0;k<n;k++){const q=Math.min(71,Math.floor((x[k]-1)/F.a*72));if(F.pile[q]>1&&y[k]<F.top[q]+2.2){F.w[k]=1;F.f[k]=Math.max(F.f[k],.35)}}
-  F.pile.fill(0)}
+  F.fr.fill(0);F.pile.fill(0)}
 function knit(){ /* les glaçons se ressoudent en une nouvelle banquise, sans bouger */
-  F.old=polys();F.knit=0;F.broken=false;for(let k=0;k<F.n;k++)F.id[k]=F.i[k]>.4?plateAt(F.x[k],F.y[k]):-1}
+  F.old=polys();F.knit=0;F.broken=false;F.ang=phi;F.lv=lvl;const{fr}=F;fr.fill(0);if(F.mean<.04)return;
+  /* l'épaisseur de départ : la glace qui flotte dans chaque colonne */
+  const per=(H-WL)*W/F.n/(span()/NF),m=thick();for(let k=0;k<F.n;k++)if(F.i[k]>.4)fr[column((F.x[k]-1)*F.hx,(F.y[k]-1)*F.hy)]+=per;
+  for(let e=0;e<6;e++)for(let q=0;q<NF;q++)fr[q]=(fr[q]*2+fr[Math.max(0,q-1)]+fr[Math.min(NF-1,q+1)])/4;for(let q=0;q<NF;q++)fr[q]=Math.min(m,Math.max(16,fr[q]*.8))}
 function floes(dt){ /* glaçons : on ramène chaque plaque à sa forme, en gardant élan et rotation */
   const{n,id,x,y,u,v,ox,oy,qn,qx,qy,rx,ry,qu,qv,qs,qc,qi,qw}=F;for(const A of[qn,qx,qy,rx,ry,qu,qv,qs,qc,qi,qw])A.fill(0);
   for(let k=0;k<n;k++){const p=id[k];if(p<0)continue;qn[p]++;qx[p]+=x[k];qy[p]+=y[k];rx[p]+=ox[k];ry[p]+=oy[k];qu[p]+=u[k];qv[p]+=v[k]}
@@ -180,18 +195,22 @@ function loose(){const{nx,ny,gc}=F,m=nx*ny,tag=F.tag&&F.tag.length===m?F.tag:(F.
   for(let s=0;s<m;s++){if(!gc[s]||tag[s])continue;id++;let sum=0;st.push(s);tag[s]=id;while(st.length){const k=st.pop();sum+=gc[k];const a=k%nx,b=(k/nx)|0;for(let j=Math.max(0,b-1);j<=Math.min(ny-1,b+1);j++)for(let i=Math.max(0,a-1);i<=Math.min(nx-1,a+1);i++){const q=j*nx+i;if(gc[q]&&!tag[q]){tag[q]=id;st.push(q)}}}if(sum>best){best=sum;main=id}}
   F.loose=0;for(let k=0;k<F.n;k++)if(tag[(F.y[k]|0)*nx+(F.x[k]|0)]!==main){F.loose++;F.i[k]=0;F.id[k]=-1}
   if(F.loose&&F.calm<9)quietT=0}
-function freeze(dt){ /* le gel part des flocons posés et gagne de proche en proche */
-  const{n,nx,ny,x,y,i:ice,w,id,gi,gc}=F,cold=F.calm>1.6&&F.speed<10,hot=F.broken&&!cold;m0=WL/F.hy,m1=hidden.i?(hidden.i.y+hidden.i.bh/2)/F.hy+3.5:0;gi.fill(0);gc.fill(0);
-  for(let k=0;k<n;k++){const q=(y[k]|0)*nx+(x[k]|0);gi[q]+=ice[k];gc[q]++}
-  if(!F.broken)loose();
-  /* à l'envers, la surface gelée se referme en une plaque continue, où le sable peut se poser */
-  const sheet=cold&&Gy<-.5&&F.mean>.04,sp=Math.sin(phi),cp=Math.cos(phi);
-  let sum=0;for(let k=0;k<n;k++){const a=x[k]|0,b=y[k]|0;let p=0,q=0;for(let j=b-1;j<=b+1;j++)for(let i=a-1;i<=a+1;i++){const c1=j*nx+i;p+=gi[c1];q+=gc[c1]}const near=q?p/q:0;
-    if(sheet&&((x[k]-1)*F.hx-W/2)*sp+((y[k]-1)*F.hy-H/2)*cp-lvl<F.hy*4.5)ice[k]=Math.min(1,ice[k]+dt*1.1);
-    if(cold){if(near>.1||ice[k]>.05)ice[k]=Math.min(1,ice[k]+dt*(.12+near*1.15)*(.75+F.j[k]*2)*(y[k]>m0&&y[k]<m1?1:Math.max(0,Math.min(1,(.56-F.mean)*7))));w[k]=Math.max(0,w[k]-dt*.12)}
-    else{w[k]=Math.max(0,w[k]-dt*(hot?.45:.25));if(hot||ice[k]<.5)ice[k]=Math.max(0,ice[k]-dt*(.09+.3*(1-near)))}
-    if(!F.broken&&id[k]>=0&&Math.hypot(F.sx[id[k]]-x[k],F.sy[id[k]]-y[k])>11)id[k]=-1;
-    if(ice[k]>.5){if(id[k]<0){id[k]=plateAt(x[k],y[k]);if(F.broken){id[k]=-1;ice[k]=.45}}}else if(ice[k]<.3)id[k]=-1;sum+=ice[k]}
+/* La nappe : une seule glace, qui part de la surface et descend. fr = épaisseur par colonne, dans le repère où elle s'est formée (ang, lv). */
+const NF=72,span=()=>W*Math.abs(Math.cos(F.ang))+H*Math.abs(Math.sin(F.ang)),depth=(X,Y)=>(X-W/2)*Math.sin(F.ang)+(Y-H/2)*Math.cos(F.ang)-F.lv,column=(X,Y)=>clamp((((X-W/2)*Math.cos(F.ang)-(Y-H/2)*Math.sin(F.ang))/span()+.5)*NF|0,0,NF-1);
+function thick(){const b=(H*Math.abs(Math.cos(F.ang))+W*Math.abs(Math.sin(F.ang)))/2-F.lv;return Math.abs(F.ang)<.35&&hidden.i?Math.min(b*.86,hidden.i.y+hidden.i.bh/2-WL+30):b*.7}
+function freeze(dt){
+  const{n,nx,ny,x,y,i:ice,w,id,gc,fr,broken}=F,cold=F.calm>1.6&&F.speed<10,hot=broken&&!cold;gc.fill(0);
+  for(let k=0;k<n;k++)gc[(y[k]|0)*nx+(x[k]|0)]++;
+  if(!broken)loose();
+  let any=false;for(let q=0;q<NF;q++)if(fr[q]>0)any=true;
+  if(!any){F.ang=phi;F.lv=lvl}
+  else if(cold&&!broken){const m=thick(),o=fr.slice();for(let q=0;q<NF;q++){const l=o[Math.max(0,q-1)],g=o[Math.min(NF-1,q+1)];if(o[q]>0||l>5||g>5)fr[q]=Math.min(m,Math.max(fr[q],.5)+dt*(3.4+Math.max(0,m-o[q])*.07)*(.75+F.jag[q*3]*.5)+((l+g)/2-o[q])*Math.min(.5,dt*1.4))}}
+  let sum=0;for(let k=0;k<n;k++){
+    if(broken){w[k]=Math.max(0,w[k]-dt*(hot?.45:.2));if(hot)ice[k]=Math.max(0,ice[k]-dt*(id[k]<0?.4:.1))}
+    else{const X=(x[k]-1)*F.hx,Y=(y[k]-1)*F.hy,q=fr[column(X,Y)];w[k]=Math.max(0,w[k]-dt*.16);
+      ice[k]=q>1&&depth(X,Y)<q-F.hy*.4?Math.min(1,ice[k]+dt*2.5):Math.max(0,ice[k]-dt*.7);
+      if(id[k]>=0&&Math.hypot(F.sx[id[k]]-x[k],F.sy[id[k]]-y[k])>11)id[k]=-1}
+    if(ice[k]>.5){if(id[k]<0&&!broken)id[k]=plateAt(x[k],y[k])}else if(ice[k]<.3)id[k]=-1;sum+=ice[k]}
   F.mean=sum/n;
   /* niveau de la surface par colonne, pour y poser la neige */
   const N=72,R0=F.a/N;F.top.fill(1e3);const sea=new Float32Array(nx);for(let a=0;a<nx;a++){let j=ny-2,gap=0;for(;j>0&&gap<3;j--)gap=gc[j*nx+a]?0:gap+1;sea[a]=gap<3?0:j+gap}
@@ -201,8 +220,8 @@ function freeze(dt){ /* le gel part des flocons posés et gagne de proche en pro
 /* un flocon touche l'eau : il flotte et fond, ou il amorce le gel, ou il s'entasse sur la glace */
 let rings=[];
 function land(f){const X=f.x*W/F.hx+1,Y=f.y*H/F.hy+1;let b=1e9,k=-1;for(let i=0;i<F.n;i++){const d=(F.x[i]-X)**2+(F.y[i]-Y)**2;if(d<b){b=d;k=i}}if(k<0||b>6)return;
-  if(F.i[k]>.55&&!F.broken){if(Math.abs(phi)<.3){const q=Math.max(0,Math.min(71,Math.floor(f.x*72)));for(let j=-2;j<=2;j++)if(q+j>=0&&q+j<72)F.pile[q+j]=Math.min(17+20*storm.k,F.pile[q+j]+f.z*(1-Math.abs(j)*.3))}F.w[k]=1}
-  else{F.w[k]=1;if(F.calm>1&&F.speed<12)F.i[k]=Math.min(1,F.i[k]+.4);if(F.speed<14&&rings.length<40)rings.push({x:f.x*W,y:f.y*H,a:1,q:f.z})}}
+  if(F.i[k]>.55&&!F.broken){if(Math.abs(phi)<.3){const q=Math.max(0,Math.min(71,Math.floor(f.x*72)));for(let j=-2;j<=2;j++)if(q+j>=0&&q+j<72)F.pile[q+j]=Math.min(17+20*storm.k,F.pile[q+j]+Math.min(1.1,f.z)*(1-Math.abs(j)*.3))}F.w[k]=1}
+  else{F.w[k]=1;if(F.calm>1&&F.speed<12&&!F.broken){const q=column(f.x*W,f.y*H);for(let j=-1;j<=1;j++)if(q+j>=0&&q+j<NF)F.fr[q+j]=Math.max(F.fr[q+j],j?1.5:3)}if(F.speed<14&&rings.length<40)rings.push({x:f.x*W,y:f.y*H,a:1,q:Math.min(1.2,f.z)})}}
 const inWater=(X,Y)=>{if(!F.n)return false;const a=Math.round(X*W/F.hx*2+1),b=Math.round(Y*H/F.hy*2+1);return a>=0&&b>=0&&a<F.gw&&b<F.gh&&F.fld[b*F.gw+a]>1.05};
 /* surface lissée des gouttes : champ de densité puis contour */
 function surface(){
@@ -288,8 +307,8 @@ function world(dt,t){
   sand(dt,t,wx,wy);
   /* la neige tombe du ciel, vers le vrai sol ; à l'envers, elle s'arrête : c'est le sable qui tombe */
   for(const f of sky){if(f.off){if(wy<-.5||Math.random()>dt*1.3)continue;f.off=false}const v=62*f.z+14,k=1-Math.exp(-dt*2.2);f.vx+=(wx*v+wy*storm.wind*f.z+Math.sin(t*.9+f.p)*9-f.vx)*k+ax0*dt*f.z*.12;f.vy+=(wy*v-wx*storm.wind*f.z-f.vy)*k;
-    const wet=inWater(f.x,f.y);f.x+=f.vx*dt/W;f.y+=f.vy*dt/H;f.x-=Math.floor(f.x);
-    const hitW=!wet&&f.y>0&&f.y<1&&inWater(f.x,f.y);if(hitW)land(f);
+    f.a+=f.w*dt;const ahead=f.z>1.45,wet=!ahead&&inWater(f.x,f.y);f.x+=f.vx*dt/W;f.y+=f.vy*dt/H;f.x-=Math.floor(f.x);
+    const hitW=!ahead&&!wet&&f.y>0&&f.y<1&&inWater(f.x,f.y);if(hitW)land(f);
     if(wet||hitW||f.y>1.03||f.y<-.04){const o=f.y>1.03||f.y<-.04;if(wy<-.5){f.off=true;f.y=-.03;continue}if(Math.abs(wy)>=Math.abs(wx)){f.y=wy>0?-.03:1.02;f.x=Math.random()}else{f.x=wx>0?.001:.999;f.y=Math.random()}f.vx=wx*20;f.vy=wy*20}}
 }
 let ax0=0,ay0=0;
@@ -395,7 +414,15 @@ function weather(dt,t){
   const dark=cover()>.03&&!storm.v;if(dark!==storm.dark){storm.dark=dark;$('st').style.cssText=dark?'color:#12385a;text-shadow:0 0 6px #fff':''}}
 function blizzard(part){const k=storm.k;if(k<=.02)return;const n=Math.floor(gale.length*k**1.2*part*(F.slow?.5:1));c.strokeStyle=part<1?'#dfeaf5':'#fff';c.lineCap='round';
   for(const[lo,hi,q,al]of[[0,.55,1.3,.7],[.55,.95,2.4,.8],[.95,9,4.6,.62]]){c.beginPath();for(let i=0;i<n;i++){const f=gale[i];if(f.z<lo||f.z>=hi)continue;const x=f.x*W,y=f.y*H;c.moveTo(x,y);c.lineTo(x-f.vx*.016-.1,y-f.vy*.016)}c.lineWidth=q;c.globalAlpha=al;c.stroke()}c.globalAlpha=1}
-function flakes(front){c.fillStyle='#fff';c.beginPath();for(const f of sky)if(!f.off&&f.z>.85===front){const q=f.z*(front?2.5:2.1);c.moveTo(f.x*W+q,f.y*H);c.arc(f.x*W,f.y*H,q,0,T)}c.globalAlpha=.92;c.fill();c.globalAlpha=1}
+function flakes(front){
+  c.fillStyle='#fff';c.globalAlpha=.9;c.beginPath();for(const f of sky)if(!f.off&&f.k===0&&f.z>.62===front){const q=f.z*1.9;c.moveTo(f.x*W+q,f.y*H);c.arc(f.x*W,f.y*H,q,0,T)}c.fill();
+  /* du plus lointain au plus proche */
+  for(const f of near3)if(!f.off&&f.z>.95===front){const x=f.x*W,y=f.y*H;
+    if(f.k===1){const q=f.z*7;c.globalAlpha=.95;c.drawImage(flake[0],x-q,y-q,2*q,2*q)}
+    else if(f.k===4){const q=f.z*8.5;c.globalAlpha=.5;c.drawImage(flake[1],x-q,y-q,2*q,2*q)}
+    else{const q=f.k===3?f.z*9:f.z*10.5;c.save();c.translate(x,y);c.rotate(f.a);if(f.k===2)c.scale(1,.45+.55*Math.abs(Math.cos(f.a*.8+f.p)));c.globalAlpha=f.k===3?.55+.4*Math.sin(clock*2.4+f.p):f.z>1.5?.8:.95;c.drawImage(flake[f.k===3?2:3+f.m],-q,-q,2*q,2*q);c.restore()}}
+  c.globalAlpha=1}
+const near3=sky.filter(f=>f.k).sort((p,q)=>p.z-q.z);
 let shape=null;
 /* contour de chaque plaque : enveloppe convexe de ses gouttes, un peu élargie */
 function polys(){const hx=F.hx,hy=F.hy,G=new Map(),out=[];for(let i=0;i<F.n;i++)if(F.id[i]>=0){let g=G.get(F.id[i]);if(!g)G.set(F.id[i],g=[]);g.push(i)}
@@ -404,10 +431,32 @@ function polys(){const hx=F.hx,hy=F.hy,G=new Map(),out=[];for(let i=0;i<F.n;i++)
     const h=[...half(P),...half([...P].reverse())];let X=0,Y=0,m=0,sn=0;for(const q of h){X+=q[0]/h.length;Y+=q[1]/h.length}for(const i of g){m+=F.i[i];sn+=F.w[i]}m/=g.length;sn=Math.min(1,sn/g.length*2);
     const path=new Path2D();h.forEach((q,i)=>{const a=q[0]-X,b=q[1]-Y,l=Math.hypot(a,b)||1,k=1+hx*.3/l;i?path.lineTo(X+a*k,Y+b*k):path.moveTo(X+a*k,Y+b*k)});path.closePath();
     const z=F.shade[id],l=v=>Math.round(v+(255-v)*sn*.6),A=P[0],B=P[P.length>>1];
-    out.push({id,m,path,col:`rgb(${l(186+z*34)},${l(218+z*20)},${l(236+z*11)})`,cut:g.length>7?[A[0]+(B[0]-A[0])*.25,A[1]+(B[1]-A[1])*.25,A[0]+(B[0]-A[0])*.7,A[1]+(B[1]-A[1])*.7]:null})}
+    out.push({id,m,path,col:`rgb(${l(206+z*16-F.dp[id]*66)},${l(232+z*10-F.dp[id]*38)},${l(238+z*8-F.dp[id]*12)})`,cut:g.length>7?[A[0]+(B[0]-A[0])*.25,A[1]+(B[1]-A[1])*.25,A[0]+(B[0]-A[0])*.7,A[1]+(B[1]-A[1])*.7]:null})}
   return out}
+/* matière de la glace : grandes veines verticales, rayures fines, bulles */
+let veins=null;
+function grainIce(){const w=512,h=256,k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),im=g.createImageData(w,h),d=im.data,A=noise(w,h,14,1,3),B=noise(w,h,5,3,5);
+  for(let i=0;i<w*h;i++){const v=(A[i]-.5)*2.4+(B[i]-.5)*.9,l=v>0;d[i*4]=l?240:40;d[i*4+1]=l?252:112;d[i*4+2]=l?255:160;d[i*4+3]=clamp(Math.abs(v)*.62)*(l?150:105)}
+  g.putImageData(im,0,0);
+  for(let i=0;i<34;i++){const x=rnd(0,w),y=rnd(-20,h*.7),b=rnd(5,17),l=rnd(60,190),G=g.createLinearGradient(0,y,0,y+l);G.addColorStop(0,'rgba(70,140,175,0)');G.addColorStop(.5,'rgba(70,140,175,.17)');G.addColorStop(1,'rgba(70,140,175,0)');g.fillStyle=G;g.beginPath();g.moveTo(x-b*.2,y);g.lineTo(x+b,y+l);g.lineTo(x-b,y+l);g.fill()}
+  g.lineCap='round';for(let i=0;i<130;i++){g.strokeStyle=`rgba(255,255,255,${rnd(.08,.34)})`;g.lineWidth=rnd(.4,.9);const x=rnd(0,w),y=rnd(0,h),a=rnd(-.5,.5)+(Math.random()<.7?Math.PI/2:0),l=rnd(8,38);g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+Math.cos(a)*l*.5+rnd(-3,3),y+Math.sin(a)*l*.5,x+Math.cos(a)*l,y+Math.sin(a)*l);g.stroke()}
+  for(let i=0;i<210;i++){g.fillStyle=`rgba(255,255,255,${rnd(.2,.75)})`;g.beginPath();g.arc(rnd(0,w),rnd(0,h),rnd(.4,1.5),0,T);g.fill()}
+  return k}
+/* dessine la nappe gelée et rend son contour (dans l'écran) */
+function nappe(p){const{fr,jag}=F;let mx=0;for(const v of fr)if(v>mx)mx=v;if(mx<1)return null;veins??=grainIce();
+  const L=span(),n=Math.max(40,Math.min(240,Math.round(L/6))),co=Math.cos(F.ang),si=Math.sin(F.ang),up=F.lv-Math.max(W,H),P=[],at=u=>{const q=clamp(u*NF-.5,0,NF-1),a=q|0;return fr[a]+(fr[Math.min(NF-1,a+1)]-fr[a])*(q-a)};
+  /* front dentelé : grandes dents et petites cassures */
+  for(let i=0;i<=n;i++){const u=i/n,d=at(u),z=clamp(d/50),tooth=(Math.abs(((i*.093+jag[(i/11|0)%260]*.35)%1)*2-1)-.5)*16+(jag[i%260]-.5)*13;P.push([(u-.5)*L,d<1?up:F.lv+d-13*(1-clamp(d/22))+tooth*z])}
+  const map=([x,y])=>[W/2+x*co+y*si,H/2-x*si+y*co],path=new Path2D(),E=P.map(map),A=map([-L/2-2,up]),B=map([L/2+2,up]);path.moveTo(...A);E.forEach(e=>path.lineTo(...e));path.lineTo(...B);path.closePath();
+  const k=Math.min(1,F.knit*1.4),al=k;c.save();c.clip(p);
+  c.save();c.clip(path);c.translate(W/2,H/2);c.rotate(-F.ang);
+  const G=c.createLinearGradient(0,F.lv-6,0,F.lv+Math.max(30,mx));G.addColorStop(0,'rgba(212,236,236,.95)');G.addColorStop(.35,'rgba(160,209,224,.9)');G.addColorStop(1,'rgba(98,165,207,.8)');c.globalAlpha=al;c.fillStyle=G;c.fillRect(-L/2-4,up,L+8,mx+140+F.lv-up);
+  const iw=Math.max(L,420);c.globalAlpha=al*.85;c.drawImage(veins,-iw/2,F.lv-14,iw,Math.max(150,thick()+26));c.restore();
+  /* arête du front, lumineuse */
+  c.beginPath();let on=false;P.forEach((q,i)=>{if(q[1]<=up+1){on=false;return}on?c.lineTo(...E[i]):c.moveTo(...E[i]);on=true});c.lineJoin='miter';
+  c.globalAlpha=al*.22;c.strokeStyle='#bff0f7';c.lineWidth=8;c.stroke();c.globalAlpha=al*.95;c.strokeStyle='#c6eff5';c.lineWidth=1.9;c.stroke();c.restore();c.lineJoin='round';return path}
 function water(t){
-  if(!F.n){fill();for(let i=0;i<40;i++)relax(i);if(calm)for(let i=0;i<F.n;i++){F.i[i]=1;F.id[i]=plateAt(F.x[i],F.y[i])}}
+  if(!F.n){fill();for(let i=0;i<40;i++)relax(i);if(!hidden.B){prepare();hidden.bed=hidden.whole=1}if(calm){F.fr.fill(thick());for(let i=0;i<F.n;i++)if(depth((F.x[i]-1)*F.hx,(F.y[i]-1)*F.hy)<thick()){F.i[i]=1;F.id[i]=plateAt(F.x[i],F.y[i])}}}
   if(!hidden.B){prepare();hidden.bed=hidden.whole=1}
   if(!shape||shape.n!==F.x||quietT<1){const q=surface();shape={n:F.x,p:q[0],edge:q[1]}}
   const{p,edge}=shape,ice=F.id,hx=F.hx,hy=F.hy;
@@ -420,13 +469,13 @@ function water(t){
   c.strokeStyle='rgba(244,252,255,.8)';c.lineWidth=2.2;c.lineCap='round';c.lineJoin='round';c.stroke(edge);
   c.fillStyle='#fff';for(const[lo,al]of[[.22,.35],[.5,.7]]){c.globalAlpha=al;c.beginPath();for(let i=0;i<F.n;i++)if(F.f[i]>lo&&ice[i]<0){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=.7+(F.j[i]+.2)*5*Math.min(1,F.f[i]+.3);c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill()}
   /* givre : les gouttes qui commencent à prendre */
-  c.globalAlpha=.55;c.fillStyle='#e6f5fb';c.beginPath();for(let i=0;i<F.n;i++)if(ice[i]<0&&F.i[i]>.04){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=Math.min(1,F.i[i]*1.6)*hx*.36;c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill();c.globalAlpha=1;
+  c.globalAlpha=.55;c.fillStyle='#e6f5fb';c.beginPath();if(F.broken)for(let i=0;i<F.n;i++)if(ice[i]<0&&F.i[i]>.04){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=Math.min(1,F.i[i]*1.6)*hx*.36;c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill();c.globalAlpha=1;
   /* plaques : enveloppe convexe des gouttes gelées ; elles grandissent, craquent et flottent avec l'eau */
-  const L=polys(),paint=(L,k)=>{for(const o of L){c.globalAlpha=Math.min(.93,.3+o.m*.63)*k;c.fillStyle=o.col;c.fill(o.path);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.2;c.stroke(o.path);if(o.cut){c.lineWidth=1.3;c.beginPath();c.moveTo(o.cut[0],o.cut[1]);c.lineTo(o.cut[2],o.cut[3]);c.stroke()}}};
-  if(F.knit<1)paint(F.old,Math.min(1,2-2*F.knit));paint(L,Math.min(1,F.knit*2));
+  const L=F.broken?polys():[],paint=(L,k)=>{for(const o of L){c.globalAlpha=Math.min(.93,.3+o.m*.63)*k;c.fillStyle=o.col;c.fill(o.path);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.2;c.stroke(o.path);if(o.cut){c.lineWidth=1.3;c.beginPath();c.moveTo(o.cut[0],o.cut[1]);c.lineTo(o.cut[2],o.cut[3]);c.stroke()}}};
+  if(F.knit<1)paint(F.old,Math.min(1,2-2*F.knit));if(F.broken)paint(L,1);const front=F.broken?null:nappe(p);
   /* le message, pris dans la glace : entier dans la banquise, en morceaux dans les glaçons */
-  if(L.length){
-    if(hidden.I&&hidden.whole>.01){c.save();const all=new Path2D();for(const o of L)if(o.m>.55)all.addPath(o.path);c.clip(all);c.globalAlpha=hidden.whole;stamp(hidden.i,hidden.I);c.restore()}
+  if(L.length||front){
+    if(front&&hidden.I&&hidden.whole>.01){c.save();c.clip(p);c.clip(front);c.globalAlpha=hidden.whole;stamp(hidden.i,hidden.I);c.restore()}
     if(F.broken&&F.txt)for(const o of L){const p=o.id;if(!F.qn[p])continue;c.save();c.clip(o.path);c.globalAlpha=Math.min(1,o.m*1.3);c.translate((F.qx[p]-1)*hx,(F.qy[p]-1)*hy);c.rotate(F.an[p]);c.translate(-(F.cx[p]-1)*hx,-(F.cy[p]-1)*hy);stamp(F.txt.i,F.txt.I);c.restore()}}
   c.globalAlpha=1;
   /* flocons posés sur l'eau */
