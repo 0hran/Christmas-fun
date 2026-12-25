@@ -25,13 +25,15 @@ button:hover{background:#f3dfe3}
 form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}
 label{display:grid;gap:4px;text-align:left;font-size:15px;flex:0 1 240px}
 input{width:100%}#copy{flex:none}
+form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding:0 16px;background:var(--snow)}#out{max-width:400px;margin:0 auto;padding-top:12px}#lien{font-weight:500;font-size:16px;-webkit-user-select:all;user-select:all}
+#dit{text-align:center;font-size:15px}#dit:not(:empty){padding:8px 0 2px}
 #st{min-height:1.5em;margin:6px auto 0;font-size:15px;overflow-wrap:anywhere;max-width:32em}
 @media(max-height:480px){header{padding-top:10px}#st{margin-top:0}}
 </style></head><body><main>
 <div id="stage"><canvas id="globe" role="img" aria-label="Ville de bord de mer sous la neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><div id="st" role="status"></div></header>
 </div>
-<form id="edit"><div class="row"><label for="name">Prénom à afficher<input id="name" maxlength="24" autocomplete="off" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div></form>
+<form id="edit"><div class="row"><label for="name">Prénom à afficher<input id="name" maxlength="24" autocomplete="off" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div><div id="pop"><div id="out" hidden><input id="lien" readonly aria-label="Lien de la carte"></div><div id="dit" role="status"></div></div></form>
 </main>
 <script>{
 const BASE='';
@@ -503,10 +505,15 @@ if(touch){
 
 /* Personnalisation */
 function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;setName(p?dec(h.slice(5)):$('name').value)}
-$('name').addEventListener('input',e=>{setName(e.target.value);$('st').textContent='';self.claude?.hot?.snapshot(()=>({name:$('name').value}))});
-$('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('st').textContent="Écris d'abord un prénom.";$('name').focus();return}
-  const u=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name);
-  try{await navigator.clipboard.writeText(u);$('st').textContent=`Lien pour ${name} copié.`}catch{$('st').textContent=u}});
+$('name').addEventListener('input',e=>{setName(e.target.value);$('out').hidden=true;$('dit').textContent='';$('copy').textContent='Copier le lien';self.claude?.hot?.snapshot(()=>({name:$('name').value}))});
+$('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('dit').textContent="Écris d'abord un prénom.";$('name').focus();return}
+  const L=$('lien');L.value=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name);$('out').hidden=false;
+  /* deux méthodes de copie, car certains navigateurs bloquent l'une ou l'autre */
+  let done=false;const pick=()=>{L.focus({preventScroll:true});L.select();L.setSelectionRange(0,L.value.length)};
+  pick();try{done=document.execCommand('copy')}catch{}
+  try{await navigator.clipboard.writeText(L.value);done=true}catch{}
+  if(done){$('copy').textContent='Lien copié';$('dit').textContent=`Lien pour ${name} copié, colle-le où tu veux.`}
+  else{pick();$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}});
 addEventListener('hashchange',route);
 self.claude?.hot?.ready?.(d=>{if(d?.name){$('name').value=d.name;route()}});
 route();document.fonts?.load('400 40px "Caveat Brush"').then(()=>{hidden.key='';prepare();if(calm)draw(0)}).catch(()=>{});
