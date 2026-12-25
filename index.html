@@ -75,14 +75,13 @@ function secret(dt){hidden.bed=1;hidden.whole+=((F.broken?0:1)-hidden.whole)*Mat
 function prepare(){const key=[name,W,H,dpr].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.b=hidden.i=spot();hidden.B=lettering(hidden.b,LOOK.sand);hidden.I=lettering(hidden.i,LOOK.ice)}}
 
 /* Mouvement : gx, gy décalent le paysage, E mesure l'agitation */
-let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,drag=null,E=0,sh=0,shaking=0;
+let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,drag=null,E=0,shaking=0,jerk=0;
 let Gx=0,Gy=1,Hx=0,Hy=1,lx=0,ly=0; /* pesanteur à l'écran (lissée, visée) et secousse du téléphone */
-function kick(){wake();sky.forEach(f=>{f.vx+=rnd(-160,160);f.vy-=rnd(40,260)});
-  sh=1.15}
+/* toucher : une petite onde là où le doigt se pose, sans rien secouer */
+function tap(x,y){if(inWater(x/W,y/H)&&rings.length<40)rings.push({x,y,a:1,q:2.4})}
 function step(dt,t){
   let ax=0,ay=0;
-  if(sh>0){sh-=dt;const e=Math.min(1,sh*2.5);tx=Math.sin(sh*25)*21*e;ty=(-6+Math.sin(sh*38)*6)*e;if(sh<=0)tx=ty=0}
-  shaking=Math.max(0,shaking-dt);const K=sh>0||shaking?1500:drag?520:200,C=sh>0||shaking?48:drag?34:13;
+  shaking=Math.max(0,shaking-dt);const K=shaking?1500:200,C=shaking?48:13;
   for(let i=0;i<3;i++){const h=dt/3,X=(tx-gx)*K-vx*C,Y=(ty-gy)*K-vy*C;vx+=X*h;vy+=Y*h;gx+=vx*h;gy+=vy*h;ax+=X/3;ay+=Y/3}
   ax+=lx;ay+=ly;ax0=ax;ay0=ay;lx*=Math.exp(-dt*14);ly*=Math.exp(-dt*14);
   const A=Math.hypot(ax,ay);
@@ -98,7 +97,7 @@ const img=n=>{const i=new Image();i.src='img/'+n+'.webp';i.onload=()=>size();ret
 const photo=img('menton'),iNear=img('neige-toits'),iFar=img('neige-loin'),ok=i=>i.complete&&i.naturalWidth;
 /* Flocons à toutes les distances : z = proximité (taille, vitesse, flou). k : 0 point, 1 point lumineux, 2 cristal, 3 étoile, 4 flou au premier plan */
 const sky=Array.from({length:330},(_,i)=>{const u=i/330,k=u<.64?0:u<.83?1:u<.895?2:u<.93?3:4,q=Math.random();
-  return{x:Math.random(),y:Math.random(),k,z:k===0?.3+q*q*.75:k===1?.45+q**1.6*1.1:k===2?.5+q**2*1.9:k===3?.5+q*.7:1.5+q*q*2.2,p:rnd(0,T),a:rnd(0,T),w:rnd(-.9,.9),m:i%3,vx:0,vy:0}});
+  return{x:Math.random(),y:Math.random(),k,z:k===0?.3+q*q*.75:k===1?.45+q**1.6*1.1:k===2?.5+q**2*1.9:k===3?.5+q*.7:1.5+q*q*2.2,p:rnd(0,T),a:rnd(0,T),w:rnd(-.9,.9),m:i%3,vx:0,vy:0,q:Math.random(),s:1}});
 const flake=(()=>{const S=[],make=(n,f)=>{const k=document.createElement('canvas');k.width=k.height=n;const g=k.getContext('2d');g.translate(n/2,n/2);f(g,n/2);S.push(k)};
   const halo=(g,q,L)=>{const G=g.createRadialGradient(0,0,0,0,0,q);L.forEach(([o,a])=>G.addColorStop(o,`rgba(255,255,255,${a})`));g.fillStyle=G;g.fillRect(-q,-q,2*q,2*q)};
   make(48,(g,q)=>halo(g,q,[[0,1],[.22,.98],[.4,.45],[1,0]])); /* point lumineux */
@@ -278,24 +277,23 @@ function world(dt,t){
   const wx=Gx,wy=Gy;let th=Math.atan2(Gx,Gy);const lean=Math.abs(th)>.38;
   if(lean||E>.5)idle=0;else idle+=dt;
   const upright=Math.abs(phi)<.4&&!lean;
-  if(idle>2&&upright&&F.speed<12)acc=Math.min(1,acc+dt/28);else if(idle<=2)acc=Math.max(0,acc-dt/3);
+  if(idle>2&&upright&&F.speed<12)acc=Math.min(1,acc+dt/28*snow.k);else if(idle<=2)acc=Math.max(0,acc-dt/3);
   /* pesanteur ressentie par l'eau, secousses comprises (g réel = 1) */
   if(stir&&performance.now()-stir.t>60)stir.u=stir.v=0;
   clock=t;if(snap){snap=false;phi=th;level();fill();still=1;quietT=1}
   const lim=(v,m)=>Math.max(-m,Math.min(m,v)),kx=live?rawX:0,ky=live?rawY:1;
-  let ex=kx-(live&&!sh?0:lim(ax0*.00011,1.7)),ey=ky-(live&&!sh?0:lim(ay0*.00011,1.2));
-  if(sh>0){ex+=1.5*Math.sin(sh*10.5);ey-=.5} /* toucher : un bon coup de poignet */
+  let ex=kx-(live?0:lim(ax0*.00011,1.7)),ey=ky-(live?0:lim(ay0*.00011,1.2));
   if(Math.hypot(ex,ey)<.3){ex+=Hx*.3;ey+=Hy*.3} /* téléphone à plat : l'eau reste molle, vers le bas */
   phi=wrap(phi+wrap(th-phi)*Math.min(1,dt*8));level();
   if(!F.n)return;
   /* le fluide dort quand tout est calme, et se réveille au moindre vrai mouvement */
   const moved=Math.hypot(ex-F.lx,ey-F.ly);
-  const jolt=sh>0||(stir&&Math.hypot(stir.u,stir.v)>60)||E>.4||Math.hypot(ex-F.bx,ey-F.by)>.36;
-  if(F.mean<.004){F.bx=ex;F.by=ey}else if(!F.broken&&jolt)crack();
-  if(moved>.09||stir||sh>0||(jolt&&F.broken)){quietT=0;F.lx=ex;F.ly=ey;if(moved>.2||stir||sh>0)F.calm=0}
-  F.calm+=dt;secret(dt);weather(dt,t);
-  if(F.calm>2.2&&F.speed<9&&F.broken){knit();F.bx=ex;F.by=ey}F.knit=Math.min(1,F.knit+dt/2.5); /* tout ressoude */
-  if(!F.broken&&!jolt){const q=Math.min(1,dt*.35);F.bx+=(ex-F.bx)*q;F.by+=(ey-F.by)*q}
+  const jolt=(!live&&stir&&Math.hypot(stir.u,stir.v)>60)||jerk||E>.4||Math.hypot(Hx-F.bx,Hy-F.by)>.36;
+  if(F.mean<.004){F.bx=Hx;F.by=Hy}else if(!F.broken&&jolt)crack();
+  jerk=0;if(moved>.09||stir||(jolt&&F.broken)){quietT=0;F.lx=ex;F.ly=ey;if(moved>.2||stir)F.calm=0}
+  F.calm+=dt;secret(dt);dose(dt);weather(dt,t);
+  if(F.calm>2.2&&F.speed<9&&F.broken){knit();F.bx=Hx;F.by=Hy}F.knit=Math.min(1,F.knit+dt/2.5); /* tout ressoude */
+  if(!F.broken&&!jolt){const q=Math.min(1,dt*.35);F.bx+=(Hx-F.bx)*q;F.by+=(Hy-F.by)*q}
   F.tick+=dt;if(F.tick>.1){freeze(F.tick);F.tick=0}
   for(const o of rings)o.a-=dt*1.5;rings=rings.filter(o=>o.a>0);
   if(quietT<1){const G=330,sub=F.slow?2:3;for(let i=0;i<sub;i++)fluid(dt/sub,ex*G,ey*G);
@@ -304,75 +302,21 @@ function world(dt,t){
     F.lx+=(ex-F.lx)*Math.min(1,dt*3);F.ly+=(ey-F.ly)*Math.min(1,dt*3);
     quietT=(F.speed<7&&!F.loose)||F.calm>9?quietT+dt/.8:0}
   still+=((F.speed<8?1:0)-still)*Math.min(1,dt*(F.speed<8?.9:4)); /* seul le grain de la mer s'estompe, jamais la forme */
-  sand(dt,t,wx,wy);
-  /* la neige tombe du ciel, vers le vrai sol ; à l'envers, elle s'arrête : c'est le sable qui tombe */
-  for(const f of sky){if(f.off){if(wy<-.5||Math.random()>dt*1.3)continue;f.off=false}const v=62*f.z+14,k=1-Math.exp(-dt*2.2);f.vx+=(wx*v+wy*storm.wind*f.z+Math.sin(t*.9+f.p)*9-f.vx)*k+ax0*dt*f.z*.12;f.vy+=(wy*v-wx*storm.wind*f.z-f.vy)*k;
+  /* la neige tombe du ciel, vers le vrai sol ; chaque flocon a son rang q et ne vole que s'il neige assez pour lui */
+  for(const f of sky){const on=f.q<snow.k;if(f.off){if(!on||Math.random()>dt*1.3)continue;f.off=false;f.s=0;
+      if(Math.random()<.5){f.x=Math.random();f.y=Math.random();if(inWater(f.x,f.y)){f.off=true;continue}}else if(Math.abs(wy)>=Math.abs(wx)){f.x=Math.random();f.y=-.03}else{f.x=wx>0?.001:.999;f.y=Math.random()}}
+    f.s=clamp(f.s+(on?dt*1.5:-dt*.8));if(!on&&f.s<=0){f.off=true;continue}
+    const v=(62*f.z+14)*(.72+.28*snow.k),k=1-Math.exp(-dt*2.2);f.vx+=(wx*v+wy*storm.wind*f.z+Math.sin(t*.9+f.p)*9-f.vx)*k+ax0*dt*f.z*.12;f.vy+=(wy*v-wx*storm.wind*f.z-f.vy)*k;
     f.a+=f.w*dt;const ahead=f.z>1.45,wet=!ahead&&inWater(f.x,f.y);f.x+=f.vx*dt/W;f.y+=f.vy*dt/H;f.x-=Math.floor(f.x);
     const hitW=!ahead&&!wet&&f.y>0&&f.y<1&&inWater(f.x,f.y);if(hitW)land(f);
-    if(wet||hitW||f.y>1.03||f.y<-.04){const o=f.y>1.03||f.y<-.04;if(wy<-.5){f.off=true;f.y=-.03;continue}if(Math.abs(wy)>=Math.abs(wx)){f.y=wy>0?-.03:1.02;f.x=Math.random()}else{f.x=wx>0?.001:.999;f.y=Math.random()}f.vx=wx*20;f.vy=wy*20}}
+    if(wet||hitW||f.y>1.03||f.y<-.04){if(!on){f.off=true;continue}if(Math.abs(wy)>=Math.abs(wx)){f.y=wy>0?-.03:1.02;f.x=Math.random()}else{f.x=wx>0?.001:.999;f.y=Math.random()}f.vx=wx*20;f.vy=wy*20}}
 }
 let ax0=0,ay0=0;
-/* Téléphone à l'envers : le sable du fond se détache et tombe. Chaque grain vole, puis se pose sur la glace, sur le bord
-   de l'écran ou sur d'autres grains, et glisse dès que la pente est trop forte. Mélangé à l'eau, le sable reste en suspension,
-   puis se dépose au calme et s'efface : l'eau redevient claire. Posé sur la glace, il reste. */
-const grains=Array.from({length:6400},(_,i)=>({on:false,set:false,x:0,y:0,vx:0,vy:0,cx:0,cy:0,life:1,r:rnd(1,2.4),z:rnd(.8,1.25),k:i%4,p:rnd(0,T)}));
-const bank={W:0,H:0,c:2,w:0,h:0,cap:0,left:0,wash:0,flow:0,due:0,next:0,n:0,odd:0};
-function sand(dt,t,wx,wy){
-  const b=bank;
-  if(b.W!==W||b.H!==H){b.W=W;b.H=H;b.c=Math.max(1.5,Math.sqrt(W*H/122000));b.w=Math.ceil(W/b.c);b.h=Math.ceil(H/b.c);b.g=new Uint8Array(b.w*b.h);b.rock=new Uint8Array(b.w*b.h);b.cap=5600;b.thin=Math.round(Math.min(4200,b.w*14/b.c));for(const g of grains)g.on=g.set=false;b.n=0;b.left=b.cap}
-  const{c:cs,w,h,g:G,rock}=b,inv=wy<-.5;
-  if(E>.45||sh>0||(stir&&Math.hypot(stir.u,stir.v)>450))b.wash=1.3;else b.wash-=dt;
-  const wash=b.wash>0;if(wash)b.left=0;else if(wy>.3)b.left=b.cap-b.n;
-  b.flow=clamp(b.flow+(inv?dt/.9:-dt*3));
-  if(inv&&b.left>0&&!(F.mean>.04&&(F.broken||F.knit<.8))){ /* on attend que la banquise soit ressoudée */
-    b.due+=dt*(F.slow?650:1150)*b.flow;for(;b.due>1&&b.left>0;b.due--){if(F.mean>.04&&b.n>=b.thin){b.due=0;break} /* sur la glace : une fine couche, pas plus */let g=null;for(let i=0;i<300&&!g;i++){const q=grains[b.next=(b.next+1)%grains.length];if(!q.on)g=q}if(!g)break;
-      const q=b.next%5;g.x=clamp(Math.random()<.3?W*((q+.5)/5+.09*Math.sin(t*.4+q*2.1))+(Math.random()+Math.random()-1)*W*.03:Math.random()*W,1,W-1);g.y=WL+(H-WL)*Math.random()**1.7;g.vx=rnd(-10,10);g.vy=0;g.on=true;g.set=false;g.life=1;g.wet=0;g.in=false;b.n++;b.left--}}
-  const gm=Math.hypot(wx,wy);if(!b.n||gm<.05)return;wx/=gm;wy/=gm; /* en plein retournement, la pesanteur filtrée passe par zéro */
-  /* la glace est un obstacle solide */
-  const rr=Math.max(2,Math.round(4.6/cs));rock.fill(0);for(let i=0;i<F.n;i++)if(F.id[i]>=0){const X=((F.x[i]-1)*F.hx/cs)|0,Y=((F.y[i]-1)*F.hy/cs)|0;for(let y=Math.max(0,Y-rr);y<=Math.min(h-1,Y+rr);y++)for(let x=Math.max(0,X-rr);x<=Math.min(w-1,X+rr);x++)rock[y*w+x]=1}
-  const free=(x,y)=>x>=0&&y>=0&&x<w&&y<h&&!G[y*w+x]&&!rock[y*w+x];
-  const D8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]].map(d=>[d[0],d[1],(d[0]*wx+d[1]*wy)/Math.hypot(d[0],d[1])]).filter(d=>d[2]>.62).sort((p,q)=>q[2]-p[2]),[px,py]=D8[0];
-  const put=(g,x,y)=>{g.set=true;g.cx=x;g.cy=y;g.x=(x+.5)*cs;g.y=(y+.5)*cs;g.vx=g.vy=0;G[y*w+x]=1};
-  /* remonte vers la première place libre au-dessus */
-  const lift=(x,y,m)=>{for(let i=1;i<=m;i++){const X=Math.round(x-wx*i),Y=Math.round(y-wy*i);if(free(X,Y))return[X,Y]}return null};
-  b.odd^=1;
-  for(let j=0;j<grains.length;j++){const g=grains[b.odd?j:grains.length-1-j];if(!g.on)continue;
-    if(wash){if(g.set){G[g.cy*w+g.cx]=0;g.set=false;g.vx=rnd(-60,60);g.vy=rnd(-60,60)}g.wet=1}
-    if(g.set){ /* grain posé : il tient, glisse ou retombe ; décanté, il s'efface */
-      if(g.wet>.35){g.life-=dt*g.r*.6;if(g.life<=0){G[g.cy*w+g.cx]=0;g.on=g.set=false;b.n--;continue}}
-      for(let e=0;e<3;e++){const x=g.cx,y=g.cy;
-        if(rock[y*w+x]){const q=lift(x,y,20);if(q){G[y*w+x]=0;put(g,...q)}break}
-        if(free(x+px,y+py)){G[y*w+x]=0;if(free(x+2*px,y+2*py)&&free(x+3*px,y+3*py)){g.set=false;g.vx=px*45;g.vy=py*45;break}put(g,x+px,y+py);continue}
-        if(D8.length<2)break;const f=1+(Math.random()*(D8.length-1)|0),d=D8[f];if(free(x+d[0],y+d[1])&&Math.random()<.7){G[y*w+x]=0;put(g,x+d[0],y+d[1])}else break}
-      continue}
-    const wet=inWater(g.x/W,g.y/H);
-    if(!wet){ /* dans l'air : chute libre, presque sans frein, droite et rapide */
-      const q=Math.hypot(g.vx,g.vy)*1700/810000;g.vx+=(wx*1700-g.vx*q+ax0*.12)*dt;g.vy+=(wy*1700-g.vy*q)*dt}
-    else{ /* dans l'eau : le choc le freine d'un coup, il s'éparpille puis descend en flottant, les gros grains devant */
-      if(!g.in){const q=Math.hypot(g.vx,g.vy);if(q>250){const e=rnd(-.17,.17)*q;g.vx=g.vx*.55-wy*e;g.vy=g.vy*.55+wx*e;if(Math.random()<.13&&rings.length<40)rings.push({x:g.x,y:g.y,a:.8,q:.45})}}
-      const q=clamp((g.y/F.hy+1)|0,0,F.ny-1)*F.nx+clamp((g.x/F.hx+1)|0,0,F.nx-1),m=wash?.95:.6,v=(30+(g.z-.8)*125)*(wash?.15:1),k=1-Math.exp(-dt*(3+Math.hypot(g.vx,g.vy)*.025)),
-        o=Math.sin(g.y*.028+t*.9+g.x*.012)*20+Math.sin(t*2.3+g.p)*13;g.wet+=dt;
-      g.vx+=(wx*v+wy*o+F.U[q]*F.hx*m-g.vx)*k;g.vy+=(wy*v-wx*o+F.V[q]*F.hy*m-g.vy)*k}
-    g.in=wet;
-    if(wash){g.x=clamp(g.x+g.vx*dt,1,W-1);g.y=clamp(g.y+g.vy*dt,1,H-1);continue}
-    const dx=g.vx*dt,dy=g.vy*dt,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/cs));let X=clamp((g.x/cs)|0,0,w-1),Y=clamp((g.y/cs)|0,0,h-1);
-    if(!free(X,Y)){const q=lift(X,Y,24);if(q)put(g,...q);else{g.x=clamp(g.x+dx,1,W-1);g.y=clamp(g.y+dy,1,H-1)}continue}
-    for(let e=0;e<n;e++){const x=g.x+dx/n,y=g.y+dy/n,A=Math.floor(x/cs),B=Math.floor(y/cs);if((A!==X||B!==Y)&&!free(A,B)){put(g,X,Y);break}g.x=x;g.y=y;X=A;Y=B}}}
-const SAND=['#ddc291','#c9aa73','#b8965f','#d3b57e'];
-let puffC=null;const puff=()=>{if(puffC)return puffC;puffC=document.createElement('canvas');puffC.width=puffC.height=32;const g=puffC.getContext('2d'),q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'rgba(222,196,146,1)');q.addColorStop(.5,'rgba(218,192,142,.42)');q.addColorStop(1,'rgba(216,190,140,0)');g.fillStyle=q;g.fillRect(0,0,32,32);return puffC};
-function dunes(){const cs=bank.c;if(!bank.n)return;
-  /* la couche posée : une matière continue, puis le grain par-dessus */
-  c.fillStyle='#cdaf79';c.beginPath();for(const g of grains)if(g.on&&g.set)c.rect(g.cx*cs-.5,g.cy*cs-.5,cs+1,cs+1);c.fill();
-  /* le nuage de sable qui trouble l'eau */
-  c.globalAlpha=.2;for(let i=0;i<grains.length;i+=6){const g=grains[i];if(!g.on||g.set)continue;if(!g.in){c.globalAlpha=.3;c.drawImage(puff(),g.x-13,g.y-34,26,68);c.globalAlpha=.2;continue}const q=18+g.z*10;c.drawImage(puff(),g.x-q,g.y-q,q*2,q*2)}c.globalAlpha=1;
-  c.lineCap='round';
-  for(let k=0;k<4;k++){c.fillStyle=c.strokeStyle=SAND[k];
-    c.beginPath();for(const g of grains)if(g.on&&g.set&&g.k===k){const q=g.z*cs*.62;c.rect((g.cx+.5+Math.sin(g.p)*.4)*cs-q/2,(g.cy+.5+Math.cos(g.p)*.4)*cs-q/2,q,q)}c.fill();
-    /* en l'air : un rideau de grains fins, chacun en entraîne d'autres */
-    c.lineWidth=1.25;c.beginPath();for(const g of grains)if(g.on&&!g.set&&!g.in&&g.k===k)for(let e=0;e<6;e++){const x=g.x+Math.sin(g.p*(e+1)*7)*(3+e*1.6),y=g.y+Math.cos(g.p*(e+2)*5)*22,l=.004+e*.0012;c.moveTo(x,y);c.lineTo(x-g.vx*l-.1,y-g.vy*l)}c.stroke();
-    /* dans l'eau : des grains ronds, voilés par le bleu */
-    c.globalAlpha=.92;c.beginPath();for(const g of grains)if(g.on&&!g.set&&g.in&&g.k===k){const q=g.z*2.1;c.rect(g.x-q/2,g.y-q/2,q,q)}c.fill();c.globalAlpha=1}}
-/* Tempête : elle monte tant que la mer reste gelée. Une secousse la chasse et fait tomber la neige collée à l'écran. */
+/* Combien il neige : up = 1 téléphone debout, 0 à plat (sinus de l'inclinaison). À plat ou à l'envers, rien ;
+   un peu relevé, neige douce ; debout, neige forte puis tempête (want : force que la tempête peut atteindre). */
+const snow={up:1,k:1,want:1};
+function dose(dt){const s=Gy<-.5?0:clamp((snow.up-.22)/.68),a=s>0?.05+.95*s**1.5:0;snow.k+=(a-snow.k)*Math.min(1,dt*1.8);if(snow.k<.01&&!a)snow.k=0;snow.want=Gy<-.5?0:clamp((snow.up-.74)/.18)}
+/* Tempête : elle monte tant que le téléphone est debout et la mer gelée, et se calme quand on le baisse. Une secousse la chasse et fait tomber la neige collée à l'écran. */
 const storm={k:0,gust:1,wind:0,off:0,v:0,tick:0,drawn:-1};
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>(v=clamp(v))*v*(3-2*v);
 const gale=Array.from({length:440},()=>({x:Math.random(),y:Math.random(),z:Math.random()**2.2+.35}));
@@ -405,8 +349,8 @@ function onGlass(){const lv=cover();if(storm.v?storm.drawn<=0||storm.y>Math.max(
   c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(glass.k,Gx*storm.y,Gy*storm.y,W,H)}
 storm.y=0;
 function weather(dt,t){
-  if(F.broken||E>.5||sh>0){if(storm.k>0&&!storm.v){storm.v=60;storm.top=cover()}}
-  else if(!storm.v&&Gy>-.5&&F.mean>.1&&F.calm>1.6)storm.k=Math.min(1,storm.k+dt/50);
+  if(F.broken||E>.5){if(storm.k>0&&!storm.v){storm.v=60;storm.top=cover()}}
+  else if(!storm.v){if(storm.k>snow.want)storm.k=Math.max(snow.want,storm.k-dt/5);else if(F.mean>.1&&F.calm>1.6)storm.k=Math.min(snow.want,storm.k+dt/40)}
   /* secouée, la neige collée glisse hors de l'écran et le ciel se dégage */
   if(storm.v){storm.v+=1700*dt;storm.y+=storm.v*dt;storm.k=Math.max(0,storm.k-dt/1.5);if(storm.y>Math.max(W,H)*1.1&&storm.k<=0){storm.v=storm.y=0;storm.drawn=-1}}
   const k=storm.k;storm.gust=1+.35*Math.sin(t*.7)+.22*Math.sin(t*1.9+1);storm.wind=ease(k)*230*storm.gust;storm.off+=dt*(6+k*46);
@@ -415,12 +359,12 @@ function weather(dt,t){
 function blizzard(part){const k=storm.k;if(k<=.02)return;const n=Math.floor(gale.length*k**1.2*part*(F.slow?.5:1));c.strokeStyle=part<1?'#dfeaf5':'#fff';c.lineCap='round';
   for(const[lo,hi,q,al]of[[0,.55,1.3,.7],[.55,.95,2.4,.8],[.95,9,4.6,.62]]){c.beginPath();for(let i=0;i<n;i++){const f=gale[i];if(f.z<lo||f.z>=hi)continue;const x=f.x*W,y=f.y*H;c.moveTo(x,y);c.lineTo(x-f.vx*.016-.1,y-f.vy*.016)}c.lineWidth=q;c.globalAlpha=al;c.stroke()}c.globalAlpha=1}
 function flakes(front){
-  c.fillStyle='#fff';c.globalAlpha=.9;c.beginPath();for(const f of sky)if(!f.off&&f.k===0&&f.z>.62===front){const q=f.z*1.9;c.moveTo(f.x*W+q,f.y*H);c.arc(f.x*W,f.y*H,q,0,T)}c.fill();
+  c.fillStyle='#fff';c.globalAlpha=.9;c.beginPath();for(const f of sky)if(!f.off&&f.k===0&&f.z>.62===front){const q=f.z*1.9*f.s;c.moveTo(f.x*W+q,f.y*H);c.arc(f.x*W,f.y*H,q,0,T)}c.fill();
   /* du plus lointain au plus proche */
   for(const f of near3)if(!f.off&&f.z>.95===front){const x=f.x*W,y=f.y*H;
-    if(f.k===1){const q=f.z*7;c.globalAlpha=.95;c.drawImage(flake[0],x-q,y-q,2*q,2*q)}
-    else if(f.k===4){const q=f.z*8.5;c.globalAlpha=.5;c.drawImage(flake[1],x-q,y-q,2*q,2*q)}
-    else{const q=f.k===3?f.z*9:f.z*10.5;c.save();c.translate(x,y);c.rotate(f.a);if(f.k===2)c.scale(1,.45+.55*Math.abs(Math.cos(f.a*.8+f.p)));c.globalAlpha=f.k===3?.55+.4*Math.sin(clock*2.4+f.p):f.z>1.5?.8:.95;c.drawImage(flake[f.k===3?2:3+f.m],-q,-q,2*q,2*q);c.restore()}}
+    if(f.k===1){const q=f.z*7*f.s;c.globalAlpha=.95;c.drawImage(flake[0],x-q,y-q,2*q,2*q)}
+    else if(f.k===4){const q=f.z*8.5*f.s;c.globalAlpha=.5;c.drawImage(flake[1],x-q,y-q,2*q,2*q)}
+    else{const q=(f.k===3?f.z*9:f.z*10.5)*f.s;c.save();c.translate(x,y);c.rotate(f.a);if(f.k===2)c.scale(1,.45+.55*Math.abs(Math.cos(f.a*.8+f.p)));c.globalAlpha=f.k===3?.55+.4*Math.sin(clock*2.4+f.p):f.z>1.5?.8:.95;c.drawImage(flake[f.k===3?2:3+f.m],-q,-q,2*q,2*q);c.restore()}}
   c.globalAlpha=1}
 const near3=sky.filter(f=>f.k).sort((p,q)=>p.z-q.z);
 let shape=null;
@@ -499,7 +443,7 @@ function draw(t){
   sky2(t);flakes(false);
   if(hidden.bed>0&&hidden.B){c.save();c.beginPath();c.rect(0,WL,W,H-WL);c.clip();c.globalAlpha=hidden.bed;stamp(hidden.b,hidden.B);c.restore()}
   water(t);
-  dunes();flakes(true);blizzard(1);onGlass();blizzard(.3);
+  flakes(true);blizzard(1);onGlass();blizzard(.3);
 }
 
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);build();draw(0)}
@@ -511,15 +455,15 @@ function run(){let p=0,avg=16;const loop=n=>{if(p)avg+=(Math.min(80,n-p)-avg)*.0
 
 /* Gestes */
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();drag={x:e.clientX,y:e.clientY,m:0,px:e.clientX,py:e.clientY,t:e.timeStamp}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;wake();{const q=Math.max(4,e.timeStamp-drag.t)/1000,b=cv.getBoundingClientRect(),k=v=>Math.max(-1600,Math.min(1600,v));stir={x:e.clientX-b.left,y:e.clientY-b.top,u:k((e.clientX-drag.px)/q),v:k((e.clientY-drag.py)/q),t:performance.now()};drag.px=e.clientX;drag.py=e.clientY;drag.t=e.timeStamp}const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));tx=Math.max(-8,Math.min(8,dx*.1));ty=Math.max(-8,Math.min(8,dy*.1))});
-const up=()=>{stir=null;if(drag&&drag.m<8)kick();drag=null;tx=ty=0};
+cv.addEventListener('pointermove',e=>{if(!drag)return;wake();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(drag.m>=8){const q=Math.max(4,e.timeStamp-drag.t)/1000,b=cv.getBoundingClientRect(),k=v=>Math.max(-1600,Math.min(1600,v));stir={x:e.clientX-b.left,y:e.clientY-b.top,u:k((e.clientX-drag.px)/q),v:k((e.clientY-drag.py)/q),t:performance.now()};drag.px=e.clientX;drag.py=e.clientY;drag.t=e.timeStamp}});
+const up=()=>{stir=null;if(drag&&drag.m<8){const b=cv.getBoundingClientRect();tap(drag.x-b.left,drag.y-b.top)}drag=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 /* Capteur du téléphone : la neige tombe vers le vrai sol. iOS compte les axes à l'envers d'Android. */
 const D=self.DeviceMotionEvent,touch=navigator.maxTouchPoints>0;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let live=false,wait=0,bx=0,by=0,bz=0,perm=null;
 const say=m=>{$('st').textContent=m};
-const on=()=>{if(!live){live=true;rawX=Hx;rawY=Hy;clearTimeout(wait);say("Un message est caché dans la mer : penche ton téléphone, ou attends qu'elle gèle.");setTimeout(()=>{if(live)say('')},14000)}};
+const on=()=>{if(!live){live=true;rawX=Hx;rawY=Hy;clearTimeout(wait);say("Un message est caché dans la mer : penche ton téléphone, ou tiens-le debout pour qu'elle gèle.");setTimeout(()=>{if(live)say('')},14000)}};
 const turned=(X,Y)=>{const o=-(screen.orientation?.angle??self.orientation??0)*Math.PI/180,co=Math.cos(o),si=Math.sin(o);return[X*co-Y*si,X*si+Y*co]};
 const down=(x,y,min)=>{const m=Math.hypot(x,y);if(m>min){Hx=x/m;Hy=y/m}else{Hx=0;Hy=1}}; /* à plat : vers le bas de l'écran */
 addEventListener('devicemotion',e=>{
@@ -527,17 +471,18 @@ addEventListener('devicemotion',e=>{
   if(!live){on();bx=a.x;by=a.y;bz=a.z||0}
   const g=ios?-1:1;bx+=(a.x-bx)*.1;by+=(a.y-by)*.1;bz+=((a.z||0)-bz)*.1;
   {const[X,Y]=turned(-a.x*g,a.y*g);rawX+=(Math.max(-30,Math.min(30,X))/9.8-rawX)*.6;rawY+=(Math.max(-30,Math.min(30,Y))/9.8-rawY)*.6}
-  down(...turned(-bx*g,by*g),2.5);if(pivot){pivot=false;Gx=Hx;Gy=Hy;snap=true}
+  snow.up=clamp(Math.hypot(bx,by)/Math.max(1,Math.hypot(bx,by,bz)));down(...turned(-bx*g,by*g),2.5);if(pivot){pivot=false;Gx=Hx;Gy=Hy;snap=true}
   const q=e.acceleration,has=q&&q.x!=null,X=has?q.x:a.x-bx,Y=has?q.y:a.y-by,Z=has?q.z||0:(a.z||0)-bz,n=Math.hypot(X,Y,Z);
-  if(n<2.5){if(!drag&&sh<=0&&!shaking)tx=ty=0;return}
+  if(n<2.5){if(!shaking)tx=ty=0;return}
   rawX+=Z/9.8*.35;rawY+=Z/9.8*.45; /* d'avant en arrière, l'eau remue aussi */
+  if(n>5)jerk=1;
   if(n>4){wake();shaking=.25;E=Math.min(1,E+n*.004)}
   const[sx,sy]=turned(-X*g,Y*g);lx=sx*650;ly=sy*650;
-  if(!drag&&sh<=0){tx=Math.max(-24,Math.min(24,-sx*2));ty=Math.max(-18,Math.min(10,-sy*2-Math.abs(Z)*.5))}
+  {tx=Math.max(-24,Math.min(24,-sx*2));ty=Math.max(-18,Math.min(10,-sy*2-Math.abs(Z)*.5))}
 });
 /* secours : certains navigateurs ne donnent que l'orientation */
 addEventListener('deviceorientation',e=>{if(e.beta==null||(live&&live!=='o'))return;if(!live){on();live='o'}
-  const b=e.beta*Math.PI/180,c1=e.gamma*Math.PI/180;down(...turned(Math.cos(b)*Math.sin(c1),Math.sin(b)),.25);rawX=Hx;rawY=Hy});
+  const b=e.beta*Math.PI/180,c1=e.gamma*Math.PI/180;snow.up=clamp(Math.hypot(Math.cos(b)*Math.sin(c1),Math.sin(b)));down(...turned(Math.cos(b)*Math.sin(c1),Math.sin(b)),.25);rawX=Hx;rawY=Hy});
 const blocked=()=>{if(!live)say(ios?"Le capteur est bloqué. Recharge la page dans Safari, touche l'écran et accepte.":"Le capteur est bloqué ici. Ouvre le lien dans Chrome et autorise les capteurs de mouvement dans les paramètres du site.")};
 const needTap=!!D?.requestPermission;
 if(touch){
