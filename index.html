@@ -48,10 +48,9 @@ const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,24);
 function setName(n){name=clean(n);$('title').textContent=name?`Joyeux Noël ${name}`:'Joyeux Noël';hidden.key=''}
 
 /* Le « Joyeux Noël » caché : au fond de la mer (on le voit quand l'eau s'en va) et pris dans la glace */
-const hidden={key:'',q:0,bed:0,whole:0,B:null,I:null,D:null};
-function spot(q,inIce){const D=H-WL,dw=D*W/H,side=q%2!==0,th=side?dw:D;
-  if(inIce||!q){const bh=th*.46,k=12+bh/2;return{a:-q*Math.PI/2,bw:side?H*.8:Math.min(W-28,760),bh,x:q===1?W-dw+k:q===-1?dw-k:W/2,y:q===0?WL+k:q===2?D-k:H/2}}
-  return side?{a:-q*Math.PI/2,bw:D-20,bh:Math.min(200,W-dw-30),x:q===1?(W-dw)/2:(W+dw)/2,y:WL+D/2}:{a:Math.PI,bw:Math.min(W-28,760),bh:D*.5,x:W/2,y:WL+D/2}}
+const hidden={key:'',bed:0,whole:0,B:null,I:null,D:null};
+/* un seul emplacement, fixe : le message ne bouge ni ne tourne, c'est la mer qui bouge */
+function spot(){const bh=(H-WL)*.46;return{a:0,bw:Math.min(W-28,760),bh,x:W/2,y:WL+12+bh/2}}
 /* Lettres tracées au doigt. Le creux naît de la lumière : paroi haute dans l'ombre, paroi basse éclairée. */
 function lettering(o,look){
   const mk=()=>{const k=document.createElement('canvas');k.width=Math.ceil(o.bw*dpr);k.height=Math.ceil(o.bh*dpr);return k},M=mk(),g=M.getContext('2d');g.scale(dpr,dpr);g.textAlign='center';g.textBaseline='middle';
@@ -71,14 +70,15 @@ const LOOK={
   ice:{fill:'rgba(72,138,184,.34)',dark:'rgba(18,78,132,.15)',light:'rgba(255,255,255,.26)',lip:'rgba(255,255,255,.18)',rim:'rgba(60,125,170,.05)',grain:['rgba(255,255,255,.28)','rgba(150,200,226,.2)']},
   deep:{fill:'rgba(0,40,88,.8)',dark:'rgba(0,22,58,.12)',light:'rgba(120,225,255,.10)',lip:'rgba(130,230,255,.10)',rim:'rgba(0,40,88,.05)'}};
 /* vu à travers l'eau : le dessin ondule par bandes, comme une image réfractée */
-function sunken(o,k,t,amp){c.save();c.translate(o.x,o.y);c.rotate(o.a);const n=Math.ceil(o.bh/3),h=o.bh/n,H1=k.height/n;
-  for(let i=0;i<n;i++){const y=i*h,q=amp*(Math.sin(y*.085+t*1.7)+.55*Math.sin(y*.19-t*2.6)),z=1+.012*amp*Math.sin(y*.06+t*1.1)*.5;c.drawImage(k,0,i*H1,k.width,H1,-o.bw/2*z+q,-o.bh/2+y+.8*Math.sin(t*1.3+y*.05),o.bw*z,h+.6)}c.restore()}
+let wob=null;
+function sunken(o,k,t,amp){
+  if(!wob||wob.width!==k.width+80||wob.height!==k.height){wob=document.createElement('canvas');wob.width=k.width+80;wob.height=k.height}
+  const g=wob.getContext('2d'),h=Math.max(1,Math.round(dpr));g.clearRect(0,0,wob.width,wob.height);
+  for(let y=0;y<k.height;y+=h){const v=y/dpr,q=amp*(Math.sin(v*.085+t*1.7)+.55*Math.sin(v*.19-t*2.6))*dpr;g.drawImage(k,0,y,k.width,h,40+q,y,k.width,h)}
+  c.save();c.translate(o.x,o.y+.9*Math.sin(t*1.3));c.rotate(o.a);c.drawImage(wob,-o.bw/2-40/dpr,-o.bh/2,wob.width/dpr,wob.height/dpr);c.restore()}
 function stamp(o,k){c.save();c.translate(o.x,o.y);c.rotate(o.a);c.drawImage(k,-o.bw/2,-o.bh/2,o.bw,o.bh);c.restore()}
-function secret(dt){let q=Math.round(phi/(Math.PI/2));if(q===-2)q=2;
-  /* on tourne le texte vers la personne qui tient le téléphone, en fondu */
-  if(q!==hidden.q){hidden.bed-=dt*5;hidden.whole-=dt*5;if(hidden.bed<=0&&hidden.whole<=0){hidden.q=q;hidden.key=''}}else{hidden.bed=Math.min(1,hidden.bed+dt*4);hidden.whole+=((F.broken?0:1)-hidden.whole)*Math.min(1,dt*(F.broken?50:1.2))}
-  hidden.bed=Math.max(0,hidden.bed);hidden.whole=Math.max(0,hidden.whole);prepare()}
-function prepare(){const key=[name,W,H,dpr,hidden.q].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.b=spot(hidden.q,false);hidden.i=spot(hidden.q,true);hidden.B=lettering(hidden.b,LOOK.sand);hidden.D=lettering(hidden.b,LOOK.deep);hidden.I=hidden.q?null:lettering(hidden.i,LOOK.ice)}}
+function secret(dt){hidden.bed=1;hidden.whole+=((F.broken?0:1)-hidden.whole)*Math.min(1,dt*(F.broken?50:1.2));prepare()}
+function prepare(){const key=[name,W,H,dpr].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.b=hidden.i=spot();hidden.B=lettering(hidden.b,LOOK.sand);hidden.D=lettering(hidden.b,LOOK.deep);hidden.I=lettering(hidden.i,LOOK.ice)}}
 
 /* Mouvement : gx, gy décalent le paysage, E mesure l'agitation */
 let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,drag=null,E=0,sh=0,shaking=0;
