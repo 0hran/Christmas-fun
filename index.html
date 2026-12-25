@@ -304,8 +304,8 @@ function sand(dt,t,wx,wy){
   const wash=b.wash>0;if(wash)b.left=0;else if(wy>.3)b.left=b.cap-b.n;
   b.flow=clamp(b.flow+(inv?dt/.9:-dt*3));
   if(inv&&b.left>0&&!(F.mean>.04&&(F.broken||F.knit<.8))){ /* on attend que la banquise soit ressoudée */
-    b.due+=dt*b.cap*.24*b.flow;for(;b.due>1&&b.left>0;b.due--){let g=null;for(let i=0;i<80&&!g;i++){const q=grains[b.next=(b.next+1)%grains.length];if(!q.on)g=q}if(!g)break;
-      const q=b.next%5;g.x=clamp(Math.random()<.3?W*((q+.5)/5+.09*Math.sin(t*.4+q*2.1))+(Math.random()+Math.random()-1)*W*.03:Math.random()*W,1,W-1);g.y=WL+(H-WL)*Math.random()**1.7;g.vx=rnd(-10,10);g.vy=0;g.on=true;g.set=false;g.life=1;g.wet=0;b.n++;b.left--}}
+    b.due+=dt*b.cap*.3*b.flow;for(;b.due>1&&b.left>0;b.due--){let g=null;for(let i=0;i<80&&!g;i++){const q=grains[b.next=(b.next+1)%grains.length];if(!q.on)g=q}if(!g)break;
+      const q=b.next%5;g.x=clamp(Math.random()<.3?W*((q+.5)/5+.09*Math.sin(t*.4+q*2.1))+(Math.random()+Math.random()-1)*W*.03:Math.random()*W,1,W-1);g.y=WL+(H-WL)*Math.random()**1.7;g.vx=rnd(-10,10);g.vy=0;g.on=true;g.set=false;g.life=1;g.wet=0;g.in=false;b.n++;b.left--}}
   const gm=Math.hypot(wx,wy);if(!b.n||gm<.05)return;wx/=gm;wy/=gm; /* en plein retournement, la pesanteur filtrée passe par zéro */
   /* la glace est un obstacle solide */
   rock.fill(0);for(let i=0;i<F.n;i++)if(F.id[i]>=0){const X=((F.x[i]-1)*F.hx/cs)|0,Y=((F.y[i]-1)*F.hy/cs)|0;for(let y=Math.max(0,Y-2);y<=Math.min(h-1,Y+2);y++)for(let x=Math.max(0,X-2);x<=Math.min(w-1,X+2);x++)rock[y*w+x]=1}
@@ -324,18 +324,33 @@ function sand(dt,t,wx,wy){
         if(free(x+px,y+py)){G[y*w+x]=0;if(free(x+2*px,y+2*py)&&free(x+3*px,y+3*py)){g.set=false;g.vx=px*45;g.vy=py*45;break}put(g,x+px,y+py);continue}
         if(D8.length<2)break;const f=1+(Math.random()*(D8.length-1)|0),d=D8[f];if(free(x+d[0],y+d[1])&&Math.random()<.7){G[y*w+x]=0;put(g,x+d[0],y+d[1])}else break}
       continue}
-    const wet=inWater(g.x/W,g.y/H),v=wet?(95+g.z*50)*(wash?.15:1):330+g.z*70,k=1-Math.exp(-dt*(wet?7:1.6));let fu=0,fv=0;
-    if(wet){g.wet+=dt;const q=clamp((g.y/F.hy+1)|0,0,F.ny-1)*F.nx+clamp((g.x/F.hx+1)|0,0,F.nx-1),m=wash?.95:.5;fu=F.U[q]*F.hx*m;fv=F.V[q]*F.hy*m}
-    g.vx+=(wx*v+fu+(wet?Math.sin(t*2+g.p)*14:0)-g.vx)*k+(wet?0:ax0*dt*.1);g.vy+=(wy*v+fv-g.vy)*k;
+    const wet=inWater(g.x/W,g.y/H);
+    if(!wet){ /* dans l'air : chute libre, presque sans frein, droite et rapide */
+      const q=Math.hypot(g.vx,g.vy)*1700/810000;g.vx+=(wx*1700-g.vx*q+ax0*.12)*dt;g.vy+=(wy*1700-g.vy*q)*dt}
+    else{ /* dans l'eau : le choc le freine d'un coup, il s'éparpille puis descend en flottant, les gros grains devant */
+      if(!g.in){const q=Math.hypot(g.vx,g.vy);if(q>250){const e=rnd(-.17,.17)*q;g.vx=g.vx*.55-wy*e;g.vy=g.vy*.55+wx*e;if(Math.random()<.13&&rings.length<40)rings.push({x:g.x,y:g.y,a:.8,q:.45})}}
+      const q=clamp((g.y/F.hy+1)|0,0,F.ny-1)*F.nx+clamp((g.x/F.hx+1)|0,0,F.nx-1),m=wash?.95:.6,v=(30+(g.z-.8)*125)*(wash?.15:1),k=1-Math.exp(-dt*(3+Math.hypot(g.vx,g.vy)*.025)),
+        o=Math.sin(g.y*.028+t*.9+g.x*.012)*20+Math.sin(t*2.3+g.p)*13;g.wet+=dt;
+      g.vx+=(wx*v+wy*o+F.U[q]*F.hx*m-g.vx)*k;g.vy+=(wy*v-wx*o+F.V[q]*F.hy*m-g.vy)*k}
+    g.in=wet;
     if(wash){g.x=clamp(g.x+g.vx*dt,1,W-1);g.y=clamp(g.y+g.vy*dt,1,H-1);continue}
     const dx=g.vx*dt,dy=g.vy*dt,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/cs));let X=clamp((g.x/cs)|0,0,w-1),Y=clamp((g.y/cs)|0,0,h-1);
     if(!free(X,Y)){const q=lift(X,Y,18);if(q)put(g,...q);else{g.x=clamp(g.x+dx,1,W-1);g.y=clamp(g.y+dy,1,H-1)}continue}
     for(let e=0;e<n;e++){const x=g.x+dx/n,y=g.y+dy/n,A=Math.floor(x/cs),B=Math.floor(y/cs);if((A!==X||B!==Y)&&!free(A,B)){put(g,X,Y);break}g.x=x;g.y=y;X=A;Y=B}}}
 const SAND=['#ddc291','#c9aa73','#b8965f','#d3b57e'];
+let puffC=null;const puff=()=>{if(puffC)return puffC;puffC=document.createElement('canvas');puffC.width=puffC.height=32;const g=puffC.getContext('2d'),q=g.createRadialGradient(16,16,0,16,16,16);q.addColorStop(0,'rgba(222,196,146,1)');q.addColorStop(.5,'rgba(218,192,142,.42)');q.addColorStop(1,'rgba(216,190,140,0)');g.fillStyle=q;g.fillRect(0,0,32,32);return puffC};
 function dunes(){const cs=bank.c;if(!bank.n)return;
   /* la couche posée : une matière continue, puis le grain par-dessus */
   c.fillStyle='#cdaf79';c.beginPath();for(const g of grains)if(g.on&&g.set)c.rect(g.cx*cs-.5,g.cy*cs-.5,cs+1,cs+1);c.fill();
-  for(let k=0;k<4;k++){c.fillStyle=SAND[k];c.beginPath();for(const g of grains)if(g.on&&g.k===k){if(g.set){const q=g.z*cs*.62;c.rect((g.cx+.5+Math.sin(g.p)*.4)*cs-q/2,(g.cy+.5+Math.cos(g.p)*.4)*cs-q/2,q,q);continue}const q=g.z*cs*.75*1,l=Math.abs(g.vx)*.004,m=Math.abs(g.vy)*.005;c.rect(g.x-(q+l)/2,g.y-(q+m)/2,q+l,q+m)}c.fill()}}
+  /* le nuage de sable qui trouble l'eau */
+  c.globalAlpha=.16;for(const g of grains)if(g.on&&!g.set&&g.in){const q=cs*(5+g.z*4);c.drawImage(puff(),g.x-q,g.y-q,q*2,q*2)}c.globalAlpha=1;
+  c.lineCap='round';
+  for(let k=0;k<4;k++){c.fillStyle=c.strokeStyle=SAND[k];
+    c.beginPath();for(const g of grains)if(g.on&&g.set&&g.k===k){const q=g.z*cs*.62;c.rect((g.cx+.5+Math.sin(g.p)*.4)*cs-q/2,(g.cy+.5+Math.cos(g.p)*.4)*cs-q/2,q,q)}c.fill();
+    /* en l'air : des traits étirés par la vitesse */
+    c.lineWidth=cs*.95;c.beginPath();for(const g of grains)if(g.on&&!g.set&&!g.in&&g.k===k){c.moveTo(g.x,g.y);c.lineTo(g.x-g.vx*.021-.1,g.y-g.vy*.021)}c.stroke();
+    /* dans l'eau : des grains ronds, voilés par le bleu */
+    c.globalAlpha=.92;c.beginPath();for(const g of grains)if(g.on&&!g.set&&g.in&&g.k===k){const q=g.z*cs*.68;c.moveTo(g.x+q,g.y);c.arc(g.x,g.y,q,0,T)}c.fill();c.globalAlpha=1}}
 /* Tempête : elle monte tant que la mer reste gelée. Une secousse la chasse et fait tomber la neige collée à l'écran. */
 const storm={k:0,gust:1,wind:0,off:0,v:0,tick:0,drawn:-1};
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>(v=clamp(v))*v*(3-2*v);
