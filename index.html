@@ -16,28 +16,26 @@ header{position:relative;pointer-events:none;padding:20px 16px 0;text-align:cent
 h1{margin:0;font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.05;overflow-wrap:anywhere}
 p{margin:8px auto 0;max-width:30em}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:end}
-nav{position:absolute;inset:auto 0 0;padding:0 8px 14px;pointer-events:none}
 button,input{font:600 16px/1 "Chakra Petch",system-ui,sans-serif;height:46px;border-radius:8px;padding:0 14px;border:2px solid var(--ink);color:var(--ink);background:#fff;pointer-events:auto}
 button{cursor:pointer}
 button:hover{background:#f3dfe3}
-#shake,#copy{background:var(--red);border-color:var(--red);color:#fff}
-#shake:hover,#copy:hover{background:#7f0f20}
+#copy{background:var(--red);border-color:var(--red);color:#fff}
+#copy:hover{background:#7f0f20}
 :focus-visible{outline:3px solid #1b6f94;outline-offset:3px}
 form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}
 label{display:grid;gap:4px;text-align:left;font-size:15px;flex:0 1 240px}
 input{width:100%}#copy{flex:none}
 #st{min-height:1.5em;margin:6px auto 0;font-size:15px;overflow-wrap:anywhere;max-width:32em}
-@media(max-width:420px){nav button{padding:0 10px;font-size:15px}nav .row{gap:6px}}
-[hidden]{display:none!important}
 </style></head><body><main>
 <div id="stage"><canvas id="globe" role="img" aria-label="Boule à neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><p>Que cette journée soit douce, lumineuse et pleine de surprises.</p><div id="st" role="status"></div></header>
-<nav aria-label="Jouer avec la scène"><div class="row"><button id="shake" type="button">Secouer</button><button id="flip" type="button">Retourner</button><button id="tilt" type="button" hidden>Incliner</button><button id="music" type="button">Mélodie</button></div></nav></div>
+</div>
 <form id="edit"><div class="row"><label for="name">Prénom à afficher<input id="name" maxlength="14" autocomplete="off" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div></form>
 </main>
 <script>{
 const BASE='';
-const $=i=>document.getElementById(i),cv=$('globe'),c=cv.getContext('2d'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const $=i=>document.getElementById(i),cv=$('globe'),c=cv.getContext('2d'),quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let calm=quiet;
 const T=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a);
 let name='',led=null,dpr=1;
 
@@ -69,25 +67,22 @@ function setName(n){name=clean(n);$('title').textContent=name?`Joyeux Noël ${na
 const ground=x=>50+6*Math.sin(x/38+1)-x*x/900;
 const fl=Array.from({length:460},()=>{const a=rnd(0,T),r=95*Math.sqrt(Math.random()),x=Math.cos(a)*r;return{x,y:Math.min(Math.sin(a)*r,ground(x)),vx:0,vy:0,s:rnd(.6,1.9),p:rnd(0,T),rest:Math.random()<.45,d:rnd(0,7),nx:0,ny:1}});
 fl.forEach(f=>{if(f.rest)f.y=ground(f.x)+rnd(0,3)});
-let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,ang=0,drag=null,glow=0,E=0,sh=0,turn=0,flip=0,spin=null;
+let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,ang=0,drag=null,glow=0,E=0,sh=0,turn=0,spin=null,shaking=0;
 let Gx=0,Gy=1,Hx=0,Hy=1,lx=0,ly=0; /* pesanteur à l'écran (lissée, visée) et secousse du téléphone */
 function kick(){glow=1;wake();sky.forEach(f=>{f.vx+=rnd(-160,160);f.vy-=rnd(40,260)});
-  if(calm){fl.forEach(f=>{f.y=rnd(-80,ground(f.x));f.rest=false});draw(0);return}
   sh=1.15}
-function turnOver(){if(calm)return kick();if(!flip){flip=.001;wake()}}
 /* Courant du liquide : tourbillons sans source, nuls contre le verre ; E est leur énergie */
 const modes=[[.021,.026,.6,1],[.043,.031,-.9,.55],[.034,.052,1.3,.5],[.071,.064,-1.7,.22]];
 const psi=(x,y,t)=>{const w=1-(x*x+y*y)/9216;if(w<=0)return 0;let q=0;for(const[a,b,o,m]of modes)q+=m*Math.sin(a*x+o*t+m*9)*Math.cos(b*y-o*.7*t+m*5);return q*w*w*3600};
 function step(dt,t){
   let ax=0,ay=0;
   if(sh>0){sh-=dt;const e=Math.min(1,sh*2.5);tx=Math.sin(sh*25)*21*e;ty=(-6+Math.sin(sh*38)*6)*e;if(sh<=0)tx=ty=0}
-  const K=sh>0?900:drag?520:200,C=sh>0?42:drag?34:13;
+  shaking=Math.max(0,shaking-dt);const K=sh>0||shaking?1500:drag?520:200,C=sh>0||shaking?48:drag?34:13;
   for(let i=0;i<3;i++){const h=dt/3,X=(tx-gx)*K-vx*C,Y=(ty-gy)*K-vy*C;vx+=X*h;vy+=Y*h;gx+=vx*h;gy+=vy*h;ax+=X/3;ay+=Y/3}
   ang+=(gx*.0055-ang)*Math.min(1,dt*14);
-  /* retournement : au doigt par le socle, ou au bouton */
-  const was=turn,ez=u=>{u=Math.max(0,Math.min(1,u));return u*u*(3-2*u)};
-  if(flip){flip+=dt;turn=Math.PI*(ez(flip/1)+ez((flip-6)/1));if(flip>7.05){flip=0;turn=0}}
-  else if(!spin){turn=Math.atan2(Math.sin(turn),Math.cos(turn));turn*=Math.exp(-dt*5)}
+  /* retournement au doigt, par le socle */
+  const was=turn;
+  if(!spin){turn=Math.atan2(Math.sin(turn),Math.cos(turn));turn*=Math.exp(-dt*5)}
   const rot=Math.abs(Math.atan2(Math.sin(turn-was),Math.cos(turn-was)))/dt;
   ax+=lx;ay+=ly;ax0=ax;lx*=Math.exp(-dt*14);ly*=Math.exp(-dt*14);
   const A=Math.hypot(ax,ay);
@@ -119,14 +114,14 @@ function step(dt,t){
 
 /* Paysage : la photo, la neige déposée, la mer, la glace */
 let W=0,H=0,WL=0,u=1,Cx=0,Cy=0,roll=0,acc=calm?.7:0,fr=calm?.75:0,idle=0,bg=null,near=null,far=null,seaTex=null,ice=[],drops=[];
-const wake=()=>{idle=0};
+const wake=()=>{idle=0;if(calm){calm=false;run()}};
 const img=n=>{const i=new Image();i.src='img/'+n+'.webp';i.onload=()=>size();return i};
 const photo=img('menton'),iNear=img('neige-toits'),iFar=img('neige-loin'),ok=i=>i.complete&&i.naturalWidth;
 const sky=Array.from({length:240},()=>({x:Math.random(),y:Math.random(),z:Math.random()**1.6*.9+.35,p:rnd(0,T),vx:0,vy:0}));
 const N=40,col=Array.from({length:N},(_,i)=>({l:0,lv:0,r:0,rv:0,j:1+.16*Math.sin(i*1.3)+.12*Math.sin(i*2.9+1)+rnd(-.05,.05)}));
 const layer=()=>{const k=document.createElement('canvas');k.width=Math.round(W*dpr);k.height=Math.round(H*dpr);const g=k.getContext('2d');g.scale(dpr,dpr);return[k,g]};
 function build(){
-  WL=H*.55;u=Math.min(W*.8/196,H*.4/270);Cx=W/2;Cy=H-76-148*u;
+  WL=H*.55;u=Math.min(W*.8/196,H*.43/270);Cx=W/2;Cy=H-30-148*u;
   const s=Math.max(W/800,H*.34/355),pw=800*s,ox=-Math.max(0,Math.min(pw-W,330*s-W/2)),oy=WL-434*s;
   const put=(g,i,y0,y1)=>g.drawImage(i,0,y0,800,y1-y0,ox,oy+y0*s,pw,(y1-y0)*s);
   let g;[bg,g]=layer();
@@ -268,56 +263,55 @@ function globe(t){
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);build();draw(0)}
 const ro=new ResizeObserver(size);ro.observe(cv);
 
+function run(){let p=0;const loop=n=>{const dt=Math.min(.033,(n-p)/1000||0);p=n;step(dt,n/1000);draw(n/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+
 /* Gestes */
 const pt=e=>{const b=cv.getBoundingClientRect();return[e.clientX-b.left-W/2,e.clientY-b.top-H/2]};
 const at=e=>{const[x,y]=pt(e),a=Math.cos(turn),b=Math.sin(turn);return{x:(a*x+b*y+W/2-Cx)/u,y:(a*y-b*x+H/2-Cy)/u}};
 const dir=e=>{const[x,y]=pt(e);return Math.atan2(y,x)};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();if(calm||flip)return;const p=at(e);
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();const p=at(e);
   if(p.y>84&&p.y<158&&Math.abs(p.x)<92)spin={a:dir(e)};else if(Math.hypot(p.x,p.y)<104)drag={x:e.clientX,y:e.clientY,m:0}});
 cv.addEventListener('pointermove',e=>{if(spin){const n=dir(e);turn+=Math.atan2(Math.sin(n-spin.a),Math.cos(n-spin.a));spin.a=n;return}if(!drag)return;wake();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));tx=Math.max(-24,Math.min(24,dx/u));ty=Math.max(-16,Math.min(8,dy/u))});
 const up=()=>{spin=null;if(drag&&drag.m<8)kick();drag=null;tx=ty=0};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
-$('shake').addEventListener('click',kick);$('flip').addEventListener('click',turnOver);
 /* Capteur du téléphone : la neige tombe vers le vrai sol. iOS compte les axes à l'envers d'Android. */
+const D=self.DeviceMotionEvent,touch=navigator.maxTouchPoints>0;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let live=false,wait=0,bx=0,by=0;
+let live=false,wait=0,bx=0,by=0,bz=0,perm=null;
+const say=m=>{$('st').textContent=m};
+const on=()=>{if(!live){live=true;clearTimeout(wait);say('Secoue ou penche ton téléphone.');setTimeout(()=>{if(live)say('')},7000)}};
+const turned=(X,Y)=>{const o=-(screen.orientation?.angle??self.orientation??0)*Math.PI/180,co=Math.cos(o),si=Math.sin(o);return[X*co-Y*si,X*si+Y*co]};
+const down=(x,y,min)=>{const m=Math.hypot(x,y);if(m>min){Hx=x/m;Hy=y/m}else{Hx=0;Hy=1}}; /* à plat : vers le bas de l'écran */
 addEventListener('devicemotion',e=>{
-  const a=e.accelerationIncludingGravity;if(calm||!a||a.x==null)return;
-  if(!live){live=true;clearTimeout(wait);bx=a.x;by=a.y;$('tilt').hidden=true;$('st').textContent='Penche ou secoue ton téléphone.'}
-  const g=ios?-1:1,o=-(screen.orientation?.angle??self.orientation??0)*Math.PI/180,co=Math.cos(o),si=Math.sin(o);
-  const toScreen=(x,y)=>{const X=-x*g,Y=y*g;return[X*co-Y*si,X*si+Y*co]};
-  bx+=(a.x-bx)*.12;by+=(a.y-by)*.12;
-  const[hx,hy]=toScreen(bx,by),m=Math.hypot(hx,hy);
-  if(m>2.5){Hx=hx/m;Hy=hy/m}else{Hx=0;Hy=1} /* téléphone à plat : vers le bas de l'écran */
-  const q=e.acceleration,[sx,sy]=q&&q.x!=null?toScreen(q.x,q.y):toScreen(a.x-bx,a.y-by),n=Math.hypot(sx,sy);
-  if(n>4)wake();if(n>2.5){lx=-sx*650;ly=-sy*650;if(!drag&&sh<=0){tx=Math.max(-20,Math.min(20,sx*1.3));ty=Math.max(-14,Math.min(8,sy*1.3))}}
-  else if(!drag&&sh<=0)tx=ty=0});
-const D=self.DeviceMotionEvent;
-const noTilt=()=>{if(!live){$('tilt').hidden=true;$('st').textContent="Le capteur n'est pas accessible ici. Ouvre la carte dans Chrome ou Safari, ou touche « Retourner »."}};
-if(D&&!calm&&navigator.maxTouchPoints>0){
-  $('tilt').hidden=false;let perm=null;
-  self.claude?.use?.('permissions').then(async p=>{perm=p;if(p&&await p.state?.('motion')==='unavailable'&&!live)$('tilt').hidden=true}).catch(()=>{});
-  $('tilt').addEventListener('click',async()=>{
-    clearTimeout(wait);
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  if(!live){on();bx=a.x;by=a.y;bz=a.z||0}
+  const g=ios?-1:1;bx+=(a.x-bx)*.1;by+=(a.y-by)*.1;bz+=((a.z||0)-bz)*.1;
+  down(...turned(-bx*g,by*g),2.5);
+  const q=e.acceleration,has=q&&q.x!=null,X=has?q.x:a.x-bx,Y=has?q.y:a.y-by,Z=has?q.z||0:(a.z||0)-bz,n=Math.hypot(X,Y,Z);
+  if(n<2.5){if(!drag&&!spin&&sh<=0&&!shaking)tx=ty=0;return}
+  if(n>4){wake();shaking=.25;E=Math.min(1,E+n*.004);glow=1}
+  const[sx,sy]=turned(-X*g,Y*g);lx=sx*650;ly=sy*650;
+  if(!drag&&sh<=0){tx=Math.max(-24,Math.min(24,-sx*2));ty=Math.max(-18,Math.min(10,-sy*2-Math.abs(Z)*.5))}
+});
+/* secours : certains navigateurs ne donnent que l'orientation */
+addEventListener('deviceorientation',e=>{if(e.beta==null||(live&&live!=='o'))return;if(!live){on();live='o'}
+  const b=e.beta*Math.PI/180,c1=e.gamma*Math.PI/180;down(...turned(Math.cos(b)*Math.sin(c1),Math.sin(b)),.25)});
+const blocked=()=>{if(!live)say(ios?"Le capteur est bloqué. Recharge la page dans Safari, touche l'écran et accepte.":"Le capteur est bloqué ici. Ouvre le lien dans Chrome et autorise les capteurs de mouvement dans les paramètres du site.")};
+const needTap=!!D?.requestPermission;
+if(touch){
+  if(needTap)say("Touche l'écran, accepte, puis secoue ton téléphone.");else wait=setTimeout(blocked,3000);
+  self.claude?.use?.('permissions').then(p=>{perm=p;if(p&&!live){clearTimeout(wait);say("Touche l'écran, accepte, puis secoue ton téléphone.")}}).catch(()=>{});
+  document.addEventListener('click',async e=>{
+    if(live||e.target.closest('form'))return;
     try{
-      if(perm&&await perm.state?.('motion')!=='granted')await perm.request(['motion']);
-      if(D.requestPermission&&await D.requestPermission()!=='granted')throw 0;
-      wait=setTimeout(noTilt,1500)
-    }catch{noTilt()}});
+      if(needTap&&await D.requestPermission()!=='granted')throw 0;
+      if(perm)await perm.request(['motion']);
+      clearTimeout(wait);wait=setTimeout(blocked,2000)
+    }catch{blocked()}});
 }
 
-/* Vive le vent */
-let ac=null,end=0;
-$('music').addEventListener('click',async()=>{
-  try{ac=ac||new AudioContext();await ac.resume()}catch{$('st').textContent="Le son n'est pas disponible ici.";return}
-  if(ac.currentTime<end)return;
-  const N={C:523.25,D:587.33,E:659.25,F:698.46,G:783.99};let t=ac.currentTime+.08;
-  for(const n of 'E1 E1 E2 E1 E1 E2 E1 G1 C1.5 D.5 E4 F1 F1 F1.5 F.5 F1 E1 E1 E.5 E.5 E1 D1 D1 E1 D2 G2'.split(' ')){
-    const l=+n.slice(1)*.27;for(const[m,v]of[[1,.16],[2.76,.035],[2,.05]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=N[n[0]]*m;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0005,t+1.1);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1.2)}t+=l}
-  end=t});
-
 /* Personnalisation */
-function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;$('st').textContent='';setName(p?dec(h.slice(5)):$('name').value)}
+function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;setName(p?dec(h.slice(5)):$('name').value)}
 $('name').addEventListener('input',e=>{setName(e.target.value);$('st').textContent='';self.claude?.hot?.snapshot(()=>({name:$('name').value}))});
 $('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('st').textContent="Écris d'abord un prénom.";$('name').focus();return}
   const u=(BASE||location.href.split('#')[0])+'#pour-'+enc(name);
@@ -325,5 +319,5 @@ $('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('st
 addEventListener('hashchange',route);
 self.claude?.hot?.ready?.(d=>{if(d?.name){$('name').value=d.name;route()}});
 route();document.fonts?.load('700 40px "Chakra Petch"').then(makeLed).then(()=>calm&&draw(0)).catch(()=>{});
-if(!calm){let p=0;const loop=n=>{const dt=Math.min(.033,(n-p)/1000||0);p=n;step(dt,n/1000);draw(n/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+if(!calm)run();
 }</script></body></html>

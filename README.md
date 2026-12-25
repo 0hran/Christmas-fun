@@ -3,9 +3,11 @@
 Carte de vœux interactive : une boule à neige au prénom du destinataire flotte devant une ville de bord de mer.
 
 - **Sans rien toucher** : la neige s'accumule et la mer gèle.
-- **Secouer** : la glace se brise et la neige s'envole.
-- **Retourner** : la mer tombe dans le ciel.
-- **Incliner** : la neige suit le vrai sol, grâce au capteur du téléphone (page en HTTPS).
+- **Secouer le téléphone** : la glace se brise et la neige s'envole.
+- **Le pencher** : la neige suit le vrai sol. À l'envers, la mer tombe dans le ciel.
+- **Au doigt** : toucher ou faire glisser la boule pour la secouer, tourner le socle pour tout retourner.
+
+Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou Safari.
 
 ## Utilisation
 
