@@ -24,7 +24,7 @@ button:hover{background:#f3dfe3}
 #copy{background:var(--red);border-color:var(--red);color:#fff}
 #copy:hover{background:#7f0f20}
 :focus-visible{outline:3px solid #1b6f94;outline-offset:3px}
-form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}
+form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}form .row+.row{margin-top:8px}#lmot{flex:0 1 400px}
 label{display:grid;gap:4px;text-align:left;font-size:15px;flex:0 1 240px}
 input{width:100%}#copy{flex:none}
 form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding:0 16px;background:var(--snow)}#out:not([hidden]){max-width:400px;margin:0 auto;padding-top:12px;display:flex;gap:8px;align-items:center}#envoi{flex:none}#lien{flex:1;padding:8px 12px;border:2px dashed #c9a3ab;border-radius:8px;background:#fff;font-size:15px;line-height:1.35;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all}
@@ -35,7 +35,7 @@ form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding
 <div id="stage"><canvas id="globe" role="img" aria-label="Ville de bord de mer sous la neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><div id="st" role="status"></div></header>
 </div>
-<form id="edit"><div class="row"><label for="pour">Prénom à afficher<input id="pour" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div><div id="pop"><div id="out" hidden><div id="lien"></div><button type="button" id="envoi" hidden>Partager</button></div><div id="dit" role="status"></div></div></form>
+<form id="edit"><div class="row"><label for="mot" id="lmot">Texte<input id="mot" maxlength="40" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" value="Joyeux Noël" placeholder="Joyeux Noël"></label></div><div class="row"><label for="pour">Prénom à afficher<input id="pour" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div><div id="pop"><div id="out" hidden><div id="lien"></div><button type="button" id="envoi" hidden>Partager</button></div><div id="dit" role="status"></div></div></form>
 </main>
 <script>{
 const BASE='';
@@ -47,9 +47,12 @@ let name='',dpr=1;
 /* Prénom dans le lien : seuls lettres, chiffres et tirets passent ; le reste devient q + 4 hexa */
 const enc=s=>[...s].map(ch=>ch===' '?'-':/[A-Za-pr-z0-9]/.test(ch)?ch:[...Array(ch.length)].map((_,i)=>'q'+ch.charCodeAt(i).toString(16).padStart(4,'0')).join('')).join('');
 const dec=s=>s.replace(/q([0-9a-f]{4})|-/g,(m,h)=>h?String.fromCharCode(parseInt(h,16)):' ');
-const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,24);
+const clean=(s,n=24)=>s.replace(/\s+/g,' ').trim().slice(0,n),BASIC='Joyeux Noël';
+let msg=BASIC;const wish=()=>name?`${msg} ${name}`:msg;
+/* lignes gravées : un texte long se coupe en deux, à l'espace le plus proche du milieu */
+function rows(){const L=[];let k=-1;if(msg.length>16)for(let i=0;i<msg.length;i++)if(msg[i]===' '&&(k<0||Math.abs(i-msg.length/2)<Math.abs(k-msg.length/2)))k=i;k>0?L.push(msg.slice(0,k),msg.slice(k+1)):L.push(msg);if(name)L.push(name);return L}
 
-function setName(n){name=clean(n);$('title').textContent=name?`Joyeux Noël ${name}`:'Joyeux Noël';hidden.key=''}
+function setName(n,m=''){name=clean(n);msg=clean(m,40)||BASIC;$('title').textContent=wish();hidden.key=''}
 
 /* Le « Joyeux Noël » caché : gravé dans la glace, on ne le voit que lorsque la mer est prise */
 const hidden={key:'',whole:0,I:null};
@@ -58,7 +61,7 @@ function spot(){const bh=(H-WL)*.46;return{a:0,bw:Math.min(W-28,760),bh,x:W/2,y:
 /* Lettres tracées au doigt. Le creux naît de la lumière : paroi haute dans l'ombre, paroi basse éclairée. */
 function lettering(o,look){
   const mk=()=>{const k=document.createElement('canvas');k.width=Math.ceil(o.bw*dpr);k.height=Math.ceil(o.bh*dpr);return k},M=mk(),g=M.getContext('2d');g.scale(dpr,dpr);g.textAlign='center';g.textBaseline='middle';
-  const L=name?['Joyeux Noël',name]:['Joyeux Noël'],h=o.bh/L.length,font=z=>`400 ${z}px "Caveat Brush","Chakra Petch",cursive`;let big=0;
+  const L=rows(),h=o.bh/L.length,font=z=>`400 ${z}px "Caveat Brush","Chakra Petch",cursive`;let big=0;
   L.forEach((t,i)=>{let z=Math.min(h*1.02,92);g.font=font(z);const w=g.measureText(t).width;if(w>o.bw-24){z*=(o.bw-24)/w;g.font=font(z)}big=Math.max(big,z);g.fillText(t,o.bw/2,h*(i+.5)+z*.03)});
   const out=mk(),c2=out.getContext('2d'),d=Math.max(2,big*.055)*dpr;
   /* zone couverte par A décalé et non par B décalé, teintée */
@@ -70,16 +73,17 @@ function lettering(o,look){
   if(look.grain){c2.globalCompositeOperation='source-atop';for(let i=0;i<o.bw*o.bh/16;i++){c2.fillStyle=look.grain[i%look.grain.length];const q=rnd(.5,1.5)*dpr;c2.fillRect(rnd(0,out.width),rnd(0,out.height),q,q)}}
   return out}
 const LOOK={
+  snow:{fill:'rgba(104,140,184,.42)',dark:'rgba(48,86,138,.15)',light:'rgba(255,255,255,.34)',lip:'rgba(255,255,255,.3)',rim:'rgba(96,130,172,.07)',grain:['rgba(255,255,255,.4)','rgba(150,180,212,.3)']},
   ice:{fill:'rgba(72,138,184,.34)',dark:'rgba(18,78,132,.15)',light:'rgba(255,255,255,.26)',lip:'rgba(255,255,255,.18)',rim:'rgba(60,125,170,.05)',grain:['rgba(255,255,255,.28)','rgba(150,200,226,.2)']}};
 function stamp(o,k){c.save();c.translate(o.x,o.y);c.rotate(o.a);c.drawImage(k,-o.bw/2,-o.bh/2,o.bw,o.bh);c.restore()}
 function secret(dt){const v=F.broken||flood.k>0?0:ease((F.g-.35)/.45);hidden.whole+=(v-hidden.whole)*Math.min(1,dt*(v<hidden.whole?8:1.6));prepare()}
-function prepare(){const key=[name,W,H,dpr].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.i=spot();hidden.I=lettering(hidden.i,LOOK.ice)}}
+function prepare(){const key=[msg,name,W,H,dpr].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.i=spot();hidden.I=lettering(hidden.i,LOOK.ice);const bh=Math.min(H*.4,rows().length*108);hidden.s={a:0,bw:Math.min(W-24,820),bh,x:W/2,y:H*.45};hidden.S=lettering(hidden.s,LOOK.snow)}}
 
 /* Mouvement : gx, gy décalent le paysage, E mesure l'agitation */
 let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,drag=null,E=0,shaking=0,jerk=0;
 let Gx=0,Gy=1,Hx=0,Hy=1,lx=0,ly=0; /* pesanteur à l'écran (lissée, visée) et secousse du téléphone */
 /* toucher : une petite onde là où le doigt se pose, sans rien secouer */
-function tap(x,y){if(inWater(x/W,y/H)&&rings.length<40)rings.push({x,y,a:1,q:2.4})}
+function tap(x,y){if(flood.full<=0&&inWater(x/W,y/H)&&rings.length<40)rings.push({x,y,a:1,q:2.4})}
 function step(dt,t){
   let ax=0,ay=0;
   shaking=Math.max(0,shaking-dt);const K=shaking?1500:200,C=shaking?48:13;
@@ -114,15 +118,15 @@ const flake=(()=>{const S=[],make=(n,f)=>{const k=document.createElement('canvas
 /* L'eau. Au repos : une surface plane de volume constant (phi = direction du bas).
    Dès que ça bouge : un vrai fluide (méthode FLIP), des milliers de particules dans un verre qui a la forme de l'écran. */
 let phi=0,om=0,lvl=0,snap=false,clock=0,still=1,quietT=1,rawX=0,rawY=1,stir=null;
-const F={n:0};
+const F={n:0},FIELDS=['x','y','u','v','c','f','j','i','w','ox','oy'];
 function fill(){ /* remplit le verre jusqu'au niveau, dans le sens de la pesanteur */
   const cell=Math.max(W,H)/66,a=Math.max(8,Math.round(W/cell)),b=Math.max(8,Math.round(H/cell)),nx=a+2,ny=b+2,R=.29,m=nx*ny;
   Object.assign(F,{a,b,nx,ny,hx:W/a,hy:H/b,R,rest:0,lx:0,ly:0});
   for(const k of['U','V','PU','PV','WU','WV','den'])F[k]=new Float32Array(m);F.typ=new Uint8Array(m);F.first=new Int32Array(m+1);
   const P=[],dx=Math.sin(phi),dy=Math.cos(phi);let odd=0;
   for(let y=1+R;y<ny-1-R*.9;y+=R*1.76,odd^=1)for(let x=1+R+odd*R;x<nx-1-R*.9;x+=2*R){const X=(x-1)*F.hx-W/2,Y=(y-1)*F.hy-H/2,d=X*dx+Y*dy-lvl;if(d>-F.hy*.85)P.push([x,y,Math.max(0,Math.min(1,d/(H*.38)))])}
-  const n=F.n=P.length;for(const k of['x','y','u','v','c','f','j','i','w','ox','oy'])F[k]=new Float32Array(n);F.sorted=new Int32Array(n);
-  P.forEach((p,i)=>{F.x[i]=p[0];F.y[i]=p[1];F.c[i]=p[2];F.j[i]=rnd(-.2,.2)});F.calm=0;F.id=new Int32Array(n).fill(-1);F.broken=false;F.epoch=0;F.mean=0;F.tick=0;F.speed=0;F.pile=new Float32Array(72);F.g=0;F.fl=0;F.solid=false;F.ang=phi;F.top=new Float32Array(72);F.gi=new Float32Array(m);F.gc=new Float32Array(m);F.lx=Math.sin(phi);F.ly=Math.cos(phi);plates();
+  const n=F.n=F.n0=P.length,cap=F.cap=Math.max(n,Math.round(n*W*H/(W*(H-WL))*.955));flood.full=0;for(const k of FIELDS)F[k]=new Float32Array(cap);F.sorted=new Int32Array(cap);
+  P.forEach((p,i)=>{F.x[i]=p[0];F.y[i]=p[1];F.c[i]=p[2];F.j[i]=rnd(-.2,.2)});F.calm=0;F.id=new Int32Array(cap).fill(-1);F.broken=false;F.epoch=0;F.mean=0;F.tick=0;F.speed=0;F.pile=new Float32Array(72);F.g=0;F.fl=0;F.solid=false;F.ang=phi;F.top=new Float32Array(72);F.gi=new Float32Array(m);F.gc=new Float32Array(m);F.lx=Math.sin(phi);F.ly=Math.cos(phi);plates();
   F.gw=a*2+3;F.gh=b*2+3;F.fld=new Float32Array(F.gw*F.gh);F.fc=new Float32Array(F.gw*F.gh);F.ff=new Float32Array(F.gw*F.gh);
   /* près des parois, il manque des voisines : on compense */
   const Rk=2.7,side=(k,g)=>{let a=0,b=0;for(let q=-3;q<=3;q+=.25){const w=Math.max(0,1-q*q/Rk/Rk)**2;b+=w;if(k+q>=1.2&&k+q<=g-2.2)a+=w}return Math.max(.42,a/b)};
@@ -152,8 +156,9 @@ function fluid(dt,ax,ay){
   if(!F.rest){let a=0,b=0;for(let k=0;k<m;k++)if(typ[k]){a+=den[k];b++}F.rest=a/b*1.04}
   const solid=()=>{for(let j=0;j<ny;j++){U[j*nx]=U[j*nx+1]=U[j*nx+nx-1]=0}for(let i=0;i<nx;i++){V[i]=V[nx+i]=V[(ny-1)*nx+i]=0}};
   solid();PU.set(U);PV.set(V);
-  /* incompressibilité */
-  for(let it=0;it<26;it++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(!typ[k])continue;const l=i>1?1:0,g=i<nx-2?1:0,t=j>1?1:0,b=j<ny-2?1:0,s=l+g+t+b;let d=U[k+1]-U[k]+V[k+nx]-V[k];const e=den[k]-F.rest;if(e>0)d-=e*1.1;const p=-d/s*1.88;U[k]-=l*p;U[k+1]+=g*p;V[k]-=t*p;V[k+nx]+=b*p}
+  /* incompressibilité ; plus l'écran se remplit, plus l'eau prend sa place */
+  const rest=F.rest*(1-.3*flood.k),push=1.1+1.3*flood.k;
+  for(let it=0,its=n>4300?15:26;it<its;it++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(!typ[k])continue;const l=i>1?1:0,g=i<nx-2?1:0,t=j>1?1:0,b=j<ny-2?1:0,s=l+g+t+b;let d=U[k+1]-U[k]+V[k+nx]-V[k];const e=den[k]-rest;if(e>0)d-=e*push;const p=-d/s*1.88;U[k]-=l*p;U[k+1]+=g*p;V[k]-=t*p;V[k+nx]+=b*p}
   /* grille vers particules : surtout FLIP (vivant), un peu de PIC (stable) */
   const get=(A,O,W_,X,Y)=>{const i=X|0,j=Y|0,a=X-i,b=Y-j,k=j*nx+i;let p=(1-a)*(1-b),q=a*(1-b),r=(1-a)*b,s=a*b;if(!W_[k])p=0;if(!W_[k+1])q=0;if(!W_[k+nx])r=0;if(!W_[k+nx+1])s=0;const w=p+q+r+s;if(!w){gA=null;return}gA=(p*A[k]+q*A[k+1]+r*A[k+nx]+s*A[k+nx+1])/w;gO=(p*O[k]+q*O[k+1]+r*O[k+nx]+s*O[k+nx+1])/w};
   let gA=0,gO=0,e=0;const drag=Math.exp(-dt*(.22+Math.max(0,Math.min(3.5,(F.calm-1.2)*1.1)))),fd=Math.exp(-dt*1.05),blend=.965,gl=Math.hypot(ax,ay)||1;
@@ -219,7 +224,7 @@ let rings=[];
 function land(f){const X=f.x*W/F.hx+1,Y=f.y*H/F.hy+1;let b=1e9,k=-1;for(let i=0;i<F.n;i++){const d=(F.x[i]-X)**2+(F.y[i]-Y)**2;if(d<b){b=d;k=i}}if(k<0||b>6)return;
   if(F.solid&&F.g>.6){if(Math.abs(phi)<.3){const q=Math.max(0,Math.min(71,Math.floor(f.x*72)));for(let j=-2;j<=2;j++)if(q+j>=0&&q+j<72)F.pile[q+j]=Math.min(17+20*storm.k,F.pile[q+j]+Math.min(1.1,f.z)*(1-Math.abs(j)*.3))}F.w[k]=1}
   else{F.w[k]=1;if(F.speed<14&&rings.length<40)rings.push({x:f.x*W,y:f.y*H,a:1,q:Math.min(1.2,f.z)})}}
-const inWater=(X,Y)=>{if(!F.n)return false;if(flood.k>0&&(X-.5)*W*Math.sin(phi)+(Y-.5)*H*Math.cos(phi)>flood.lv)return true;const a=Math.round(X*W/F.hx*2+1),b=Math.round(Y*H/F.hy*2+1);return a>=0&&b>=0&&a<F.gw&&b<F.gh&&F.fld[b*F.gw+a]>1.05};
+const inWater=(X,Y)=>{if(!F.n)return false;if(flood.full>.5)return true;const a=Math.round(X*W/F.hx*2+1),b=Math.round(Y*H/F.hy*2+1);return a>=0&&b>=0&&a<F.gw&&b<F.gh&&F.fld[b*F.gw+a]>1.05};
 /* surface lissée des gouttes : champ de densité puis contour */
 function surface(){
   const{gw,gh,fld,fc,ff,n,x,y,c:col,f:foam,j:jit,wall,im}=F,Rk=2.7,R2=Rk*Rk;fld.fill(0);fc.fill(0);ff.fill(0);
@@ -243,7 +248,7 @@ function surface(){
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* niveau de la surface pour garder le même volume dans l'écran, quel que soit l'angle */
 function level(){
-  const dx=Math.sin(phi),dy=Math.cos(phi),P=[[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]].map(([x,y])=>[x*dy-y*dx,x*dx+y*dy]),want=W*(H-WL);
+  const dx=Math.sin(phi),dy=Math.cos(phi),P=[[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]].map(([x,y])=>[x*dy-y*dx,x*dx+y*dy]),want=Math.min(.995*W*H,W*(H-WL)*(F.n?F.n/F.n0:1));
   const cutAt=h=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%4],u=a[1]>=h,v=b[1]>=h;if(u)o.push(a);if(u!==v){const k=(h-a[1])/(b[1]-a[1]);o.push([a[0]+(b[0]-a[0])*k,h])}});return o};
   const area=o=>Math.abs(o.reduce((q,a,i)=>{const b=o[(i+1)%o.length];return q+a[0]*b[1]-b[0]*a[1]},0))/2;
   let lo=-W-H,hi=W+H;for(let i=0;i<24;i++){const m=(lo+hi)/2;area(cutAt(m))>want?lo=m:hi=m}
@@ -279,7 +284,7 @@ function world(dt,t){
   /* pesanteur ressentie par l'eau, secousses comprises (g réel = 1) */
   if(stir&&performance.now()-stir.t>60)stir.u=stir.v=0;
   clock=t;if(snap){snap=false;phi=th;level();fill();still=1;quietT=1}
-  const lim=(v,m)=>Math.max(-m,Math.min(m,v)),kx=live?rawX:0,ky=live?rawY:1;
+  const hue=()=>Math.max(H*.38,(box()[1]-lvl)*.8),lim=(v,m)=>Math.max(-m,Math.min(m,v)),kx=live?rawX:0,ky=live?rawY:1;
   let ex=kx-(live?0:lim(ax0*.00011,1.7)),ey=ky-(live?0:lim(ay0*.00011,1.2));
   if(Math.hypot(ex,ey)<.3){ex+=Hx*.3;ey+=Hy*.3} /* téléphone à plat : l'eau reste molle, vers le bas */
   if(F.n&&!F.solid&&(Math.abs(wrap(th-phi))>.03||(flood.k>0&&!flood.wait))){F.calm=Math.min(F.calm,1);quietT=0} /* tant que ça tourne, l'eau reste éveillée */
@@ -293,9 +298,9 @@ function world(dt,t){
   F.calm+=dt;secret(dt);dose(dt);tide(dt);dissolve(dt);swim(dt,t);tow(dt);weather(dt,t);
   F.tick+=dt;if(F.tick>.1){freeze(F.tick);F.tick=0}
   for(const o of rings)o.a-=dt*1.5;rings=rings.filter(o=>o.a>0);
-  if(quietT<1){const G=330,sub=F.slow?2:3;for(let i=0;i<sub;i++)fluid(dt/sub,ex*G,ey*G);
+  if(quietT<1&&flood.full<1){const G=330,sub=F.n>4300?(F.slow||F.n>6200?1:2):F.slow?2:3;for(let i=0;i<sub;i++)fluid(dt/sub,ex*G,ey*G);
     /* les teintes se mélangent, puis le fond redevient lentement plus sombre */
-    const gx1=Math.sin(phi),gy1=Math.cos(phi),k=1-Math.exp(-dt*(F.calm>1.5?.9:.15));for(let i=0;i<F.n;i++){const d=((F.x[i]-1)*F.hx-W/2)*gx1+((F.y[i]-1)*F.hy-H/2)*gy1-lvl;F.c[i]+=(Math.max(0,Math.min(1,d/(H*.38)))-F.c[i])*k}
+    const tone=hue(),gx1=Math.sin(phi),gy1=Math.cos(phi),k=1-Math.exp(-dt*(F.calm>1.5?.9:.15));for(let i=0;i<F.n;i++){const d=((F.x[i]-1)*F.hx-W/2)*gx1+((F.y[i]-1)*F.hy-H/2)*gy1-lvl;F.c[i]+=(Math.max(0,Math.min(1,d/tone))-F.c[i])*k}
     F.lx+=(ex-F.lx)*Math.min(1,dt*3);F.ly+=(ey-F.ly)*Math.min(1,dt*3);
     quietT=(F.speed<7&&!F.loose)||F.calm>9?quietT+dt/.8:0}
   still+=((F.speed<8?1:0)-still)*Math.min(1,dt*(F.speed<8?.9:4)); /* seul le grain de la mer s'estompe, jamais la forme */
@@ -326,7 +331,7 @@ function cloud(){const w=384,h=160,N=noise(w,h,5,3,5),k=document.createElement('
     d[i*4]=62+lit*128;d[i*4+1]=76+lit*126;d[i*4+2]=98+lit*118;d[i*4+3]=a*255}
   g.putImageData(im,0,0);return k}
 let clouds=null,glass=null;
-const cover=()=>(storm.k-.36)/.64*.98-.36; /* la neige ne gagne l'écran qu'une fois le ciel couvert */
+const cover=()=>(storm.k-.36)/.64*1.62-.36; /* la neige ne gagne l'écran qu'une fois le ciel couvert, puis le ferme tout à fait */
 function sky2(t){const k=storm.k;if(k<=0)return;clouds??=[cloud(),cloud()];
   c.save();c.beginPath();c.rect(0,0,W,WL);c.clip();
   c.fillStyle=`rgba(44,60,84,${ease(k*2.2)*.5})`;c.fillRect(0,0,W,WL);
@@ -343,11 +348,14 @@ function onGlass(){const lv=cover();if(storm.v?storm.drawn<=0||storm.y>Math.max(
   if(Math.abs(storm.k-storm.drawn)>.004&&!storm.v){storm.drawn=storm.k;const{thr,im,g}=glass,d=im.data;for(let i=0;i<thr.length;i++)d[i*4+3]=clamp((lv-thr[i])/.07+.5)*250;g.putImageData(im,0,0)}
   /* en tombant, la plaque de neige s'effrite */
   if(storm.v){const{thr,N,w,h,im,g}=glass,d=im.data,L=storm.top,p=storm.y/(H*.75);for(let y=0,i=0;y<h;y++)for(let x=0;x<w;x++,i++)d[i*4+3]=clamp((L-thr[i])/.07+.5)*250*clamp(((N[i]-.28)*2.3-p*1.15-Math.max(0,.75-Math.min(x,y,w-1-x,h-1-y)/22)*Math.min(1,p*9))/.09+.5);g.putImageData(im,0,0)}
-  c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(glass.k,Gx*storm.y,Gy*storm.y,W,H)}
-storm.y=0;
+  c.setTransform(dpr,0,0,dpr,0,0);c.drawImage(glass.k,Gx*storm.y,Gy*storm.y,W,H);
+  /* l'écran couvert, le message se creuse dans la neige ; il part avec elle */
+  const al=storm.v?storm.say*clamp(1-storm.y/170):storm.say=ease((storm.k-.82)/.16);if(al>.01&&hidden.S){c.save();c.translate(Gx*storm.y,Gy*storm.y);c.globalAlpha=al;stamp(hidden.s,hidden.S);c.restore()}}
+storm.y=0;storm.say=0;
 function weather(dt,t){
   if(F.broken||E>.5){if(storm.k>0&&!storm.v){storm.v=60;storm.top=cover()}}
-  else if(!storm.v){if(storm.k>snow.want)storm.k=Math.max(snow.want,storm.k-dt/5);else if(F.solid&&F.calm>1.6)storm.k=Math.min(snow.want,storm.k+dt/40)}
+  else if(!storm.v){const lull=Math.abs(phi)<.35&&!flood.k&&(plane.on||plane.rest<5),want=lull?Math.min(.2,snow.want):snow.want; /* éclaircie le temps que l'avion passe */
+    if(storm.k>want)storm.k=Math.max(want,storm.k-dt/5);else if(F.solid&&F.calm>1.6)storm.k=Math.min(want,storm.k+dt/40)}
   /* secouée, la neige collée glisse hors de l'écran et le ciel se dégage */
   if(storm.v){storm.v+=1700*dt;storm.y+=storm.v*dt;storm.k=Math.max(0,storm.k-dt/1.5);if(storm.y>Math.max(W,H)*1.1&&storm.k<=0){storm.v=storm.y=0;storm.drawn=-1}}
   const k=storm.k;storm.gust=1+.35*Math.sin(t*.7)+.22*Math.sin(t*1.9+1);storm.wind=ease(k)*230*storm.gust;storm.off+=dt*(6+k*46);
@@ -398,38 +406,58 @@ function ripple(y0,al,t){const[wd,bot]=box(),n=30,q0=(H-WL)/n,hh=(bot+4-y0)/n;c.
 function sheet(lv,t,amp,inside){const[wd,bot]=box(),L=wd/2+12,P=new Path2D(),E_=new Path2D(),Y=x=>lv+Math.sin(x*.021+t*1.7)*amp+Math.sin(x*.047-t*2.3)*amp*.45;
   P.moveTo(-L,bot+9);for(let x=-L;x<=L+8;x+=8){P.lineTo(x,Y(x));x===-L?E_.moveTo(x,Y(x)):E_.lineTo(x,Y(x))}P.lineTo(L+8,bot+9);P.closePath();
   c.save();c.translate(W/2,H/2);c.rotate(-phi);c.save();c.clip(P);
-  const G=c.createLinearGradient(0,lv,0,Math.max(lv+H*.38,lv+(bot-lv)*.8));G.addColorStop(0,'rgb(28,200,242)');G.addColorStop(1,'rgb(6,84,158)');c.fillStyle=G;c.fillRect(-L,lv-20,2*L+8,bot-lv+30);
-  ripple(lv-20,.6,t);inside?.(wd,bot);c.restore();c.strokeStyle='rgba(244,252,255,.8)';c.lineWidth=2.2;c.stroke(E_);c.restore()}
+  const G=c.createLinearGradient(0,lv,0,Math.max(lv+H*.38,lv+(bot-lv)*.8));G.addColorStop(0,'rgb(28,200,242)');G.addColorStop(1,'rgb(6,84,158)');const al=inside?flood.full:1;c.globalAlpha=al;c.fillStyle=G;c.fillRect(-L,lv-20,2*L+8,bot-lv+30);
+  ripple(lv-20,.6*al,t);c.globalAlpha=al;inside?.(wd,bot);c.restore();c.strokeStyle='rgba(244,252,255,.8)';c.lineWidth=2.2;c.stroke(E_);c.restore()}
 
-/* À l'envers, l'eau monte jusqu'à remplir l'écran ; remis à l'endroit, elle redescend */
-const flood={k:0,lv:0,wait:0};
-function tide(dt){flood.wait=Gy<-.5?flood.wait+dt:0;
-  if(flood.wait>1.3&&F.fl<.06)flood.k=Math.min(1,flood.k+dt/8);else if(!flood.wait)flood.k=Math.max(0,flood.k-dt/2.6);
-  const[,bot]=box(),e=flood.k*(.55+.45*flood.k);flood.lv=lvl+(-bot-22-lvl)*e}
+/* À l'envers, l'eau coule d'en haut en continu et remplit l'écran, goutte à goutte ; remis à l'endroit, le surplus s'écoule par le bas.
+   k : part de remplissage. full : l'écran est plein, la vue sous-marine prend le relais du fluide. */
+const flood={k:0,lv:0,wait:0,due:0,full:0,t0:0,t1:-9};
+const JET=[[3.1,.37,0,0,.2],[1.5,.53,1,-.33,.1],[1.4,.45,2,.34,.1]],spout=(m,t)=>(JET[m][3]+Math.sin(t*JET[m][1]+JET[m][2])*JET[m][4])*Math.min(box()[0],W+H*.3);
+/* les filets : un ruban continu qui suit la chute, du bord jusqu'à la surface */
+function jets(){if(clock-flood.t1>1.4||!flood.t0)return;const[,bot]=box(),g=330*F.hx,v0=34*F.hx,end=Math.min(bot,lvl+H*.34);c.save();c.translate(W/2,H/2);c.rotate(-phi);
+  for(let m=0;m<3;m++){const A=[],B=[],w=JET[m][0]*F.hx;for(let y=-bot-4;y<=end+8;y+=9){const s=y+bot+4,u=(Math.sqrt(v0*v0+2*g*s)-v0)/g,b=clock-u;if(b<flood.t0||b>flood.t1)continue;const x=spout(m,b),q=w*Math.sqrt(clamp((b-flood.t0)/.16)*clamp((flood.t1-b)/.12+.15))*(.86-.36*clamp(s/(2*bot)))*(1+.13*Math.sin(b*23+m)+.09*Math.sin(b*41+m*2)),o=w*.12*Math.sin(b*15+m*3);A.push([x-q+o,y]);B.push([x+q+o,y])}
+    if(A.length<2)continue;const P=new Path2D();A.forEach((e,i)=>i?P.lineTo(...e):P.moveTo(...e));B.reverse().forEach(e=>P.lineTo(...e));P.closePath();c.globalAlpha=1;c.fillStyle='rgba(206,238,250,.93)';c.fill(P);c.strokeStyle='rgba(248,253,255,.55)';c.lineWidth=5;c.stroke(P);c.strokeStyle='rgba(92,190,230,.9)';B.reverse();
+    c.lineWidth=2.4;for(const[k,al]of[[.2,.45],[.47,.3],[.8,.5]]){c.globalAlpha=al;c.beginPath();A.forEach((e,i)=>{const x=e[0]+(B[i][0]-e[0])*(k+.06*Math.sin(e[1]*.05-clock*18+k*9));i?c.lineTo(x,e[1]):c.moveTo(x,e[1])});c.stroke()}}
+  c.restore()}
+function tide(dt){flood.wait=Gy<-.5?flood.wait+dt:Gy>-.35?0:flood.wait;const[,bot]=box(),si=Math.sin(phi),co=Math.cos(phi);flood.lv=-bot-22;
+  if(flood.wait>1&&F.fl<.06&&!F.broken&&!F.solid){
+    if(F.n<F.cap){ /* un large filet et deux plus fins, qui se promènent */
+      flood.due=Math.min(40,flood.due+dt*(F.cap-F.n0)/10.5);const b=F.hx;if(clock-flood.t1>.3)flood.t0=clock;flood.t1=clock;
+      for(;flood.due>=1&&F.n<F.cap;flood.due--){const q=Math.random(),m=q<.56?0:q<.8?1:2,x=spout(m,clock)+rnd(-.62,.62)*b*JET[m][0],y=-bot+rnd(0,1)*b,X=W/2+x*co+y*si,Y=H/2-x*si+y*co,k=F.n++;
+        F.x[k]=clamp(X/F.hx+1,1.4,F.nx-1.4);F.y[k]=clamp(Y/F.hy+1,1.4,F.ny-1.4);F.u[k]=si*34+rnd(-1.5,1.5);F.v[k]=co*34+rnd(-1.5,1.5);F.c[k]=.1;F.f[k]=.4;F.j[k]=rnd(-.2,.2);F.i[k]=F.w[k]=0;F.id[k]=-1}
+      F.calm=0;quietT=0}
+    else if(flood.full<1){flood.full=Math.min(1,flood.full+dt/1.6);quietT=0}
+  }else if(!flood.wait&&F.n>F.n0){flood.full=Math.max(0,flood.full-dt/.45);flood.due=Math.min(90,flood.due+dt*(F.cap-F.n0)/2.7);
+    for(let q=0;q<900&&flood.due>=1&&F.n>F.n0;q++){const k=Math.random()*F.n|0,d=((F.x[k]-1)*F.hx-W/2)*si+((F.y[k]-1)*F.hy-H/2)*co;if(d<bot-F.hy*3.2)continue;const l=--F.n;for(const A of FIELDS)F[A][k]=F[A][l];F.id[k]=F.id[l];flood.due--}
+    F.calm=Math.min(F.calm,.8);quietT=0}
+  else if(!flood.wait)flood.full=0;
+  flood.k=F.cap>F.n0?(F.n-F.n0)/(F.cap-F.n0):0}
 const bulles=Array.from({length:26},()=>({x:rnd(-.5,.5),y:Math.random(),r:rnd(1.2,4.2),p:rnd(0,T)}));
 function deep(t,wd,bot){const h=bot-flood.lv;
   /* rayons de lumière */
   for(let i=0;i<5;i++){const x=(-.45+i*.24)*wd+Math.sin(t*.13+i*2)*22,b=16+i%3*13,G=c.createLinearGradient(0,flood.lv,0,flood.lv+h*.75);G.addColorStop(0,`rgba(214,247,255,${.17+.07*Math.sin(t*.6+i*1.9)})`);G.addColorStop(1,'rgba(214,247,255,0)');c.fillStyle=G;c.beginPath();c.moveTo(x,flood.lv-9);c.lineTo(x+b,flood.lv-9);c.lineTo(x+b*2.6+h*.24,flood.lv+h*.75);c.lineTo(x-b+h*.24,flood.lv+h*.75);c.fill()}
   c.strokeStyle='rgba(226,250,255,.6)';c.lineWidth=1.1;c.beginPath();for(const o of bulles){const q=(o.y+t*(.035+o.r*.012))%1,x=o.x*wd+Math.sin(t*1.4+o.p)*7,y=bot-q*h;c.moveTo(x+o.r,y);c.arc(x,y,o.r,0,T)}c.stroke();
-  shoal(t,true);if(boat.on)convoy(boat,t,submarine)}
+  c.globalAlpha=1;shoal(t,true);if(boat.on)convoy(boat,t,submarine)}
 
 /* Poissons : chaque banc suit un point qui se promène ; chacun s'aligne sur ses voisins sans les toucher */
 const KIND=[{n:15,l:13,v:40,a:'#dff1f6',b:'#5f93ad',f:'#9cc3d3'},{n:5,l:21,v:30,a:'#ffb45c',b:'#e2582d',f:'#ffd37a',bar:'#fff3dc'},{n:3,l:32,v:24,a:'#e9eef0',b:'#8fa4ae',f:'#6e8089',bar:'#27343c'},
   {n:30,l:15,v:52,a:'#eefafd',b:'#4a86a8',f:'#a9d3e2',deep:1},{n:20,l:18,v:44,a:'#ffe08a',b:'#dd9a24',f:'#fff0b8',deep:1}];
-const fish=KIND.map((K,g)=>({K,al:0,p:rnd(0,T),q:rnd(0,T),X:0,Y:0,L:Array.from({length:K.n},()=>({x:0,y:0,u:K.v,v:0,z:rnd(.8,1.2),p:rnd(0,T)}))}));
-function swim(dt,t){const[wd,bot]=box(),top=(flood.k>0?flood.lv:lvl)+(flood.k>=1?70:20),low=bot-14,h=Math.max(20,low-top),mid=(top+low)/2,quietSea=F.calm>1.2&&F.speed<14&&!F.broken;
-  for(const G of fish){const K=G.K,see=quietSea&&(K.deep?flood.k>.7:true)?1-ease((F.g-.25)/.45):0;
-    if(G.al<=.002&&see>0){const X=rnd(-.3,.3)*wd,Y=mid+rnd(-.3,.3)*h;for(const f of G.L){f.x=X+rnd(-45,45);f.y=Y+rnd(-22,22)}}
+const fish=KIND.map((K,g)=>({K,al:0,p:g*2.2+rnd(0,.6),q:rnd(0,T),h:[-.55,.35,.75,.1,-.8][g],X:0,Y:0,L:Array.from({length:K.n},()=>({x:0,y:0,u:K.v,v:0,z:rnd(.8,1.2),p:rnd(0,T),e:0}))}));
+/* un doigt posé près d'un poisson le fait fuir */
+function scare(x,y){const a=x-W/2,b=y-H/2,X=a*Math.cos(phi)-b*Math.sin(phi),Y=a*Math.sin(phi)+b*Math.cos(phi);for(const G of fish)if(G.al>.1)for(const f of G.L){const dx=f.x-X,dy=f.y-Y,d=Math.hypot(dx,dy)||1;if(d>125)continue;const q=G.K.v*1.35,z=Math.atan2(dy,dx)+rnd(-.35,.35);f.e=Math.max(f.e,1.25-d/250);f.u=Math.cos(z)*q;f.v=Math.sin(z)*q*.8}}
+function swim(dt,t){const[wd,bot]=box(),top=flood.full>0?70-bot:lvl+22,low=bot-14,h=Math.max(20,low-top),mid=(top+low)/2,quietSea=flood.full>.6||(!flood.k&&F.calm>1.2&&F.speed<14&&!F.broken);
+  for(const G of fish){const K=G.K,see=quietSea&&(K.deep?flood.full>.6:true)?1-ease((F.g-.25)/.45):0;
+    if(G.al<=.002&&see>0){const X=Math.sin(t*.19*K.v/36+G.p)*wd*.36,Y=mid+G.h*h*.36;for(const f of G.L){f.x=X+rnd(-1,1)*K.l*7;f.y=Y+rnd(-1,1)*K.l*2.6;f.e=0}}
     G.al+=(see-G.al)*Math.min(1,dt*(see>G.al?1.1:4));if(G.al<.002){G.al=0;continue}
-    const hurry=quietSea?1:2.6,X=Math.sin(t*.19*K.v/36+G.p)*wd*.56,Y=mid+Math.sin(t*.23+G.q)*h*.34,near2=(K.l*1.25)**2,R2=(K.l*4.5)**2;
+    const hurry=quietSea?1:2.6,X=Math.sin(t*.19*K.v/36+G.p)*wd*.44,Y=mid+(G.h*.7+Math.sin(t*.23+G.q)*.3)*h*.42,near2=(K.l*2.5)**2,R2=(K.l*6.5)**2;
     for(const f of G.L){let cx=0,cy=0,au=0,av=0,m=0,sx=0,sy=0;for(const o of G.L){if(o===f)continue;const dx=o.x-f.x,dy=(o.y-f.y)*1.7,d=dx*dx+dy*dy;if(d>R2)continue;m++;cx+=dx;cy+=o.y-f.y;au+=o.u;av+=o.v;if(d<near2){const q=1-d/near2;sx-=dx*q;sy-=dy*q}}
-      let a=(X-f.x)*.5,b=(Y-f.y)*.4;const l=Math.hypot(a,b)||1,q=Math.min(1,46/l);a*=q;b*=q;
-      if(m){a+=cx/m*.5+(au/m-f.u)*1.3+sx*7;b+=cy/m*.5+(av/m-f.v)*1.3+sy*7}
+      f.e=Math.max(0,f.e-dt*.7);const bold=1-clamp(f.e*2.2);let a=(X-f.x)*.5,b=(Y-f.y)*.4;const l=Math.hypot(a,b)||1,q=Math.min(1,46/l);a*=q*bold;b*=q*bold;
+      if(m){a+=(cx/m*.28+(au/m-f.u)*1.1)*bold+sx*4.5;b+=(cy/m*.28+(av/m-f.v)*1.1)*bold+sy*4.5}
       if(f.y<top)b+=(top-f.y)*5;if(f.y>low)b-=(f.y-low)*5;
       f.u+=(a+Math.sin(t*1.1+f.p)*6)*dt;f.v+=(b+Math.sin(t*1.7+f.p*2)*5)*dt;f.v*=Math.exp(-dt*.9);
-      const sp=Math.hypot(f.u,f.v)||1,w=clamp(sp,K.v*.6,K.v*1.35)*hurry/sp;f.x+=f.u*w*dt;f.y+=f.v*w*dt;if(sp>K.v*2){f.u*=K.v*2/sp;f.v*=K.v*2/sp}}}}
+      const sp=Math.hypot(f.u,f.v)||1,w=clamp(sp,K.v*.6,K.v*1.35)*hurry*(1+4.2*clamp(f.e))/sp;f.x+=f.u*w*dt;f.y+=f.v*w*dt;if(sp>K.v*2){f.u*=K.v*2/sp;f.v*=K.v*2/sp}}}}
 /* dessine les bancs, dans le repère de la pesanteur */
-function shoal(t,far){for(const G of fish){if(!G.al)continue;const K=G.K;for(const f of G.L){const l=K.l*f.z*(far?1.12:1),wag=Math.sin(t*(7+K.v*.09)+f.p)*.34;
+function shoal(t,far){for(const G of fish){if(!G.al)continue;const K=G.K;for(const f of G.L){const l=K.l*f.z*(far?1.12:1),wag=Math.sin(t*(7+K.v*.09)+f.p+f.e*-16)*(.34+.2*clamp(f.e));
     c.save();c.globalAlpha=G.al*.94;c.translate(f.x,f.y);c.scale(f.u<0?-1:1,1);c.rotate(clamp(Math.atan2(f.v,Math.abs(f.u)+8),-.6,.6));
     c.fillStyle=K.f;c.beginPath();c.moveTo(-l*.3,0);c.lineTo(-l*.62,-l*.2+wag*l*.3);c.lineTo(-l*.53,wag*l*.25);c.lineTo(-l*.62,l*.2+wag*l*.3);c.closePath();c.fill();
     c.beginPath();c.moveTo(-l*.12,-l*.13);c.quadraticCurveTo(0,-l*.33,l*.17,-l*.13);c.fill();
@@ -440,14 +468,14 @@ function shoal(t,far){for(const G of fish){if(!G.al)continue;const K=G.K;for(con
 
 /* Banderole « Joyeux Noël <prénom> » : une étoffe qui ondule derrière l'avion ou le sous-marin */
 const cloth={key:'',k:null,w:0};
-function banner(){const key=name+dpr+(document.fonts?.check('400 27px "Caveat Brush"')?1:0);if(cloth.key===key)return cloth;const k=document.createElement('canvas'),g=k.getContext('2d'),font='400 27px "Caveat Brush","Chakra Petch",cursive',s=name?`Joyeux Noël ${name}`:'Joyeux Noël';g.font=font;const w=Math.ceil(g.measureText(s).width)+50,h=38,z=Math.max(2,dpr);k.width=w*z;k.height=h*z;g.scale(z,z);
+function banner(){const key=msg+'|'+name+dpr+(document.fonts?.check('400 27px "Caveat Brush"')?1:0);if(cloth.key===key)return cloth;const k=document.createElement('canvas'),g=k.getContext('2d'),font='400 27px "Caveat Brush","Chakra Petch",cursive',s=wish();g.font=font;const w=Math.ceil(g.measureText(s).width)+50,h=38,z=Math.max(2,dpr);k.width=w*z;k.height=h*z;g.scale(z,z);
   g.beginPath();g.moveTo(0,1);g.lineTo(w-1,1);g.lineTo(w-13,h/2);g.lineTo(w-1,h-1);g.lineTo(0,h-1);g.closePath();g.fillStyle='#b3182f';g.fill();g.save();g.clip();g.fillStyle='#f3d58c';g.fillRect(0,3.4,w,1.7);g.fillRect(0,h-5.1,w,1.7);g.restore();
   g.font=font;g.textBaseline='middle';g.fillStyle='#fff8ea';g.fillText(s,15,h/2+1);return Object.assign(cloth,{key,k,w,h,z})}
-const plane={x:0,y:0,on:false,rest:0,v:58},boat={x:0,y:0,on:false,rest:0,v:36};
+const plane={x:0,y:0,on:false,rest:60,v:58},boat={x:0,y:0,on:false,rest:60,v:36} /* rest : secondes avant le prochain passage */;
 function tow(dt){const[wd,bot]=box(),b=banner();
-  for(const o of[plane,boat]){const air=o===plane,L=air?W/2:wd/2,free=air?Math.abs(phi)<.35&&flood.k<=0&&F.calm>3&&!F.broken&&storm.k<.3:flood.k>=1&&F.calm>.6;
-    if(o.on){o.x-=o.v*dt;if(o.x<-L-b.w-110||(!air&&flood.k<.8)||(air&&Math.abs(phi)>1.2)){o.on=false;o.rest=air?16:5}}
-    else{o.rest-=dt;if(free&&o.rest<=0){o.on=true;o.x=L+60;o.y=air?H*rnd(.155,.19)-H/2:rnd(-.16,.14)*2*bot}}}}
+  for(const o of[plane,boat]){const air=o===plane,L=air?W/2:wd/2,free=air?Math.abs(phi)<.35&&flood.k<=0&&F.calm>3&&!F.broken&&storm.k<.3:flood.full>=1;
+    if(o.on){o.x-=o.v*dt;if(o.x<-L-b.w-110||(!air&&flood.full<.5)||(air&&Math.abs(phi)>1.2)){o.on=false;o.rest=60}}
+    else{if(air||flood.wait)o.rest-=dt;if(free&&o.rest<=0){o.on=true;o.x=L+60;o.y=air?H*rnd(.155,.19)-H/2:rnd(-.16,.14)*2*bot}}}}
 /* véhicule tourné vers la gauche, câbles, puis l'étoffe par tranches */
 function convoy(o,t,paint){const b=banner(),air=o===plane,A=air?3.4:4.6,w=air?5:2.6,bob=Math.sin(t*(air?1.3:.9))*(air?3:5),x0=o.x+(air?62:84),Y=x=>o.y+bob+Math.sin(x*.034-t*w)*A*(.25+x/b.w);
   c.strokeStyle=air?'rgba(40,40,50,.7)':'rgba(255,255,255,.65)';c.lineWidth=1;c.beginPath();for(const e of[-1,1]){c.moveTo(o.x+(air?30:40),o.y+bob);c.lineTo(x0,Y(0)+e*b.h*.46)}c.stroke();
@@ -476,14 +504,14 @@ function submarine(t){
   const q=Math.sin(t*13)*12;c.strokeStyle='#7d5010';c.lineWidth=3;c.beginPath();c.moveTo(49,-q);c.lineTo(49,q);c.moveTo(43,0);c.lineTo(50,0);c.stroke()}
 function water(t){
   prepare();if(!F.n){if(!go){sheet(lvl,t,0);return}fill();for(let i=0;i<40;i++)relax(i);if(calm){F.g=1;F.solid=true;hidden.whole=1}}
-  if(flood.k>=1){sheet(flood.lv,t,3,(w,b)=>deep(t,w,b));return}
+  if(flood.full>=1){sheet(flood.lv,t,3,(w,b)=>deep(t,w,b));return}
   if(!shape||shape.n!==F.x||quietT<1){const q=surface();shape={n:F.x,p:q[0],edge:q[1]}}
   const{p,edge}=shape,ice=F.id,hx=F.hx,hy=F.hy;
   c.save();c.save();c.clip(p);c.drawImage(F.cv,-hx*.75,-hy*.75,F.gw*hx/2,F.gh*hy/2);
-  if(still>.02||fish[0].al){c.translate(W/2,H/2);c.rotate(-phi);if(still>.02)ripple(lvl-20,still*.6,t);if(!flood.k)shoal(t);c.rotate(phi);c.translate(-W/2,-H/2)}
+  if(still>.02||fish[0].al){c.translate(W/2,H/2);c.rotate(-phi);if(still>.02)ripple(lvl-20,still*.6,t);if(!flood.full)shoal(t);c.rotate(phi);c.translate(-W/2,-H/2)}
   c.restore();
   c.strokeStyle='rgba(244,252,255,.8)';c.lineWidth=2.2;c.lineCap='round';c.lineJoin='round';c.stroke(edge);
-  c.fillStyle='#fff';for(const[lo,al]of[[.22,.35],[.5,.7]]){c.globalAlpha=al;c.beginPath();for(let i=0;i<F.n;i++)if(F.f[i]>lo&&ice[i]<0){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=.7+(F.j[i]+.2)*5*Math.min(1,F.f[i]+.3);c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill()}
+  c.fillStyle='#fff';for(const[lo,al]of[[.22,.35],[.5,.7]]){c.globalAlpha=al;c.beginPath();for(let i=0,e=F.n>4300?5:1;i<F.n;i+=e)if(F.f[i]>lo&&ice[i]<0){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=.7+(F.j[i]+.2)*5*Math.min(1,F.f[i]+.3);c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill()}
   /* givre : les gouttes qui commencent à prendre */
   c.globalAlpha=.55;c.fillStyle='#e6f5fb';c.beginPath();if(F.broken)for(let i=0;i<F.n;i++)if(ice[i]<0&&F.i[i]>.04){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=Math.min(1,F.i[i]*1.6)*hx*.36;c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill();c.globalAlpha=1;
   /* plaques : enveloppe convexe des gouttes gelées ; elles grandissent, craquent et flottent avec l'eau */
@@ -497,7 +525,7 @@ function water(t){
   if(F.pile.some(v=>v>.4)){const N=72,X=q=>(q+.5)/N*W,B=q=>(F.top[Math.max(0,Math.min(N-1,q))]-1-F.R)*hy,Yt=q=>{const k=Math.max(0,Math.min(N-1,q)),v=F.pile[k];return B(k)-v*(1+.13*Math.sin(k*.55)+.16*Math.sin(k*.23+2))};
     c.fillStyle='#fbfdff';c.beginPath();c.moveTo(-6,B(0)+4);c.lineTo(-6,Yt(0));for(let q=0;q<N-1;q++)c.quadraticCurveTo(X(q),Yt(q),(X(q)+X(q+1))/2,(Yt(q)+Yt(q+1))/2);c.lineTo(W+6,Yt(N-1));for(let q=N-1;q>=0;q--)c.lineTo(X(q),B(q)+Math.min(5,F.pile[q]));c.closePath();c.fill()}
   c.restore();
-  if(flood.k>0){c.save();c.globalAlpha=1;sheet(flood.lv,t,2+3*clamp(flood.k*5),(w,b)=>deep(t,w,b));c.restore()}}
+  if(flood.full>0){c.save();c.globalAlpha=1;sheet(flood.lv,t,3,(w,b)=>deep(t,w,b));c.restore()}}
 /* au départ, on laisse l'eau se tasser sans bouger l'image */
 function relax(){fluid(1/120,Math.sin(phi)*330,Math.cos(phi)*330);for(let i=0;i<F.n;i++){F.u[i]*=.6;F.v[i]*=.6;F.f[i]=0}}
 function draw(t){
@@ -511,7 +539,7 @@ function draw(t){
     c.globalAlpha=Math.min(1,acc*1.25);c.drawImage(near,0,0,W,H);c.globalAlpha=Math.max(0,Math.min(1,acc*1.3-.15));c.drawImage(far,0,0,W,H);c.globalAlpha=1}
   if(plane.on&&F.n){c.save();c.translate(W/2,H/2);convoy(plane,t,aircraft);c.restore()}
   sky2(t);flakes(false);
-  water(t);
+  if(F.n)jets();water(t);
   flakes(true);blizzard(1);onGlass();blizzard(.3);
 }
 
@@ -523,8 +551,8 @@ let pivot=false;screen.orientation?.addEventListener?.('change',()=>{pivot=true}
 function run(){let p=0,avg=16;const loop=n=>{if(p)avg+=(Math.min(80,n-p)-avg)*.03;F.slow=avg>24;const dt=Math.min(.033,(n-p)/1000||0);p=n;step(dt,n/1000);draw(n/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 
 /* Gestes */
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();drag={x:e.clientX,y:e.clientY,m:0,px:e.clientX,py:e.clientY,t:e.timeStamp}});
-cv.addEventListener('pointermove',e=>{if(!drag)return;wake();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(drag.m>=8){const q=Math.max(4,e.timeStamp-drag.t)/1000,b=cv.getBoundingClientRect(),k=v=>Math.max(-1600,Math.min(1600,v));stir={x:e.clientX-b.left,y:e.clientY-b.top,u:k((e.clientX-drag.px)/q),v:k((e.clientY-drag.py)/q),t:performance.now()};drag.px=e.clientX;drag.py=e.clientY;drag.t=e.timeStamp}});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();{const b=cv.getBoundingClientRect();scare(e.clientX-b.left,e.clientY-b.top)}drag={x:e.clientX,y:e.clientY,m:0,px:e.clientX,py:e.clientY,t:e.timeStamp}});
+cv.addEventListener('pointermove',e=>{if(!drag)return;wake();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(drag.m>=8&&!flood.full){const q=Math.max(4,e.timeStamp-drag.t)/1000,b=cv.getBoundingClientRect(),k=v=>Math.max(-1600,Math.min(1600,v));stir={x:e.clientX-b.left,y:e.clientY-b.top,u:k((e.clientX-drag.px)/q),v:k((e.clientY-drag.py)/q),t:performance.now()};drag.px=e.clientX;drag.py=e.clientY;drag.t=e.timeStamp}});
 const up=()=>{stir=null;if(drag&&drag.m<8){const b=cv.getBoundingClientRect();tap(drag.x-b.left,drag.y-b.top)}drag=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 /* Capteur du téléphone : la neige tombe vers le vrai sol. iOS compte les axes à l'envers d'Android. */
@@ -567,10 +595,10 @@ if(touch){
 }
 
 /* Personnalisation */
-function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;setName(p?dec(h.slice(5)):$('pour').value)}
-$('pour').addEventListener('input',e=>{setName(e.target.value);$('out').hidden=true;$('dit').textContent='';$('copy').textContent='Copier le lien';self.claude?.hot?.snapshot(()=>({name:$('pour').value}))});
-$('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('dit').textContent="Écris d'abord un prénom.";$('pour').focus();return}
-  const L=$('lien'),url=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name);L.textContent=url;$('out').hidden=false;$('envoi').hidden=!navigator.share;
+function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;const[a,b='']=h.slice(5).split('_');p?setName(dec(a),dec(b)):setName($('pour').value,$('mot').value)}
+for(const i of['pour','mot'])$(i).addEventListener('input',()=>{setName($('pour').value,$('mot').value);$('out').hidden=true;$('dit').textContent='';$('copy').textContent='Copier le lien';self.claude?.hot?.snapshot(()=>({name:$('pour').value,mot:$('mot').value}))});
+$('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name&&msg===BASIC){$('dit').textContent="Écris d'abord un prénom ou un autre texte.";$('pour').focus();return}
+  const L=$('lien'),url=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name)+(msg===BASIC?'':'_'+enc(msg));L.textContent=url;$('out').hidden=false;$('envoi').hidden=!navigator.share;
   /* deux méthodes de copie, car certains navigateurs bloquent l'une ou l'autre. Le lien est du texte, pas un champ :
      sur Android, un appui long y propose « Copier » et non le remplissage automatique. */
   document.activeElement?.blur();
@@ -578,17 +606,17 @@ $('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('di
   const put=e=>{e.clipboardData.setData('text/plain',url);e.preventDefault()};document.addEventListener('copy',put);
   pick();try{done=document.execCommand('copy')}catch{}document.removeEventListener('copy',put);
   try{await navigator.clipboard.writeText(url);done=true}catch{}
-  if(done){$('copy').textContent='Lien copié';$('dit').textContent=`Lien pour ${name} copié, colle-le où tu veux.`}
+  if(done){$('copy').textContent='Lien copié';$('dit').textContent=`Lien${name?' pour '+name:''} copié, colle-le où tu veux.`}
   else{pick();$('dit').textContent=navigator.share?'Touche « Partager », ou appuie longtemps sur le lien.':'Appuie longtemps sur le lien, puis choisis « Copier ».'}});
-$('envoi').addEventListener('click',async()=>{try{await navigator.share({title:'Joyeux Noël '+name,url:$('lien').textContent})}catch(e){if(e.name!=='AbortError'){$('envoi').hidden=true;$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}}});
+$('envoi').addEventListener('click',async()=>{try{await navigator.share({title:wish(),url:$('lien').textContent})}catch(e){if(e.name!=='AbortError'){$('envoi').hidden=true;$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}}});
 addEventListener('hashchange',route);
-self.claude?.hot?.ready?.(d=>{if(d?.name){$('pour').value=d.name;route()}});
+self.claude?.hot?.ready?.(d=>{if(d?.name||d?.mot){$('pour').value=d.name||'';$('mot').value=d.mot||BASIC;route()}});
 route();document.fonts?.load('400 40px "Caveat Brush"').then(()=>{hidden.key='';prepare();if(calm)draw(0)}).catch(()=>{});
 if(!touch){say("Un message est caché dans la mer : attends qu'elle gèle.");setTimeout(()=>say(''),14000)}
 /* Une version plus récente est en ligne : on remplace la copie gardée par le navigateur, une seule fois */
 if(location.protocol==='https:'||location.hostname==='localhost')(async()=>{
   const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),m=h.ok&&h.headers.get('last-modified');
-  if(!m||Date.parse(m)-Date.parse(document.lastModified)<2000||$('pour').value)return;
+  if(!m||Date.parse(m)-Date.parse(document.lastModified)<2000||$('pour').value||$('mot').value!==BASIC)return;
   if(sessionStorage.getItem('maj')===m)return;
   sessionStorage.setItem('maj',m);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()
 })().catch(()=>{});
