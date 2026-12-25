@@ -9,7 +9,7 @@
 html{background:var(--snow)}html,body{height:100%}
 body{margin:0;background:var(--snow);color:var(--ink);font:500 17px/1.45 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
 main{min-height:100%;display:flex;flex-direction:column}
-#stage{position:relative;flex:1;min-height:560px;background:#0b86cf;overflow:hidden}
+#stage{position:relative;flex:1;min-height:min(560px,100vh);background:#0b86cf;overflow:hidden}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 canvas:active{cursor:grabbing}
 header{position:relative;pointer-events:none;padding:20px 16px 0;text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,45,90,.75),0 0 18px rgba(0,45,90,.55)}
@@ -26,6 +26,7 @@ form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}
 label{display:grid;gap:4px;text-align:left;font-size:15px;flex:0 1 240px}
 input{width:100%}#copy{flex:none}
 #st{min-height:1.5em;margin:6px auto 0;font-size:15px;overflow-wrap:anywhere;max-width:32em}
+@media(max-height:480px){header{padding-top:10px}h1{font-size:30px}p{margin-top:2px;font-size:15px}#st{margin-top:0}}
 </style></head><body><main>
 <div id="stage"><canvas id="globe" role="img" aria-label="Ville de bord de mer sous la neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><p>Que cette journée soit douce, lumineuse et pleine de surprises.</p><div id="st" role="status"></div></header>
@@ -56,7 +57,7 @@ function step(dt,t){
   if(sh>0){sh-=dt;const e=Math.min(1,sh*2.5);tx=Math.sin(sh*25)*21*e;ty=(-6+Math.sin(sh*38)*6)*e;if(sh<=0)tx=ty=0}
   shaking=Math.max(0,shaking-dt);const K=sh>0||shaking?1500:drag?520:200,C=sh>0||shaking?48:drag?34:13;
   for(let i=0;i<3;i++){const h=dt/3,X=(tx-gx)*K-vx*C,Y=(ty-gy)*K-vy*C;vx+=X*h;vy+=Y*h;gx+=vx*h;gy+=vy*h;ax+=X/3;ay+=Y/3}
-  ax+=lx;ay+=ly;ax0=ax;lx*=Math.exp(-dt*14);ly*=Math.exp(-dt*14);
+  ax+=lx;ay+=ly;ax0=ax;ay0=ay;lx*=Math.exp(-dt*14);ly*=Math.exp(-dt*14);
   const A=Math.hypot(ax,ay);
   E=Math.min(1,E+Math.max(0,A-700)*dt*2.6e-4)*Math.exp(-dt/1.05);
   const kg=Math.min(1,dt*9);Gx+=(Hx-Gx)*kg;Gy+=(Hy-Gy)*kg;
@@ -69,7 +70,18 @@ const wake=()=>{idle=0;if(calm){calm=false;run()}};
 const img=n=>{const i=new Image();i.src='img/'+n+'.webp';i.onload=()=>size();return i};
 const photo=img('menton'),iNear=img('neige-toits'),iFar=img('neige-loin'),ok=i=>i.complete&&i.naturalWidth;
 const sky=Array.from({length:320},()=>({x:Math.random(),y:Math.random(),z:Math.random()**1.6*.9+.35,p:rnd(0,T),vx:0,vy:0}));
-const N=40,col=Array.from({length:N},(_,i)=>({l:0,lv:0,r:0,rv:0,j:1+.16*Math.sin(i*1.3)+.12*Math.sin(i*2.9+1)+rnd(-.05,.05)}));
+/* L'eau : un volume constant. phi = direction du « bas » pour l'eau, eta = vagues le long de la surface */
+const N=72,eta=new Float32Array(N),etv=new Float32Array(N);let phi=0,om=0,lvl=0,s0=0,s1=1,snap=false,chop=0,clock=0;
+const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+/* niveau de la surface pour garder le même volume dans l'écran, quel que soit l'angle */
+function level(){
+  const dx=Math.sin(phi),dy=Math.cos(phi),P=[[-W/2,-H/2],[W/2,-H/2],[W/2,H/2],[-W/2,H/2]].map(([x,y])=>[x*dy-y*dx,x*dx+y*dy]),want=W*(H-WL);
+  const cutAt=h=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%4],u=a[1]>=h,v=b[1]>=h;if(u)o.push(a);if(u!==v){const k=(h-a[1])/(b[1]-a[1]);o.push([a[0]+(b[0]-a[0])*k,h])}});return o};
+  const area=o=>Math.abs(o.reduce((q,a,i)=>{const b=o[(i+1)%o.length];return q+a[0]*b[1]-b[0]*a[1]},0))/2;
+  let lo=-W-H,hi=W+H;for(let i=0;i<24;i++){const m=(lo+hi)/2;area(cutAt(m))>want?lo=m:hi=m}
+  lvl=lo;const e=cutAt(lvl).filter(p=>Math.abs(p[1]-lvl)<.01).map(p=>p[0]);s0=Math.min(...e);s1=Math.max(...e)}
+const wave=x=>{const q=Math.max(0,Math.min(N-1.001,(x-s0)/(s1-s0)*(N-1))),i=Math.floor(q);const a=(1-fr)*(1.3+chop*15),t=clock;
+  return eta[i]+(eta[i+1]-eta[i])*(q-i)+a*(.5*Math.sin(x*.021+t*2.1)+.32*Math.sin(x*.047-t*3.2+1)+.2*Math.sin(x*.093+t*4.9+2))};
 const layer=()=>{const k=document.createElement('canvas');k.width=Math.round(W*dpr);k.height=Math.round(H*dpr);const g=k.getContext('2d');g.scale(dpr,dpr);return[k,g]};
 function build(){
   WL=H*.62;
@@ -78,9 +90,9 @@ function build(){
   let g;[bg,g]=layer();
   const top=oy+48*s,sk=g.createLinearGradient(0,Math.min(0,top-1),0,Math.max(1,top+30*s));sk.addColorStop(0,'#0869b5');sk.addColorStop(1,'#04b6f2');g.fillStyle=sk;g.fillRect(0,0,W,H);
   /* fond marin, visible quand l'eau s'en va */
-  const bed=g.createLinearGradient(0,WL,0,H);bed.addColorStop(0,'#b9a98d');bed.addColorStop(.25,'#9b8a6d');bed.addColorStop(1,'#54503f');g.fillStyle=bed;g.fillRect(0,WL,W,H-WL);
+  const bed=g.createLinearGradient(0,WL,0,H);bed.addColorStop(0,'#b9a98d');bed.addColorStop(.25,'#9b8a6d');bed.addColorStop(1,'#54503f');g.fillStyle=bed;g.fillRect(0,WL-2.5,W,H-WL+3);
   for(let i=0;i<260;i++){const v=Math.random()**1.4,y=WL+v*(H-WL),q=1+v*9;g.fillStyle=['#8a7b62','#c9bca3','#6b6350','#a89677'][i%4];g.globalAlpha=.55;g.beginPath();g.ellipse(rnd(0,W),y,q,q*.45,0,0,T);g.fill()}g.globalAlpha=1;
-  if(ok(photo)){const[k,h]=layer();put(h,photo,0,434);h.globalCompositeOperation='destination-in';const m=h.createLinearGradient(0,top,0,top+42*s);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');h.fillStyle=m;h.fillRect(0,0,W,H);g.drawImage(k,0,0,W,H)}
+  if(ok(photo)){const[k,h]=layer();put(h,photo,0,431.5);h.globalCompositeOperation='destination-in';const m=h.createLinearGradient(0,top,0,top+42*s);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');h.fillStyle=m;h.fillRect(0,0,W,H);g.drawImage(k,0,0,W,H)}
   if(top<40){const m=g.createLinearGradient(0,0,0,H*.3);m.addColorStop(0,'rgba(0,45,95,.72)');m.addColorStop(1,'rgba(0,45,95,0)');g.fillStyle=m;g.fillRect(0,0,W,H*.3)}
   [near,g]=layer();if(ok(iNear))put(g,iNear,0,434);
   [far,g]=layer();if(ok(iFar))put(g,iFar,0,434);
@@ -90,6 +102,7 @@ function build(){
     if(n){e.globalCompositeOperation='destination-in';const m=e.createLinearGradient(0,y,0,y+h*.4);m.addColorStop(0,'rgba(0,0,0,0)');m.addColorStop(1,'#000');e.fillStyle=m;e.fillRect(0,0,W,H)}
     g.drawImage(k,0,0,W,H);y+=h*.62;h*=1.45;n++}}
   const dp=g.createLinearGradient(0,0,0,D);dp.addColorStop(0,'rgba(0,150,210,0)');dp.addColorStop(1,'rgba(0,55,120,.55)');g.fillStyle=dp;g.fillRect(0,0,W,H);
+  level();
   /* plaques de glace : sommets partagés, la rive et les bords prennent en premier */
   ice=[];const R=11,V=[];for(let j=0;j<=R;j++){const yy=WL+D*1.03*(j/R)**1.6,gap=D*1.6*((j+.5)/R)**.6/R,n=Math.max(4,Math.round(W/(26+j*8)));V.push({y:yy,gap,n})}
   for(let j=0;j<R;j++){const a=V[j],b=V[j+1],n=a.n,cw=W/n;let prev=null;const jit=Array.from({length:n+1},()=>[rnd(-.3,.3)*cw,rnd(-.3,.3)*cw]);
@@ -101,38 +114,44 @@ function build(){
 }
 function world(dt,t){
   if(!H)return;
-  const wx=Gx,wy=Gy,inv=wy<-.35;
-  if(inv||E>.5)idle=0;else idle+=dt;
-  const home=col.every(q=>q.r<2);
+  const wx=Gx,wy=Gy;let th=Math.atan2(Gx,Gy);const lean=Math.abs(th)>.38;
+  if(lean||E>.5)idle=0;else idle+=dt;
+  if(!lean)th*=1-Math.min(1,fr*5); /* la glace qui prend remet la surface d'aplomb */
+  const home=Math.abs(phi)<.4&&!lean;
   if(idle>2&&home){acc=Math.min(1,acc+dt/28);fr=Math.min(1,fr+dt/20)}else if(idle<=2){acc=Math.max(0,acc-dt/3);fr=Math.max(0,fr-dt/1.6)}
-  /* l'eau : chaque colonne chute selon la pesanteur, vers la mer ou vers le ciel */
-  const G=-wy*H*1.5,Rm=H-H*.25,vm=H*1.15;
-  if(Math.abs(wy)>.2)for(const q of col){
-    q.lv=Math.max(-vm,Math.min(vm,q.lv+G*q.j*dt));q.l+=q.lv*dt;if(q.l>WL+4){q.l=WL+4;q.lv*=-.1}if(q.l<0){q.l=0;q.lv*=-.12}
-    q.rv=Math.max(-vm,Math.min(vm,q.rv+G*q.j*.72*dt));q.r+=q.rv*dt;if(q.r>Rm){q.r=Rm;q.rv*=-.18}if(q.r<0){q.r=0;q.rv*=-.12}
-    q.r=Math.min(q.r,q.l+H-WL-6)}
-  for(let i=1;i<N-1;i++){col[i].l+=((col[i-1].l+col[i+1].l)/2-col[i].l)*dt*2;col[i].r+=((col[i-1].r+col[i+1].r)/2-col[i].r)*dt*2}
-  for(let k=0;k<5&&drops.length<260;k++){const i=Math.floor(rnd(0,N)),q=col[i],v=Math.abs(q.rv);if(v>H*.12){const lead=Math.random()<.5;drops.push({x:(i+Math.random())/N*W,y:lead?WL-q.l:H-q.r,vx:rnd(-40,40),vy:-(lead?q.lv:q.rv)*rnd(.5,1.15),s:rnd(1,3.6),a:1})}}
-  for(const d of drops){d.vy+=wy*H*1.3*dt;d.vx+=wx*H*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a-=dt*.7}
-  drops=drops.filter(d=>d.a>0&&d.y>-20&&d.y<H+20);
+  /* l'eau balance vers le vrai bas, comme un pendule amorti, puis clapote */
+  if(snap){snap=false;phi=th;om=0}
+  const lim=(v,m)=>Math.max(-m,Math.min(m,v)),liq=1-fr,fx=Math.sin(th)*9.8-lim(ax0*.0009,11)*liq,fy=Math.cos(th)*9.8-lim(ay0*.0009,6)*liq;
+  const f=Math.hypot(fx,fy),gap=wrap(Math.atan2(fx,fy)-phi),acc2=30*Math.min(1.5,f/9.8)*(Math.abs(gap)>1.57?Math.sign(gap):Math.sin(gap));
+  om+=(acc2-om*2.3)*dt;om=lim(om,8);phi=wrap(phi+om*dt);if(fr>.3)phi*=Math.exp(-dt*6);
+  level();
+  const len=s1-s0,rough=Math.min(1,Math.abs(om)*.3+E*.6)*liq,cc=(720/len*(N-1))**2,n=6,h=dt/n;
+  for(let i=0;i<N;i++){const q=i/(N-1)-.5;etv[i]+=(-acc2*q*len*.10+Math.sin(q*19+t*7)*rough*150+rnd(-1,1)*rough*260)*dt}
+  for(let k=0;k<n;k++){for(let i=0;i<N;i++){const a=eta[Math.max(0,i-1)],b=eta[Math.min(N-1,i+1)];etv[i]+=((a+b-2*eta[i])*Math.min(cc,.3/(h*h))-etv[i]*1.5)*h}for(let i=0;i<N;i++)eta[i]+=etv[i]*h}
+  let mean=0;for(const v of eta)mean+=v/N;const top=Math.min(H,W)*.13;for(let i=0;i<N;i++)eta[i]=lim((eta[i]-mean)*(1-Math.min(1,fr*3)*dt*5),top);
+  clock=t;chop+=(rough-chop)*Math.min(1,dt*(rough>chop?6:.9)); /* se lève vite, retombe lentement */
+  /* embruns arrachés à la surface */
+  const dx=Math.sin(phi),dy=Math.cos(phi);
+  for(let k=0;k<6&&drops.length<240;k++)if(Math.random()<rough*rough*1.6){const x=rnd(s0,s1),y=lvl+wave(x),up=rnd(60,330)*rough,sd=rnd(-90,90)-om*y*.5;drops.push({x:W/2+x*dy+y*dx,y:H/2-x*dx+y*dy,vx:sd*dy-up*dx,vy:-sd*dx-up*dy,s:rnd(1,3.4),a:1})}
+  for(const d of drops){d.vy+=wy*H*1.3*dt;d.vx+=wx*H*dt;d.x+=d.vx*dt;d.y+=d.vy*dt;d.a-=dt*.6;const X=d.x-W/2,Y=d.y-H/2,q=X*dy-Y*dx;if(X*dx+Y*dy>lvl+wave(q)+6)d.a=0}
+  drops=drops.filter(d=>d.a>0&&d.y>-20&&d.y<H+20&&d.x>-20&&d.x<W+20);
   /* la neige tombe du ciel, vers le vrai sol */
   for(const f of sky){const v=62*f.z+14,k=1-Math.exp(-dt*2.2);f.vx+=(wx*v+Math.sin(t*.9+f.p)*9-f.vx)*k+ax0*dt*f.z*.12;f.vy+=(wy*v-f.vy)*k;
     f.x+=f.vx*dt/W;f.y+=f.vy*dt/H;f.x-=Math.floor(f.x);f.y=(f.y+.02)%1.04;if(f.y<0)f.y+=1.04;f.y-=.02}
 }
-let ax0=0;
+let ax0=0,ay0=0;
 function flakes(front){c.fillStyle='#fff';c.beginPath();for(const f of sky)if(f.z>.85===front){const q=f.z*(front?2.5:2.1);c.moveTo(f.x*W+q,f.y*H);c.arc(f.x*W,f.y*H,q,0,T)}c.globalAlpha=.92;c.fill();c.globalAlpha=1}
 function water(t){
-  const calmSea=col.every(q=>q.r<1.5&&q.l<1.5),X=i=>(i+.5)/N*W,A=(1-fr)*(1.6+E*7);
-  const lead=i=>WL-col[i].l+Math.sin(i*.8+t*2)*(calmSea?0:A+2),trail=i=>H+2-col[i].r+Math.sin(i*.7-t*2.3)*(calmSea?0:A+2);
-  c.save();
-  let y0=WL,y1=H;
-  if(!calmSea){c.beginPath();c.moveTo(-5,lead(0));for(let i=0;i<N-1;i++)c.quadraticCurveTo(X(i),lead(i),(X(i)+X(i+1))/2,(lead(i)+lead(i+1))/2);c.lineTo(W+5,lead(N-1));c.lineTo(W+5,trail(N-1));
-    for(let i=N-1;i>0;i--)c.quadraticCurveTo(X(i),trail(i),(X(i)+X(i-1))/2,(trail(i)+trail(i-1))/2);c.lineTo(-5,trail(0));c.closePath();
-    c.strokeStyle='rgba(235,250,255,.85)';c.lineWidth=3;c.stroke();c.clip();y0=Math.min(...col.map((_,i)=>lead(i)))-6;y1=Math.max(...col.map((_,i)=>trail(i)))+6;c.globalAlpha=.9}
-  const n=30,D=H-WL,sh=D/n;
-  for(let i=0;i<n;i++){const y=i*sh,q=(1+i*.22)*A*.9,o=Math.sin(t*1.5+i*.75)*q,yy=y0+(y1-y0)*i/n;c.drawImage(seaTex,0,y*dpr,W*dpr,sh*dpr+1,o-q-2,yy,W+2*q+4,(y1-y0)/n+1)}
+  const co=Math.abs(Math.cos(phi)),si=Math.abs(Math.sin(phi)),wd=W*co+H*si,bot=(H*co+W*si)/2,A=(1-fr)*(1.6+E*5),flat=Math.abs(phi)<.05;
+  c.save();c.translate(W/2,H/2);c.rotate(-phi);
+  const M=72,X=i=>-wd/2-8+(wd+16)*i/M,Y=i=>lvl+wave(X(i));
+  c.beginPath();c.moveTo(X(0),Y(0));for(let i=1;i<M;i++)c.quadraticCurveTo(X(i),Y(i),(X(i)+X(i+1))/2,(Y(i)+Y(i+1))/2);c.lineTo(X(M),Y(M));
+  c.strokeStyle=`rgba(240,251,255,${.75*(1-fr)})`;c.lineWidth=3+chop*7;c.lineJoin='round';c.stroke();
+  c.lineTo(X(M),bot+20);c.lineTo(X(0),bot+20);c.closePath();c.clip();
+  const n=30,D=H-WL,sh=D/n,y0=lvl+Math.min(0,...eta)-3-chop*16,hh=(bot+4-y0)/n;
+  for(let i=0;i<n;i++){const q=(1+i*.22)*A*.9,o=Math.sin(t*1.5+i*.75)*q;c.drawImage(seaTex,0,i*sh*dpr,W*dpr,sh*dpr+1,-wd/2-8+o-q,y0+i*hh,wd+16+2*q,hh+1)}
   c.restore();
-  if(calmSea&&fr>0){
+  if(flat&&fr>0){
     for(const p of ice){const a=Math.max(0,Math.min(1,(fr-p.th)/.2));if(!a)continue;const z=.35+.65*a;c.save();c.translate(p.cx,p.cy);c.scale(z,z);c.globalAlpha=Math.min(1,a*1.6)*.95;c.fillStyle=p.f;c.fill(p.path);c.strokeStyle='rgba(96,160,196,.65)';c.lineWidth=1.1;c.stroke(p.path);
       c.strokeStyle='rgba(255,255,255,.9)';c.beginPath();c.moveTo(...p.l[0]);c.lineTo(...p.l[1]);c.stroke();c.restore()}
     const a=Math.max(0,acc-.35)*.85;if(a){c.fillStyle=`rgba(250,253,255,${a})`;c.fillRect(0,WL,W,H-WL)}
@@ -155,6 +174,8 @@ function draw(t){
 
 function size(){dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);build();draw(0)}
 const ro=new ResizeObserver(size);ro.observe(cv);
+/* l'écran pivote : l'eau, elle, reste d'aplomb */
+let pivot=false;screen.orientation?.addEventListener?.('change',()=>{pivot=true});
 
 function run(){let p=0;const loop=n=>{const dt=Math.min(.033,(n-p)/1000||0);p=n;step(dt,n/1000);draw(n/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 
@@ -175,7 +196,7 @@ addEventListener('devicemotion',e=>{
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   if(!live){on();bx=a.x;by=a.y;bz=a.z||0}
   const g=ios?-1:1;bx+=(a.x-bx)*.1;by+=(a.y-by)*.1;bz+=((a.z||0)-bz)*.1;
-  down(...turned(-bx*g,by*g),2.5);
+  down(...turned(-bx*g,by*g),2.5);if(pivot){pivot=false;Gx=Hx;Gy=Hy;snap=true}
   const q=e.acceleration,has=q&&q.x!=null,X=has?q.x:a.x-bx,Y=has?q.y:a.y-by,Z=has?q.z||0:(a.z||0)-bz,n=Math.hypot(X,Y,Z);
   if(n<2.5){if(!drag&&sh<=0&&!shaking)tx=ty=0;return}
   if(n>4){wake();shaking=.25;E=Math.min(1,E+n*.004)}
