@@ -54,10 +54,9 @@ function rows(){const L=[];let k=-1;if(msg.length>16)for(let i=0;i<msg.length;i+
 
 function setName(n,m=''){name=clean(n);msg=clean(m,40)||BASIC;$('title').textContent=wish();hidden.key=''}
 
-/* Le « Joyeux Noël » caché : gravé dans la glace, on ne le voit que lorsque la mer est prise */
-const hidden={key:'',whole:0,I:null};
-/* un seul emplacement, fixe : le message ne bouge ni ne tourne, c'est la mer qui bouge */
-function spot(){const bh=(H-WL)*.46;return{a:0,bw:Math.min(W-28,760),bh,x:W/2,y:WL+12+bh/2}}
+/* Le message, creusé dans la neige quand elle couvre tout l'écran */
+const hidden={key:''};
+/* fixe : il ne bouge ni ne tourne */
 /* Lettres tracées au doigt. Le creux naît de la lumière : paroi haute dans l'ombre, paroi basse éclairée. */
 function lettering(o,look){
   const mk=()=>{const k=document.createElement('canvas');k.width=Math.ceil(o.bw*dpr);k.height=Math.ceil(o.bh*dpr);return k},M=mk(),g=M.getContext('2d');g.scale(dpr,dpr);g.textAlign='center';g.textBaseline='middle';
@@ -74,10 +73,9 @@ function lettering(o,look){
   return out}
 const LOOK={
   snow:{fill:'rgba(104,140,184,.42)',dark:'rgba(48,86,138,.15)',light:'rgba(255,255,255,.34)',lip:'rgba(255,255,255,.3)',rim:'rgba(96,130,172,.07)',grain:['rgba(255,255,255,.4)','rgba(150,180,212,.3)']},
-  ice:{fill:'rgba(72,138,184,.34)',dark:'rgba(18,78,132,.15)',light:'rgba(255,255,255,.26)',lip:'rgba(255,255,255,.18)',rim:'rgba(60,125,170,.05)',grain:['rgba(255,255,255,.28)','rgba(150,200,226,.2)']}};
+  };
 function stamp(o,k){c.save();c.translate(o.x,o.y);c.rotate(o.a);c.drawImage(k,-o.bw/2,-o.bh/2,o.bw,o.bh);c.restore()}
-function secret(dt){const v=F.broken||flood.k>0?0:ease((F.g-.35)/.45);hidden.whole+=(v-hidden.whole)*Math.min(1,dt*(v<hidden.whole?8:1.6));prepare()}
-function prepare(){const key=[msg,name,W,H,dpr].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.i=spot();hidden.I=lettering(hidden.i,LOOK.ice);const bh=Math.min(H*.4,rows().length*108);hidden.s={a:0,bw:Math.min(W-24,820),bh,x:W/2,y:H*.45};hidden.S=lettering(hidden.s,LOOK.snow)}}
+function prepare(){const key=[msg,name,W,H,dpr].join('|');if(key!==hidden.key&&W){hidden.key=key;const bh=Math.min(H*.4,rows().length*108);hidden.s={a:0,bw:Math.min(W-24,820),bh,x:W/2,y:H*.45};hidden.S=lettering(hidden.s,LOOK.snow)}}
 
 /* Mouvement : gx, gy décalent le paysage, E mesure l'agitation */
 let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,drag=null,E=0,shaking=0,jerk=0;
@@ -296,7 +294,7 @@ function world(dt,t){
   const jolt=(!live&&stir&&Math.hypot(stir.u,stir.v)>60)||jerk||E>.4||(F.solid&&Math.abs(wrap(phi-F.ang))>.4);
   if(F.solid&&jolt)crack();
   jerk=0;if(moved>.09||stir||(jolt&&F.broken)){quietT=0;F.lx=ex;F.ly=ey;if(moved>.2||stir)F.calm=0}
-  F.calm+=dt;secret(dt);dose(dt);tide(dt);dissolve(dt);swim(dt,t);tow(dt);weather(dt,t);dusk(dt);
+  F.calm+=dt;prepare();dose(dt);tide(dt);dissolve(dt);swim(dt,t);tow(dt);weather(dt,t);dusk(dt);
   F.tick+=dt;if(F.tick>.1){freeze(F.tick);F.tick=0}
   for(const o of rings)o.a-=dt*1.5;rings=rings.filter(o=>o.a>0);
   if(quietT<1&&flood.full<1){const G=330,sub=F.n>4300?(F.slow||F.n>6200?1:2):F.slow?2:3;for(let i=0;i<sub;i++)fluid(dt/sub,ex*G,ey*G);
@@ -338,8 +336,8 @@ function sky2(t){const k=storm.k;if(k<=0)return;clouds??=[cloud(),cloud()];
   c.fillStyle=`rgba(44,60,84,${ease(k*2.2)*.5})`;c.fillRect(0,0,W,WL);
   clouds.forEach((m,i)=>{const e=ease(k*2.6-i*.3),h=WL*(i?.62:.8),w=Math.max(W*1.7,h*2.2),x=-((storm.off*(i?1.7:1)+i*w*.4)%w),y=-h*(1-e)*.75-h*.06;c.globalAlpha=e*(i?.8:.96);for(let q=x;q<W;q+=w)c.drawImage(m,q,y,w+1,h)});
   c.globalAlpha=1;const g=c.createLinearGradient(0,0,0,WL),a=ease(k*1.5-.2);g.addColorStop(0,`rgba(196,208,222,${a*.12})`);g.addColorStop(.5,`rgba(214,224,235,${a*.4})`);g.addColorStop(1,`rgba(232,239,246,${a*.42})`);c.fillStyle=g;c.fillRect(0,0,W,WL);c.restore()}
-/* neige plaquée sur l'écran : elle part des bords et se referme, en laissant une ouverture autour du message */
-function pane(){const w=Math.max(60,Math.round(Math.min(W,900)/2.2)),h=Math.max(60,Math.round(w*H/W)),k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),im=g.createImageData(w,h),d=im.data,thr=new Float32Array(w*h),q=W/w,o=spot();
+/* neige plaquée sur l'écran : elle part des bords et se referme, en laissant une dernière ouverture au milieu */
+function pane(){const w=Math.max(60,Math.round(Math.min(W,900)/2.2)),h=Math.max(60,Math.round(w*H/W)),k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d'),im=g.createImageData(w,h),d=im.data,thr=new Float32Array(w*h),q=W/w,o={x:W/2,y:H*.45,bw:W*.4,bh:H*.12};
   const N=noise(w,h,4,Math.max(3,Math.round(4*h/w)),6),x0=o.x-o.bw*.46,x1=o.x+o.bw*.46,y0=o.y-o.bh*.42,y1=o.y+o.bh*.42;
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x,X=x*q,Y=y*q,de=Math.min(X+6,W-X+6,Y*1.15+4,(H-Y)*.6+2),dm=Math.hypot(Math.max(0,x0-X,X-x1),Math.max(0,y0-Y,Y-y1)),e=de/(de+dm);thr[i]=e+(N[i]-.5)*.95*(1-e*.75);
     const l=clamp(.72+(N[i]-N[Math.max(0,y-2)*w+x])*5+(Math.random()-.5)*.13);d[i*4]=202+l*53;d[i*4+1]=219+l*36;d[i*4+2]=236+l*19}
@@ -356,7 +354,7 @@ storm.y=0;storm.say=0;
 function weather(dt,t){
   if(F.broken||E>.5){if(storm.k>0&&!storm.v){storm.v=60;storm.top=cover()}}
   else if(!storm.v){const lull=Math.abs(phi)<.35&&!flood.k&&byday()&&(plane.on||plane.rest<5||thaw()),want=lull?Math.min(.2,snow.want):snow.want; /* éclaircie le temps que l'avion passe */
-    if(storm.k>want)storm.k=Math.max(want,storm.k-dt/5);else if(F.solid&&F.calm>1.6)storm.k=Math.min(want,storm.k+dt/40)}
+    if(storm.k>want)storm.k=Math.max(want,storm.k-dt/5);else if(F.solid&&F.calm>1.6)storm.k=Math.min(want,storm.k+dt/(plane.rest>32&&fisher.rest>32?22:40))}
   /* secouée, la neige collée glisse hors de l'écran et le ciel se dégage */
   if(storm.v){storm.v+=1700*dt;storm.y+=storm.v*dt;storm.k=Math.max(0,storm.k-dt/1.5);if(storm.y>Math.max(W,H)*1.1&&storm.k<=0){storm.v=storm.y=0;storm.drawn=-1}}
   const k=storm.k;storm.gust=1+.35*Math.sin(t*.7)+.22*Math.sin(t*1.9+1);storm.wind=ease(k)*230*storm.gust;storm.off+=dt*(6+k*46);
@@ -397,7 +395,6 @@ function pack(p){const k=ease(F.g);if(k<=.004)return;veins??=grainIce();const[wd
   c.save();c.clip(p);c.save();c.translate(W/2,H/2);c.rotate(-phi);
   const G=c.createLinearGradient(0,lvl,0,bot);G.addColorStop(0,'rgba(208,235,238,.95)');G.addColorStop(.4,'rgba(164,212,227,.92)');G.addColorStop(1,'rgba(112,174,211,.9)');c.globalAlpha=k;c.fillStyle=G;c.fillRect(-wd/2-9,lvl-H*.4,wd+18,bot-lvl+H*.4+9);
   const iw=Math.max(wd+18,420);c.globalAlpha=k*.8;c.drawImage(veins,-iw/2,lvl-14,iw,bot-lvl+24);c.restore();
-  if(hidden.I&&hidden.whole>.01){c.globalAlpha=hidden.whole;stamp(hidden.i,hidden.I)}
   c.restore();c.globalAlpha=1}
 /* boîte de l'écran vue dans le sens de la pesanteur : largeur, demi-hauteur */
 /* repère de ce qui vit dans l'eau : la pesanteur, ou l'écran lui-même une fois tout submergé */
@@ -586,7 +583,7 @@ function tow(dt){const[wd,bot]=box(),b=banner(),mixed=F.calm<.05||E>.3||(drag&&d
   if(boat.on){boat.x-=go(boat,mixed||flood.k<1);if(boat.x<-W/2-b.w-110||flood.full<.1){boat.on=false;boat.rest=60}}
   else if(flood.wait){boat.rest-=dt;if(flood.full>=1&&boat.rest<=0)Object.assign(boat,{on:true,flee:0,x:W/2+60,y:rnd(-.2,.12)*H})}
   const L=hull()||{w:200};if(night.k>0){fisher.rest=Math.max(fisher.rest,61);plane.rest=Math.max(plane.rest,25)} /* au matin : l'avion après 25 s, la barque après une minute */
-  if(fisher.on){fisher.x+=go(fisher,mixed||!byday()||Math.abs(phi)>.4);if(fisher.x>wd/2+L.w/2+20){fisher.on=false;fisher.rest=rnd(80,130)}}
+  if(fisher.on){fisher.x+=go(fisher,mixed||!byday()||Math.abs(phi)>.4);if(fisher.x>wd/2+L.w/2+20){fisher.on=false;fisher.rest=rnd(150,180);plane.rest=Math.max(plane.rest,110)} /* puis la neige couvre tout et montre le message */}
   else{fisher.rest-=dt;if(fisher.rest<=0&&byday()&&level0()&&F.calm>3&&F.g<.1&&F.fl<=0&&storm.k<.35&&!plane.on)Object.assign(fisher,{on:true,flee:0,x:-wd/2-L.w/2-20})}
   if(santa.on){santa.x+=santa.v*(night.k<.7?5:1)*dt;if(santa.x>W/2+90){santa.on=false;santa.rest=rnd(35,80)}}
   else if(night.k>=1){santa.rest-=dt;const m=night.moon; /* il part quand la lune est haute, pour passer devant */
@@ -629,7 +626,7 @@ function convoy(o,t,n){const b=banner(),air=n==='avion',S=sprite(n,air?AIR:DEEP)
     const G=c.createRadialGradient(o.x-l*.4,o.y+bob-l*.03,1,o.x-l*.4,o.y+bob,l*1.25);G.addColorStop(0,'rgba(255,246,205,.5)');G.addColorStop(.25,'rgba(225,245,215,.16)');G.addColorStop(1,'rgba(200,240,220,0)');c.fillStyle=G;for(const e of[.09,.15,.22]){c.globalAlpha=.5;c.beginPath();c.moveTo(o.x-l*.4,o.y+bob-l*.04);c.lineTo(o.x-l*1.6,o.y+bob-l*e*1.2);c.lineTo(o.x-l*1.6,o.y+bob+l*e*1.7);c.fill()}c.globalAlpha=1}
   c.save();c.translate(o.x,o.y+bob);c.rotate(Math.sin(t*(air?.9:.6)+1)*(air?.03:.02));c.drawImage(S,-l/2,-h/2,l,h);c.restore()}
 function water(t){
-  prepare();if(!F.n){if(!go){sheet(lvl,t,0);return}fill();for(let i=0;i<40;i++)relax(i);if(calm){F.g=1;F.solid=true;hidden.whole=1}}
+  prepare();if(!F.n){if(!go){sheet(lvl,t,0);return}fill();for(let i=0;i<40;i++)relax(i);if(calm){F.g=1;F.solid=true}}
   if(flood.full>=1){sheet(flood.lv,t,3,()=>deep(t));return}
   if(!shape||shape.n!==F.x||quietT<1){const q=surface();shape={n:F.x,p:q[0],edge:q[1]}}
   const{p,edge}=shape,ice=F.id,hx=F.hx,hy=F.hy;
