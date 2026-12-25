@@ -499,23 +499,38 @@ function shoal(t,far){for(const G of fish){if(!G.al)continue;const K=G.K;for(con
 /* Nuit : le téléphone reste à plat un moment, le ciel s'éteint, les fenêtres s'allument, la lune se lève derrière les collines.
    Dès qu'on le relève, le jour revient. */
 const RIDGE=[92,94,90,94,95,98,104,108,104,103,104,105,105,109,112,120,120,122,124,126,129,134,137,140,136,135,132,127,121,117,115,111,107,101,99,99,100,105,110,114,116,120,125,129,134,136,134,132,129,127,126,124,123,122,124,127,131,131,130,128,128,130,129,130,131,131,130,130,129,128,128,126,128,129,129,129,129,130,129,127,125,128,131,135,138,139,140,140,139,140,141,142,140,141,142,142,143,146,150,155,158],WIN=[[452,243,7,12],[472,243,6,14],[441,244,4,10],[466,244,5,13],[61,251,7,12],[86,252,6,11],[747,257,6,12],[764,257,6,13],[167,259,6,8],[220,260,6,9],[236,260,6,10],[433,260,8,11],[290,264,6,13],[308,264,6,13],[328,264,6,13],[350,264,6,12],[370,264,6,12],[390,265,6,11],[5,270,6,12],[110,272,8,10],[167,277,6,14],[183,277,6,14],[328,281,6,13],[349,281,7,14],[370,281,6,14],[390,281,7,13],[308,282,6,13],[607,282,4,10],[429,285,7,10],[167,300,6,12],[199,300,6,12],[219,300,6,14],[308,302,6,13],[328,302,6,14],[349,302,7,9],[370,302,6,14],[386,302,11,14],[398,302,4,14],[183,303,6,9],[515,312,9,9],[561,312,8,14],[349,313,4,8],[486,313,7,13]],LAMP=[[29,332],[209,334],[406,334],[589,332],[777,330]];
-const night={k:0,wait:0,next:0,s:null};let lights=null,stars=null;
+const night={k:0,wait:0,next:0,s:null,hold:0,late:0,moon:0,turn:0}; /* late : la ville s'endort, 0 tout allumé, 1 presque tout éteint */let lights=null,stars=null;
 const dark=()=>ease(night.k*1.25);
 function dusk(dt){const flat=live&&snow.up<.24&&flood.k<=0;night.wait=flat?night.wait+dt:0;
-  if(night.wait>10)night.k=Math.min(1,night.k+dt/16);else if(!flat)night.k=Math.max(0,night.k-dt/(flood.k>0?1.2:5));
-  /* étoile filante : rare, et jamais quand on l'attend */
-  if(night.k<1){night.s=null;night.next=rnd(9,45)}
+  if(night.wait>60)night.k=Math.min(1,night.k+dt/16);else if(!flat)night.k=Math.max(0,night.k-dt/(flood.k>0?1.2:5));
+  /* une fois la nuit installée, les lumières s'éteignent une à une ; les étoiles sortent à mesure */
+  if(night.k>=1){night.hold+=dt;if(night.hold>5)night.late=Math.min(1,night.late+dt/90)}else if(night.k<=0)night.hold=night.late=night.moon=night.turn=0;
+  /* la lune monte, traverse le ciel, se couche ; la suivante revient avec la phase d'après */
+  if(night.k>.3&&(night.moon+=dt/150)>1.12){night.moon=0;night.turn++}
+  /* étoile filante : rare, jamais quand on l'attend, et seulement quand la ville dort */
+  if(night.k<1||night.late<.7){night.s=null;night.next=rnd(4,28)}
   else if(night.s){if((night.s.t+=dt)>night.s.d){night.s=null;night.next=rnd(25,110)}}
   else if((night.next-=dt)<=0){const d=Math.random()<.5?-1:1,a=rnd(.18,.55),top=view.oy+130*view.s;night.s={t:0,d:rnd(.7,1.25),x:W*(.5-d*rnd(.05,.45)),y:rnd(.04,.5)*Math.max(60,top),u:d*Math.cos(a),v:Math.sin(a),l:rnd(.35,.7)*Math.min(W,620)}}}
 function ridge(){const{s,ox,oy}=view,P=new Path2D();P.moveTo(-60,-60);P.lineTo(-60,oy+RIDGE[0]*s);RIDGE.forEach((y,i)=>P.lineTo(ox+i*8*s,oy+y*s+.6));P.lineTo(W+60,oy+RIDGE.at(-1)*s);P.lineTo(W+60,-60);P.closePath();return P}
-/* fenêtres et réverbères, avec leur halo */
-function lamps(){const[k,g]=layer(),{s,ox,oy}=view;g.globalCompositeOperation='lighter';const glow=(x,y,q,a)=>{const G=g.createRadialGradient(x,y,0,x,y,q);G.addColorStop(0,`rgba(255,196,104,${a})`);G.addColorStop(.35,`rgba(255,160,70,${a*.35})`);G.addColorStop(1,'rgba(255,140,50,0)');g.fillStyle=G;g.fillRect(x-q,y-q,2*q,2*q)};
-  WIN.forEach(([x,y,w,h],i)=>{if((i*7+3)%10>6)return;const X=ox+x*s,Y=oy+y*s;glow(X+w*s/2,Y+h*s/2,15*s,.42);g.fillStyle=['rgba(255,206,118,.92)','rgba(255,184,92,.85)','rgba(255,224,160,.9)'][i%3];g.fillRect(X,Y,w*s,h*s);g.fillStyle='rgba(90,45,15,.55)';g.fillRect(X+w*s/2-.4,Y,.8,h*s)});
-  for(let x=244;x<440;x+=36)glow(ox+x*s,oy+372*s,24*s,.5);
-  for(const[x,y]of LAMP){glow(ox+x*s,oy+y*s,38*s,.75);glow(ox+x*s,oy+384*s,46*s,.3);g.fillStyle='#fff3d2';g.beginPath();g.arc(ox+x*s,oy+y*s,2.2*s,0,T);g.fill()}
-  for(let i=0;i<34;i++)glow(rnd(0,W),oy+rnd(188,226)*s,4*s,rnd(.35,.85)); /* maisons sur les collines */
-  return k}
-const moon=()=>{const h=view.oy+118*view.s,up=ease((night.k-.3)/.7),q=clamp(Math.min(W,H)*.06,20,42);return{x:W*.74,y:h+q*1.6+(Math.max(q*1.5+6,h*.42)-h-q*1.6)*up,q}};
+/* fenêtres et réverbères : chacun a son halo, son heure d'extinction (off) et parfois un faux contact (bad) */
+let halo=null;
+function lamps(){const{s,ox,oy}=view,L=[],add=(x,y,q,a,o)=>L.push({x:ox+x*s,y:oy+y*s,q:q*s,a,off:Math.random()<.14?9:rnd(.02,.9),bad:Math.random()<.2,p:rnd(0,99),...o});
+  if(!halo){halo=document.createElement('canvas');halo.width=halo.height=96;const g=halo.getContext('2d'),G=g.createRadialGradient(48,48,0,48,48,48);G.addColorStop(0,'rgba(255,196,104,1)');G.addColorStop(.35,'rgba(255,160,70,.35)');G.addColorStop(1,'rgba(255,140,50,0)');g.fillStyle=G;g.fillRect(0,0,96,96)}
+  LAMP.forEach(([x,y],i)=>add(x,y,38,.75,{lamp:1,off:[.55,9,.7,.45,.8][i],bad:i===2||i===0}));
+  WIN.forEach(([x,y,w,h],i)=>{if((i*7+3)%10<=6)add(x+w/2,y+h/2,15,.42,{w:w*s,h:h*s,c:['255,206,118','255,184,92','255,224,160'][i%3]})});
+  for(let x=244;x<440;x+=36)add(x,372,24,.5,{off:rnd(.3,.75)});
+  for(let i=0;i<34;i++)add((rnd(0,W)-ox)/s,rnd(188,226),4,rnd(.35,.85));
+  return L}
+/* éclat d'une lumière : stable, tremblant pour les mauvais contacts, et un dernier hoquet avant de s'éteindre */
+function lit(o,t){const u=(night.late-o.off)/.035;if(u>=1)return 0;const j=Math.sin(t*31+o.p)*Math.sin(t*17.3+o.p*2);let v=.95+.05*Math.sin(t*2.1+o.p);
+  if(!quiet){if(o.bad){const e=Math.sin(t*.55+o.p)+Math.sin(t*.23+o.p*3);v*=e>.55?(j>.12?.18:j>-.1?.6:1):.93+.07*Math.sin(t*9+o.p)}if(u>0)v*=j>0?.25:.9}
+  return u>0?v*(1-u*.5):v}
+const PHASE=[.5,.62,.75,.87,.13,.25,.38]; /* pleine, décroissante, croissant, puis de nouveau pleine */
+const moon=()=>{const q=clamp(Math.min(W,H)*.06,20,42),m=Math.min(1,night.moon),low=view.oy+158*view.s+q*1.7,top=Math.max(q*1.5+6,(view.oy+118*view.s)*.3),e=Math.sin(Math.PI*m),f=PHASE[night.turn%7];
+  return{x:W*(.92-.84*m),y:low+(top-low)*e**.8,q,f,up:clamp(e*3.2-.35)*(.45+.55*(1-Math.cos(f*T))/2)}};
+/* part éclairée du disque : un demi-cercle et l'ellipse du terminateur */
+function litmoon(q,f){const P=new Path2D(),wax=f<.5,k=Math.cos(f*T);if(f===.5){P.arc(0,0,q,0,T);return P}
+  P.arc(0,0,q,-Math.PI/2,Math.PI/2,!wax);P.ellipse(0,0,Math.abs(k)*q,q,0,Math.PI/2,-Math.PI/2,wax?k>0:k<0);P.closePath();return P}
 let disc=null;
 function lune(){const z=160,k=document.createElement('canvas');k.width=k.height=z;const g=k.getContext('2d'),q=z/2;g.beginPath();g.arc(q,q,q-1,0,T);g.clip();const G=g.createRadialGradient(q*.8,q*.75,4,q,q,q);G.addColorStop(0,'#fffdf2');G.addColorStop(.75,'#f3ecd6');G.addColorStop(1,'#cfc9b8');g.fillStyle=G;g.fillRect(0,0,z,z);
   for(const[x,y,a,b,o]of[[.36,.34,.17,.13,.2],[.56,.27,.11,.09,.17],[.63,.45,.13,.12,.15],[.31,.55,.11,.15,.17],[.47,.62,.08,.06,.12],[.66,.72,.07,.05,.13],[.45,.82,.05,.04,.1]]){const m=g.createRadialGradient(x*z,y*z,0,x*z,y*z,a*z);m.addColorStop(0,`rgba(120,122,132,${o*2})`);m.addColorStop(.65,`rgba(120,122,132,${o*1.5})`);m.addColorStop(1,'rgba(120,122,132,0)');g.save();g.translate(x*z,y*z);g.scale(1,b/a);g.translate(-x*z,-y*z);g.fillStyle=m;g.fillRect(0,0,z,z);g.restore()}
@@ -523,22 +538,27 @@ function lune(){const z=160,k=document.createElement('canvas');k.width=k.height=
 /* le paysage s'assombrit, puis le ciel de nuit se pose derrière la crête */
 function nightfall(t){const k=night.k;if(k<=0)return;const d=dark(),{s,oy}=view,hz=oy+165*s;c.save();
   c.globalCompositeOperation='multiply';c.globalAlpha=d;c.fillStyle='#26345f';c.fillRect(-60,-60,W+120,H+120);c.globalCompositeOperation='source-over';
-  lights??=lamps();c.globalCompositeOperation='lighter';c.globalAlpha=ease((k-.35)/.5)*(.94+.06*Math.sin(t*2.3)*Math.sin(t*3.7));c.drawImage(lights,0,0,W,H);c.globalCompositeOperation='source-over';
+  lights??=lamps();c.globalCompositeOperation='lighter';for(const o of lights){const v=o.v=lit(o,t)*ease((k-.3-(o.p%1)*.3)/.25);if(v<.01)continue;c.globalAlpha=o.a*v;c.drawImage(halo,o.x-o.q,o.y-o.q,2*o.q,2*o.q);
+    if(o.w){c.globalAlpha=v*.9;c.fillStyle=`rgb(${o.c})`;c.fillRect(o.x-o.w/2,o.y-o.h/2,o.w/2-.4,o.h);c.fillRect(o.x+.4,o.y-o.h/2,o.w/2-.4,o.h)}
+    if(o.lamp){const q=46*s;c.globalAlpha=.3*v;c.drawImage(halo,o.x-q,oy+384*s-q,2*q,2*q);c.globalAlpha=v;c.fillStyle='#fff3d2';c.beginPath();c.arc(o.x,o.y,2.2*s,0,T);c.fill()}}
+  c.globalCompositeOperation='source-over';
   c.clip(ridge());let G=c.createLinearGradient(0,0,0,hz);G.addColorStop(0,'#050b22');G.addColorStop(.55,'#0f2149');G.addColorStop(1,'#2b4677');c.globalAlpha=d;c.fillStyle=G;c.fillRect(-60,-60,W+120,hz+80);
   /* lueur du couchant */
   const w=clamp(k*(1-k)*4);if(w>.02){G=c.createLinearGradient(0,hz-H*.24,0,hz);G.addColorStop(0,'rgba(236,110,120,0)');G.addColorStop(.6,'rgba(244,128,92,.5)');G.addColorStop(1,'rgba(255,190,100,.85)');c.globalAlpha=w;c.fillStyle=G;c.fillRect(-60,hz-H*.24,W+120,H*.24+20)}
-  const S=stars??=Array.from({length:Math.round(clamp(W*hz/520,90,340))},()=>({x:rnd(0,W),y:rnd(0,1)**1.15*hz,q:.35+Math.random()**5*1.25,p:rnd(0,T),v:rnd(.6,2.6),c:Math.random()<.2?'#ffe3bd':'#e8f0ff'})),al=ease((k-.45)/.5),M=moon();
-  for(const o of S){const m=Math.hypot(o.x-M.x,o.y-M.y);if(m<M.q*1.25)continue;c.globalAlpha=al*(o.q>.7?.75+.25*Math.sin(t*o.v+o.p):.62+.3*Math.sin(t*o.v+o.p))*clamp(m/(M.q*4),.35,1);c.fillStyle=o.c;c.beginPath();c.arc(o.x,o.y,o.q,0,T);c.fill()}
-  if(k>.3){G=c.createRadialGradient(M.x,M.y,M.q*.8,M.x,M.y,M.q*5.5);G.addColorStop(0,'rgba(214,226,255,.42)');G.addColorStop(.3,'rgba(170,196,250,.15)');G.addColorStop(1,'rgba(150,180,250,0)');c.globalAlpha=ease((k-.3)/.4);c.fillStyle=G;c.fillRect(-60,-60,W+120,hz+80);disc??=lune();c.globalAlpha=1;c.drawImage(disc,M.x-M.q,M.y-M.q,2*M.q,2*M.q)}
+  const S=stars??=Array.from({length:Math.round(clamp(W*hz/300,150,560))},()=>({x:rnd(0,W),y:rnd(0,1)**1.15*hz,q:.35+Math.random()**5*1.25,p:rnd(0,T),v:rnd(.6,2.6),n:Math.random(),c:Math.random()<.2?'#ffe3bd':'#e8f0ff'})),al=ease((k-.45)/.5),M=moon();
+  for(const o of S){const seen=o.n<.05?1:clamp((night.late-o.n*.8)/.14);if(!seen)continue;const m=Math.hypot(o.x-M.x,o.y-M.y);if(m<M.q*1.25)continue;c.globalAlpha=al*seen*(o.q>.7?.75+.25*Math.sin(t*o.v+o.p):.62+.3*Math.sin(t*o.v+o.p))*clamp(m/(M.q*4),.35,1);c.fillStyle=o.c;c.beginPath();c.arc(o.x,o.y,o.q,0,T);c.fill()}
+  if(k>.3){G=c.createRadialGradient(M.x,M.y,M.q*.8,M.x,M.y,M.q*5.5);G.addColorStop(0,'rgba(214,226,255,.42)');G.addColorStop(.3,'rgba(170,196,250,.15)');G.addColorStop(1,'rgba(150,180,250,0)');c.globalAlpha=ease((k-.3)/.4)*(.2+.8*M.up);c.fillStyle=G;c.fillRect(-60,-60,W+120,hz+80);disc??=lune();c.save();c.translate(M.x,M.y);c.rotate(.35-.7*night.moon);
+    if(M.f!==.5){c.globalAlpha=1;c.fillStyle='#17264d';c.beginPath();c.arc(0,0,M.q,0,T);c.fill();c.globalAlpha=.1;c.drawImage(disc,-M.q,-M.q,2*M.q,2*M.q);c.clip(litmoon(M.q,M.f))}
+    c.globalAlpha=1;c.drawImage(disc,-M.q,-M.q,2*M.q,2*M.q);c.restore()}
   const o=night.s;if(o){const p=o.t/o.d,e=1-(1-p)**1.6,x=o.x+o.u*o.l*e,y=o.y+o.v*o.l*e,b=o.l*.42*Math.min(1,p*4)*(1-p*.5),x1=x-o.u*b,y1=y-o.v*b;G=c.createLinearGradient(x,y,x1,y1);G.addColorStop(0,'#fff');G.addColorStop(.25,'rgba(206,224,255,.7)');G.addColorStop(1,'rgba(190,212,255,0)');c.globalAlpha=Math.min(1,p*8,(1-p)*3);c.strokeStyle=G;c.lineWidth=2;c.lineCap='round';c.beginPath();c.moveTo(x,y);c.lineTo(x1,y1);c.stroke();c.fillStyle='#fff';c.beginPath();c.arc(x,y,1.7,0,T);c.fill()}
   c.restore()}
 /* la mer prend la nuit, puis renvoie la lune et les lampes */
 function nightsea(p,t){const k=night.k;if(k<=0)return;const d=dark(),M=moon(),a=ease((k-.55)/.45)*(F.g>.4?1:still),bot=H;c.save();c.clip(p);
   c.globalCompositeOperation='multiply';c.globalAlpha=d;c.fillStyle=F.g>.4?'#7086bd':'#2b3c72';c.fillRect(-9,-9,W+18,H+18);
   if(a>.01){c.globalCompositeOperation='lighter';c.translate(W/2,H/2);c.rotate(-phi);c.translate(-W/2,-H/2);const y0=lvl+H/2,n=44,ice=F.g>.4;
-    for(const[x]of LAMP){const X=view.ox+x*view.s,G=c.createLinearGradient(0,y0,0,y0+H*.13);G.addColorStop(0,'rgba(255,176,90,.5)');G.addColorStop(1,'rgba(255,150,60,0)');c.globalAlpha=a*(ice?.5:1);c.fillStyle=G;c.beginPath();for(let i=0;i<13;i++){const X1=X+Math.sin(t*1.8+i*1.3+x)*2.4,Y1=y0+4+i*H*.0095,q=(2.5+i*.35)*(.7+.3*Math.sin(t*2.6+i*2.1+x));c.moveTo(X1+q,Y1);c.ellipse(X1,Y1,q,H*.0034,0,0,T)}if(ice){c.beginPath();c.rect(X-3,y0,6,H*.13)}c.fill()}
-    if(ice){const G=c.createRadialGradient(M.x,y0,4,M.x,y0,H*.42);G.addColorStop(0,'rgba(190,212,255,.42)');G.addColorStop(1,'rgba(150,185,255,0)');c.globalAlpha=a;c.fillStyle=G;c.fillRect(0,y0-9,W,H)}else{
-    c.fillStyle='#dbe6ff';for(let i=0;i<n;i++){const v=i/n,y=y0+5+v*v*(bot-y0)*.96+v*8,w=M.q*(.28+v*.95)*(.6+.4*Math.sin(i*2.4+t*1.3)),x=M.x+Math.sin(t*.9+i*1.7)*(4+v*9);c.globalAlpha=a*.42*(1-v*.55)*(.65+.35*Math.sin(t*2.1+i*3.1));c.beginPath();c.ellipse(x,y,w,.9+v*1.5,0,0,T);c.fill()}}}
+    for(const o of lights||[]){if(!o.lamp||!(o.v>.01))continue;const x=o.p,X=o.x,G=c.createLinearGradient(0,y0,0,y0+H*.13);G.addColorStop(0,'rgba(255,176,90,.5)');G.addColorStop(1,'rgba(255,150,60,0)');c.globalAlpha=a*o.v*(ice?.5:1);c.fillStyle=G;c.beginPath();for(let i=0;i<13;i++){const X1=X+Math.sin(t*1.8+i*1.3+x)*2.4,Y1=y0+4+i*H*.0095,q=(2.5+i*.35)*(.7+.3*Math.sin(t*2.6+i*2.1+x));c.moveTo(X1+q,Y1);c.ellipse(X1,Y1,q,H*.0034,0,0,T)}if(ice){c.beginPath();c.rect(X-3,y0,6,H*.13)}c.fill()}
+    if(ice){const G=c.createRadialGradient(M.x,y0,4,M.x,y0,H*.42);G.addColorStop(0,'rgba(190,212,255,.42)');G.addColorStop(1,'rgba(150,185,255,0)');c.globalAlpha=a*(.45+.55*M.up);c.fillStyle=G;c.fillRect(0,y0-9,W,H)}else{
+    c.fillStyle='#dbe6ff';for(let i=0;i<n;i++){const v=i/n,y=y0+5+v*v*(bot-y0)*.96+v*8,w=M.q*(.28+v*.95)*(.6+.4*Math.sin(i*2.4+t*1.3)),x=M.x+Math.sin(t*.9+i*1.7)*(4+v*9);c.globalAlpha=a*M.up*.42*(1-v*.55)*(.65+.35*Math.sin(t*2.1+i*3.1));c.beginPath();c.ellipse(x,y,w,.9+v*1.5,0,0,T);c.fill()}}}
   c.restore()}
 
 /* Banderole « Joyeux Noël <prénom> » : une étoffe qui ondule derrière l'avion ou le sous-marin */
