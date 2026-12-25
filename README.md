@@ -2,7 +2,7 @@
 
 Carte de vœux interactive : la neige tombe sur une ville de bord de mer, et un message au prénom du destinataire (« Joyeux Noël », ou un autre texte) apparaît creusé dans la neige quand la tempête recouvre l'écran.
 
-- **Au calme** : des poissons nagent, et fuient si on touche l'eau près d'eux. Au bout de 25 secondes, un avion passe avec le message sur une banderole, puis après une minute une barque de pêche avec le message peint sur la coque (la mer dégèle pour elle). Des mouettes planent et suivent la barque. Si on secoue, l'avion, la barque et le sous-marin ballottent sur place, puis s'échappent dès que c'est assez calme. Toute la mer gèle d'un bloc.
+- **Au calme** : des poissons nagent, et fuient si on touche l'eau près d'eux. Au bout de 25 secondes, un hydravion traverse l'écran en cinq secondes avec le message sur une banderole, puis après une minute une barque de pêche avec le message peint sur la coque (la mer dégèle pour elle). Quelques mouettes traversent le ciel. Si on secoue, la barque et le sous-marin ballottent sur place, puis s'échappent dès que c'est assez calme. L'hydravion poursuit sa route, sauf si une vague l'attrape : l'eau l'emporte avec sa banderole, et il redécolle une fois la mer calmée. Toute la mer gèle d'un bloc.
 - **Debout, en attendant encore** : le ciel se couvre, la tempête se lève et la neige envahit l'écran, avec le message creusé dedans. Une secousse la fait tomber, et baisser le téléphone la calme.
 - **Secouer le téléphone** (ou glisser la souris sur ordinateur) : la banquise se brise en glaçons. Au calme, les glaçons fondent et la mer reprend.
 - **Selon l'inclinaison** : à plat, il ne neige pas ; un peu relevé, une neige douce ; debout, une neige forte.
@@ -16,4 +16,4 @@ Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou
 
 Ouvrir `index.html`, choisir le texte et le prénom, puis toucher « Copier le lien » (ou « Partager » sur téléphone). Les deux sont contenus dans le lien (`#pour-Marie`, ou `#pour-Marie_Bonne-fete` avec un autre texte).
 
-Aucune installation : une page HTML et quatre images dans `img/` (avion, barque, sous-marin, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets2.webp`).
+Aucune installation : une page HTML et quatre images dans `img/` (hydravion, barque, sous-marin, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets3.webp`).
