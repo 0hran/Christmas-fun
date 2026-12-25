@@ -1,6 +1,6 @@
 # Noël sur la Riviera
 
-Carte de vœux interactive, avec le prénom du destinataire : la neige tombe sur une ville de bord de mer.
+Carte de vœux interactive : la neige tombe sur une ville de bord de mer, et un « Joyeux Noël » au prénom du destinataire est caché dans l'eau. Il apparaît quand la mer s'en va ou quand elle gèle.
 
 - **Sans rien toucher** : les flocons se posent sur l'eau, y amorcent la glace, puis la neige s'entasse dessus.
 - **Secouer le téléphone** (ou toucher l'écran) : la banquise se brise en glaçons qui flottent, s'entrechoquent et fondent.

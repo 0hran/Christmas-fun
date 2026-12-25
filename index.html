@@ -13,8 +13,8 @@ main{min-height:100%;display:flex;flex-direction:column}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 canvas:active{cursor:grabbing}
 header{position:relative;pointer-events:none;padding:20px 16px 0;text-align:center;color:#fff;text-shadow:0 1px 3px rgba(0,45,90,.75),0 0 18px rgba(0,45,90,.55)}
-h1{margin:0;font-weight:700;font-size:clamp(32px,6vw,52px);line-height:1.05;overflow-wrap:anywhere}
-p{margin:8px auto 0;max-width:30em}
+h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+p{margin:8px auto 0;max-width:24em;font-weight:600;font-size:clamp(19px,2.6vw,25px);line-height:1.3}
 .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:end}
 button,input{font:600 16px/1 "Chakra Petch",system-ui,sans-serif;height:46px;border-radius:8px;padding:0 14px;border:2px solid var(--ink);color:var(--ink);background:#fff;pointer-events:auto}
 button{cursor:pointer}
@@ -26,12 +26,12 @@ form{padding:12px 16px 14px}form .row{flex-wrap:nowrap}
 label{display:grid;gap:4px;text-align:left;font-size:15px;flex:0 1 240px}
 input{width:100%}#copy{flex:none}
 #st{min-height:1.5em;margin:6px auto 0;font-size:15px;overflow-wrap:anywhere;max-width:32em}
-@media(max-height:480px){header{padding-top:10px}h1{font-size:30px}p{margin-top:2px;font-size:15px}#st{margin-top:0}}
+@media(max-height:480px){header{padding-top:10px}p{margin-top:2px;font-size:17px}#st{margin-top:0}}
 </style></head><body><main>
 <div id="stage"><canvas id="globe" role="img" aria-label="Ville de bord de mer sous la neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><p>Que cette journée soit douce, lumineuse et pleine de surprises.</p><div id="st" role="status"></div></header>
 </div>
-<form id="edit"><div class="row"><label for="name">Prénom à afficher<input id="name" maxlength="14" autocomplete="off" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div></form>
+<form id="edit"><div class="row"><label for="name">Prénom à afficher<input id="name" maxlength="24" autocomplete="off" placeholder="Prénom"></label><button id="copy">Copier le lien</button></div></form>
 </main>
 <script>{
 const BASE='';
@@ -43,9 +43,25 @@ let name='',dpr=1;
 /* Prénom dans le lien : seuls lettres, chiffres et tirets passent ; le reste devient q + 4 hexa */
 const enc=s=>[...s].map(ch=>ch===' '?'-':/[A-Za-pr-z0-9]/.test(ch)?ch:[...Array(ch.length)].map((_,i)=>'q'+ch.charCodeAt(i).toString(16).padStart(4,'0')).join('')).join('');
 const dec=s=>s.replace(/q([0-9a-f]{4})|-/g,(m,h)=>h?String.fromCharCode(parseInt(h,16)):' ');
-const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,14);
+const clean=s=>s.replace(/\s+/g,' ').trim().slice(0,24);
 
-function setName(n){name=clean(n);$('title').textContent=name?`Joyeux Noël ${name}`:'Joyeux Noël'}
+function setName(n){name=clean(n);$('title').textContent=name?`Joyeux Noël ${name}`:'Joyeux Noël';hidden.key=''}
+
+/* Le « Joyeux Noël » caché : au fond de la mer (on le voit quand l'eau s'en va) et pris dans la glace */
+const hidden={key:'',q:0,bed:0,whole:0,B:null,I:null};
+function spot(q,inIce){const D=H-WL,dw=D*W/H,side=q%2!==0,th=side?dw:D;
+  if(inIce||!q){const bh=th*.46,k=12+bh/2;return{a:-q*Math.PI/2,bw:side?H*.8:Math.min(W-28,760),bh,x:q===1?W-dw+k:q===-1?dw-k:W/2,y:q===0?WL+k:q===2?D-k:H/2}}
+  return side?{a:-q*Math.PI/2,bw:D-20,bh:Math.min(200,W-dw-30),x:q===1?(W-dw)/2:(W+dw)/2,y:WL+D/2}:{a:Math.PI,bw:Math.min(W-28,760),bh:D*.5,x:W/2,y:WL+D/2}}
+function lettering(o){const k=document.createElement('canvas');k.width=Math.ceil(o.bw*dpr);k.height=Math.ceil(o.bh*dpr);const g=k.getContext('2d');g.scale(dpr,dpr);g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  const L=name?['Joyeux Noël',name]:['Joyeux Noël'],h=o.bh/L.length;
+  L.forEach((t,i)=>{let z=Math.min(h*.86,64);g.font=`700 ${z}px "Chakra Petch",system-ui,sans-serif`;const w=g.measureText(t).width;if(w>o.bw-14){z*=(o.bw-14)/w;g.font=`700 ${z}px "Chakra Petch",system-ui,sans-serif`}
+    const y=h*(i+.5)+z*.04;g.strokeStyle='#fff';g.lineWidth=Math.max(3,z*.15);g.strokeText(t,o.bw/2,y);g.fillStyle='#a3162b';g.fillText(t,o.bw/2,y)});return k}
+function stamp(o,k){c.save();c.translate(o.x,o.y);c.rotate(o.a);c.drawImage(k,-o.bw/2,-o.bh/2,o.bw,o.bh);c.restore()}
+function secret(dt){let q=Math.round(phi/(Math.PI/2));if(q===-2)q=2;
+  /* on tourne le texte vers la personne qui tient le téléphone, en fondu */
+  if(q!==hidden.q){hidden.bed-=dt*5;hidden.whole-=dt*5;if(hidden.bed<=0&&hidden.whole<=0){hidden.q=q;hidden.key=''}}else{hidden.bed=Math.min(1,hidden.bed+dt*4);hidden.whole+=((F.broken?0:1)-hidden.whole)*Math.min(1,dt*(F.broken?50:1.2))}
+  hidden.bed=Math.max(0,hidden.bed);hidden.whole=Math.max(0,hidden.whole);prepare()}
+function prepare(){const key=[name,W,H,dpr,hidden.q].join('|');if(key!==hidden.key&&W){hidden.key=key;hidden.b=spot(hidden.q,false);hidden.i=spot(hidden.q,true);hidden.B=lettering(hidden.b);hidden.I=lettering(hidden.i)}}
 
 /* Mouvement : gx, gy décalent le paysage, E mesure l'agitation */
 let gx=0,gy=0,vx=0,vy=0,tx=0,ty=0,drag=null,E=0,sh=0,shaking=0;
@@ -126,29 +142,33 @@ function fluid(dt,ax,ay){
   F.speed=Math.sqrt(e/n);
 }
 /* La glace, c'est l'eau elle-même : chaque particule porte sa part de gel (i), sa neige (w) et le numéro de sa plaque (id) */
-const PX=7,PY=5.2,EP=6;
+const PX=7,PY=5.2,EP=1;
 function plates(){F.pw=Math.ceil(F.nx/PX)+1;F.ph=Math.ceil(F.ny/PY)+1;const K=F.K=F.pw*F.ph;F.sx=new Float32Array(K);F.sy=new Float32Array(K);for(let k=0;k<K;k++){F.sx[k]=(k%F.pw+rnd(.12,.88))*PX;F.sy[k]=(Math.floor(k/F.pw)+rnd(.12,.88))*PY}
-  const m=K*EP;for(const k of['qn','qx','qy','rx','ry','qu','qv','qs','qc','qi','qw'])F[k]=new Float32Array(m);F.shade=Float32Array.from({length:m},()=>Math.random())}
+  const m=K*EP;for(const k of['qn','qx','qy','rx','ry','qu','qv','qs','qc','qi','qw','cx','cy','an'])F[k]=new Float32Array(m);F.old=[];F.knit=1;F.shade=Float32Array.from({length:m},()=>Math.random())}
 function plateAt(x,y){const a=Math.floor(x/PX),b=Math.floor(y/PY);let best=1e9,id=0;for(let j=Math.max(0,b-1);j<=Math.min(F.ph-1,b+1);j++)for(let i=Math.max(0,a-1);i<=Math.min(F.pw-1,a+1);i++){const k=j*F.pw+i,d=(F.sx[k]-x)**2+((F.sy[k]-y)*1.25)**2;if(d<best){best=d;id=k}}return F.epoch%EP*F.K+id}
 function crack(){ /* la banquise se rompt : chaque plaque devient un glaçon rigide */
   F.broken=true;const{n,i:ice,id,x,y,ox,oy,qn,qx,qy}=F;qn.fill(0);qx.fill(0);qy.fill(0);
   for(let k=0;k<n;k++)if(id[k]>=0){qn[id[k]]++;qx[id[k]]+=x[k];qy[id[k]]+=y[k]}
   for(let k=0;k<n;k++)if(id[k]>=0){const p=id[k];ox[k]=x[k]-qx[p]/qn[p];oy[k]=y[k]-qy[p]/qn[p]}
+  for(let p=0;p<qn.length;p++)if(qn[p]){F.cx[p]=qx[p]/qn[p];F.cy[p]=qy[p]/qn[p];F.an[p]=0}
   /* la neige posée retombe dans l'eau */
   for(let k=0;k<n;k++){const q=Math.min(71,Math.floor((x[k]-1)/F.a*72));if(F.pile[q]>1&&y[k]<F.top[q]+2.2){F.w[k]=1;F.f[k]=Math.max(F.f[k],.35)}}
   F.pile.fill(0)}
+function knit(){ /* les glaçons se ressoudent en une nouvelle banquise, sans bouger */
+  F.old=polys();F.knit=0;F.broken=false;for(let k=0;k<F.n;k++)F.id[k]=F.i[k]>.4?plateAt(F.x[k],F.y[k]):-1}
 function floes(dt){ /* glaçons : on ramène chaque plaque à sa forme, en gardant élan et rotation */
   const{n,id,x,y,u,v,ox,oy,qn,qx,qy,rx,ry,qu,qv,qs,qc,qi,qw}=F;for(const A of[qn,qx,qy,rx,ry,qu,qv,qs,qc,qi,qw])A.fill(0);
   for(let k=0;k<n;k++){const p=id[k];if(p<0)continue;qn[p]++;qx[p]+=x[k];qy[p]+=y[k];rx[p]+=ox[k];ry[p]+=oy[k];qu[p]+=u[k];qv[p]+=v[k]}
   for(let p=0;p<qn.length;p++)if(qn[p]){const q=1/qn[p];qx[p]*=q;qy[p]*=q;rx[p]*=q;ry[p]*=q;qu[p]*=q;qv[p]*=q}
   for(let k=0;k<n;k++){const p=id[k];if(p<0)continue;const a=x[k]-qx[p],b=y[k]-qy[p],c0=ox[k]-rx[p],d0=oy[k]-ry[p];qs[p]+=c0*b-d0*a;qc[p]+=c0*a+d0*b;qi[p]+=a*a+b*b;qw[p]+=a*v[k]-b*u[k]}
-  for(let k=0;k<n;k++){const p=id[k];if(p<0||qn[p]<3)continue;const l=Math.hypot(qs[p],qc[p])||1,sn=qs[p]/l,cs=qc[p]/l,c0=ox[k]-rx[p],d0=oy[k]-ry[p],tx1=qx[p]+cs*c0-sn*d0,ty1=qy[p]+sn*c0+cs*d0,w=qw[p]/(qi[p]||1),a=x[k]-qx[p],b=y[k]-qy[p];
+  for(let k=0;k<n;k++){const p=id[k];if(p<0)continue;if(qn[p]<4){id[k]=-1;F.i[k]=Math.min(F.i[k],.3);continue}const l=Math.hypot(qs[p],qc[p])||1,sn=qs[p]/l,cs=qc[p]/l,c0=ox[k]-rx[p],d0=oy[k]-ry[p],tx1=qx[p]+cs*c0-sn*d0,ty1=qy[p]+sn*c0+cs*d0,w=qw[p]/(qi[p]||1),a=x[k]-qx[p],b=y[k]-qy[p];F.an[p]=Math.atan2(sn,cs);
+    if(Math.abs(tx1-x[k])+Math.abs(ty1-y[k])>2.2){id[k]=-1;F.i[k]=.25;continue}
     x[k]+=(tx1-x[k])*.6;y[k]+=(ty1-y[k])*.6;u[k]+=(qu[p]-w*b-u[k])*.75;v[k]+=(qv[p]+w*a-v[k])*.75}}
 function freeze(dt){ /* le gel part des flocons posés et gagne de proche en proche */
   const{n,nx,ny,x,y,i:ice,w,id,gi,gc}=F,cold=F.calm>1.6&&F.speed<10,hot=F.broken&&!cold;gi.fill(0);gc.fill(0);
   for(let k=0;k<n;k++){const q=(y[k]|0)*nx+(x[k]|0);gi[q]+=ice[k];gc[q]++}
   let sum=0;for(let k=0;k<n;k++){const a=x[k]|0,b=y[k]|0;let p=0,q=0;for(let j=b-1;j<=b+1;j++)for(let i=a-1;i<=a+1;i++){const c1=j*nx+i;p+=gi[c1];q+=gc[c1]}const near=q?p/q:0;
-    if(cold){if(near>.1||ice[k]>.05)ice[k]=Math.min(1,ice[k]+dt*(.12+near*1.15)*(.75+F.j[k]*2)*Math.max(0,Math.min(1,(.5-F.mean)*7)));w[k]=Math.max(0,w[k]-dt*.12)}
+    if(cold){if(near>.1||ice[k]>.05)ice[k]=Math.min(1,ice[k]+dt*(.12+near*1.15)*(.75+F.j[k]*2)*Math.max(0,Math.min(1,(.56-F.mean)*7)));w[k]=Math.max(0,w[k]-dt*.12)}
     else{w[k]=Math.max(0,w[k]-dt*(hot?.45:.25));if(hot||ice[k]<.5)ice[k]=Math.max(0,ice[k]-dt*(.09+.3*(1-near)))}
     if(ice[k]>.5){if(id[k]<0){id[k]=plateAt(x[k],y[k]);if(F.broken){id[k]=-1;ice[k]=.45}}}else if(ice[k]<.3)id[k]=-1;sum+=ice[k]}
   F.mean=sum/n;
@@ -230,10 +250,10 @@ function world(dt,t){
   /* le fluide dort quand tout est calme, et se réveille au moindre vrai mouvement */
   const moved=Math.hypot(ex-F.lx,ey-F.ly);
   const jolt=sh>0||(stir&&Math.hypot(stir.u,stir.v)>60)||E>.4||Math.hypot(ex-F.bx,ey-F.by)>.36;
-  if(F.mean>0&&!F.broken&&jolt)crack();
+  if(F.mean<.004){F.bx=ex;F.by=ey}else if(!F.broken&&jolt)crack();
   if(moved>.09||stir||sh>0||(jolt&&F.broken)){quietT=0;F.lx=ex;F.ly=ey;if(moved>.2||stir||sh>0)F.calm=0}
-  F.calm+=dt;
-  if(F.calm>2.2&&F.speed<9&&F.broken){F.broken=false;F.epoch++} /* tout ressoude */
+  F.calm+=dt;secret(dt);
+  if(F.calm>2.2&&F.speed<9&&F.broken){knit();F.bx=ex;F.by=ey}F.knit=Math.min(1,F.knit+dt/2.5); /* tout ressoude */
   if(!F.broken&&!jolt){const q=Math.min(1,dt*.35);F.bx+=(ex-F.bx)*q;F.by+=(ey-F.by)*q}
   F.tick+=dt;if(F.tick>.1){freeze(F.tick);F.tick=0}
   for(const o of rings)o.a-=dt*1.5;rings=rings.filter(o=>o.a>0);
@@ -252,11 +272,21 @@ function world(dt,t){
 let ax0=0,ay0=0;
 function flakes(front){c.fillStyle='#fff';c.beginPath();for(const f of sky)if(f.z>.85===front){const q=f.z*(front?2.5:2.1);c.moveTo(f.x*W+q,f.y*H);c.arc(f.x*W,f.y*H,q,0,T)}c.globalAlpha=.92;c.fill();c.globalAlpha=1}
 let shape=null;
+/* contour de chaque plaque : enveloppe convexe de ses gouttes, un peu élargie */
+function polys(){const hx=F.hx,hy=F.hy,G=new Map(),out=[];for(let i=0;i<F.n;i++)if(F.id[i]>=0){let g=G.get(F.id[i]);if(!g)G.set(F.id[i],g=[]);g.push(i)}
+  for(const[id,g]of G){if(g.length<3)continue;const P=g.map(i=>[(F.x[i]-1)*hx,(F.y[i]-1)*hy]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    const half=L=>{const o=[];for(const q of L){while(o.length>1&&(o[o.length-1][0]-o[o.length-2][0])*(q[1]-o[o.length-2][1])-(o[o.length-1][1]-o[o.length-2][1])*(q[0]-o[o.length-2][0])<=0)o.pop();o.push(q)}o.pop();return o};
+    const h=[...half(P),...half([...P].reverse())];let X=0,Y=0,m=0,sn=0;for(const q of h){X+=q[0]/h.length;Y+=q[1]/h.length}for(const i of g){m+=F.i[i];sn+=F.w[i]}m/=g.length;sn=Math.min(1,sn/g.length*2);
+    const path=new Path2D();h.forEach((q,i)=>{const a=q[0]-X,b=q[1]-Y,l=Math.hypot(a,b)||1,k=1+hx*.3/l;i?path.lineTo(X+a*k,Y+b*k):path.moveTo(X+a*k,Y+b*k)});path.closePath();
+    const z=F.shade[id],l=v=>Math.round(v+(255-v)*sn*.6),A=P[0],B=P[P.length>>1];
+    out.push({id,m,path,col:`rgb(${l(186+z*34)},${l(218+z*20)},${l(236+z*11)})`,cut:g.length>7?[A[0]+(B[0]-A[0])*.25,A[1]+(B[1]-A[1])*.25,A[0]+(B[0]-A[0])*.7,A[1]+(B[1]-A[1])*.7]:null})}
+  return out}
 function water(t){
   if(!F.n){fill();for(let i=0;i<40;i++)relax(i);if(calm)for(let i=0;i<F.n;i++){F.i[i]=1;F.id[i]=plateAt(F.x[i],F.y[i])}}
+  if(!hidden.B){prepare();hidden.bed=hidden.whole=1}
   if(!shape||shape.n!==F.x||quietT<1){const q=surface();shape={n:F.x,p:q[0],edge:q[1]}}
   const{p,edge}=shape,ice=F.id,hx=F.hx,hy=F.hy;
-  c.save();c.save();c.clip(p);c.globalAlpha=.94;c.drawImage(F.cv,-hx*.75,-hy*.75,F.gw*hx/2,F.gh*hy/2);
+  c.save();c.save();c.clip(p);c.drawImage(F.cv,-hx*.75,-hy*.75,F.gw*hx/2,F.gh*hy/2);
   if(still>.02){const co=Math.abs(Math.cos(phi)),si=Math.abs(Math.sin(phi)),wd=W*co+H*si,bot=(H*co+W*si)/2,n=30,q0=(H-WL)/n,y0=lvl-20,hh=(bot+4-y0)/n;
     c.globalAlpha=still*.6;c.translate(W/2,H/2);c.rotate(-phi);
     for(let i=0;i<n;i++){const q=(1+i*.22)*1.5*(1-F.mean),o=Math.sin(t*1.5+i*.75)*q;c.drawImage(seaTex,0,i*q0*dpr,W*dpr,q0*dpr+1,-wd/2-8+o-q,y0+i*hh,wd+16+2*q,hh+1)}}
@@ -266,13 +296,12 @@ function water(t){
   /* givre : les gouttes qui commencent à prendre */
   c.globalAlpha=.55;c.fillStyle='#e6f5fb';c.beginPath();for(let i=0;i<F.n;i++)if(ice[i]<0&&F.i[i]>.04){const X=(F.x[i]-1)*hx,Y=(F.y[i]-1)*hy,q=Math.min(1,F.i[i]*1.6)*hx*.36;c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill();c.globalAlpha=1;
   /* plaques : enveloppe convexe des gouttes gelées ; elles grandissent, craquent et flottent avec l'eau */
-  const G=new Map();for(let i=0;i<F.n;i++)if(ice[i]>=0){let g=G.get(ice[i]);if(!g)G.set(ice[i],g=[]);g.push(i)}
-  for(const[id,g]of G){const P=g.map(i=>[(F.x[i]-1)*hx,(F.y[i]-1)*hy]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
-    const half=L=>{const o=[];for(const q of L){while(o.length>1&&(o[o.length-1][0]-o[o.length-2][0])*(q[1]-o[o.length-2][1])-(o[o.length-1][1]-o[o.length-2][1])*(q[0]-o[o.length-2][0])<=0)o.pop();o.push(q)}o.pop();return o};
-    const hull=P.length<3?P:[...half(P),...half([...P].reverse())];let m=0,sn=0;for(const i of g){m+=F.i[i];sn+=F.w[i]}m/=g.length;sn=Math.min(1,sn/g.length*2);
-    const z=F.shade[id],l=v=>Math.round(v+(255-v)*sn*.6);c.fillStyle=c.strokeStyle=`rgb(${l(192+z*30)},${l(222+z*18)},${l(238+z*10)})`;c.globalAlpha=Math.min(.9,.3+m*.6);
-    c.beginPath();hull.forEach((q,i)=>i?c.lineTo(...q):c.moveTo(...q));c.closePath();c.lineWidth=hx*.46;c.stroke();if(hull.length>2)c.fill();
-    if(g.length>7){const A=g[0],B=g[g.length>>1],ax1=(F.x[A]-1)*hx,ay1=(F.y[A]-1)*hy,bx1=(F.x[B]-1)*hx,by1=(F.y[B]-1)*hy;c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=1.3;c.beginPath();c.moveTo(ax1+(bx1-ax1)*.25,ay1+(by1-ay1)*.25);c.lineTo(ax1+(bx1-ax1)*.7,ay1+(by1-ay1)*.7);c.stroke()}}
+  const L=polys(),paint=(L,k)=>{for(const o of L){c.globalAlpha=Math.min(.93,.3+o.m*.63)*k;c.fillStyle=o.col;c.fill(o.path);c.strokeStyle='rgba(255,255,255,.75)';c.lineWidth=1.2;c.stroke(o.path);if(o.cut){c.lineWidth=1.3;c.beginPath();c.moveTo(o.cut[0],o.cut[1]);c.lineTo(o.cut[2],o.cut[3]);c.stroke()}}};
+  if(F.knit<1)paint(F.old,Math.min(1,2-2*F.knit));paint(L,Math.min(1,F.knit*2));
+  /* le message, pris dans la glace : entier dans la banquise, en morceaux dans les glaçons */
+  if(hidden.I&&L.length){
+    if(hidden.whole>.01){c.save();const all=new Path2D();for(const o of L)if(o.m>.55)all.addPath(o.path);c.clip(all);c.globalAlpha=hidden.whole*.95;stamp(hidden.i,hidden.I);c.restore()}
+    if(F.broken)for(const o of L){const p=o.id;if(!F.qn[p])continue;c.save();c.clip(o.path);c.globalAlpha=Math.min(1,o.m*1.3)*.95;c.translate((F.qx[p]-1)*hx,(F.qy[p]-1)*hy);c.rotate(F.an[p]);c.translate(-(F.cx[p]-1)*hx,-(F.cy[p]-1)*hy);stamp(hidden.i,hidden.I);c.restore()}}
   c.globalAlpha=1;
   /* flocons posés sur l'eau */
   c.fillStyle='#fff';c.beginPath();for(let i=0;i<F.n;i++)if(F.w[i]>.08){const X=(F.x[i]-1+F.j[i]*1.6)*hx,Y=(F.y[i]-1+F.j[(i*7)%F.n]*1.6)*hy,q=(.6+F.w[i]*2.6)*(.45+(F.j[i]+.2)*2.4);c.moveTo(X+q,Y);c.arc(X,Y,q,0,T)}c.fill();
@@ -293,6 +322,7 @@ function draw(t){
   if(acc>0){c.fillStyle=`rgba(48,88,128,${acc*.3})`;c.fillRect(0,0,W,WL);
     c.globalAlpha=Math.min(1,acc*1.25);c.drawImage(near,0,0,W,H);c.globalAlpha=Math.max(0,Math.min(1,acc*1.3-.15));c.drawImage(far,0,0,W,H);c.globalAlpha=1}
   flakes(false);
+  if(hidden.bed>0&&hidden.B){c.save();c.beginPath();c.rect(0,WL,W,H-WL);c.clip();c.globalAlpha=hidden.bed*.95;stamp(hidden.b,hidden.B);c.restore()}
   water(t);
   flakes(true);
 }
@@ -314,7 +344,7 @@ const D=self.DeviceMotionEvent,touch=navigator.maxTouchPoints>0;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 let live=false,wait=0,bx=0,by=0,bz=0,perm=null;
 const say=m=>{$('st').textContent=m};
-const on=()=>{if(!live){live=true;rawX=Hx;rawY=Hy;clearTimeout(wait);say('Secoue ou penche ton téléphone.');setTimeout(()=>{if(live)say('')},7000)}};
+const on=()=>{if(!live){live=true;rawX=Hx;rawY=Hy;clearTimeout(wait);say("Un message est caché dans la mer : penche ton téléphone, ou attends qu'elle gèle.");setTimeout(()=>{if(live)say('')},14000)}};
 const turned=(X,Y)=>{const o=-(screen.orientation?.angle??self.orientation??0)*Math.PI/180,co=Math.cos(o),si=Math.sin(o);return[X*co-Y*si,X*si+Y*co]};
 const down=(x,y,min)=>{const m=Math.hypot(x,y);if(m>min){Hx=x/m;Hy=y/m}else{Hx=0;Hy=1}}; /* à plat : vers le bas de l'écran */
 addEventListener('devicemotion',e=>{
@@ -336,8 +366,8 @@ addEventListener('deviceorientation',e=>{if(e.beta==null||(live&&live!=='o'))ret
 const blocked=()=>{if(!live)say(ios?"Le capteur est bloqué. Recharge la page dans Safari, touche l'écran et accepte.":"Le capteur est bloqué ici. Ouvre le lien dans Chrome et autorise les capteurs de mouvement dans les paramètres du site.")};
 const needTap=!!D?.requestPermission;
 if(touch){
-  if(needTap)say("Touche l'écran, accepte, puis secoue ton téléphone.");else wait=setTimeout(blocked,3000);
-  self.claude?.use?.('permissions').then(p=>{perm=p;if(p&&!live){clearTimeout(wait);say("Touche l'écran, accepte, puis secoue ton téléphone.")}}).catch(()=>{});
+  if(needTap)say("Un message est caché dans la mer. Touche l'écran, accepte, puis penche ton téléphone.");else wait=setTimeout(blocked,3000);
+  self.claude?.use?.('permissions').then(p=>{perm=p;if(p&&!live){clearTimeout(wait);say("Un message est caché dans la mer. Touche l'écran, accepte, puis penche ton téléphone.")}}).catch(()=>{});
   document.addEventListener('click',async e=>{
     if(live||e.target.closest('form'))return;
     try{
@@ -355,7 +385,8 @@ $('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('st
   try{await navigator.clipboard.writeText(u);$('st').textContent=`Lien pour ${name} copié.`}catch{$('st').textContent=u}});
 addEventListener('hashchange',route);
 self.claude?.hot?.ready?.(d=>{if(d?.name){$('name').value=d.name;route()}});
-route();
+route();document.fonts?.load('700 40px "Chakra Petch"').then(()=>{hidden.key='';prepare();if(calm)draw(0)}).catch(()=>{});
+if(!touch)say("Un message est caché dans la mer : attends qu'elle gèle.");
 if(!calm)run();
 /* Une version plus récente est en ligne : on remplace la copie gardée par le navigateur, une seule fois */
 if(location.protocol==='https:'||location.hostname==='localhost')(async()=>{
