@@ -2,8 +2,8 @@
 
 Carte de vœux interactive, avec le prénom du destinataire : la neige tombe sur une ville de bord de mer.
 
-- **Sans rien toucher** : la neige s'accumule et la mer gèle.
-- **Secouer le téléphone** (ou toucher l'écran) : la glace se brise et la neige s'envole.
+- **Sans rien toucher** : les flocons se posent sur l'eau, y amorcent la glace, puis la neige s'entasse dessus.
+- **Secouer le téléphone** (ou toucher l'écran) : la banquise se brise en glaçons qui flottent, s'entrechoquent et fondent.
 - **Le pencher ou le tourner** : l'eau coule, déferle et se mélange comme dans un verre (simulation de fluide FLIP). À l'envers, la mer tombe dans le ciel.
 
 Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou Safari.
