@@ -203,10 +203,17 @@ if(touch){
 function route(){let h=location.hash.slice(1);const p=h.startsWith('pour-');$('edit').hidden=p;setName(p?dec(h.slice(5)):$('name').value)}
 $('name').addEventListener('input',e=>{setName(e.target.value);$('st').textContent='';self.claude?.hot?.snapshot(()=>({name:$('name').value}))});
 $('edit').addEventListener('submit',async e=>{e.preventDefault();if(!name){$('st').textContent="Écris d'abord un prénom.";$('name').focus();return}
-  const u=(BASE||location.href.split('#')[0])+'#pour-'+enc(name);
+  const u=(BASE||location.href.split(/[?#]/)[0])+'#pour-'+enc(name);
   try{await navigator.clipboard.writeText(u);$('st').textContent=`Lien pour ${name} copié.`}catch{$('st').textContent=u}});
 addEventListener('hashchange',route);
 self.claude?.hot?.ready?.(d=>{if(d?.name){$('name').value=d.name;route()}});
 route();
 if(!calm)run();
+/* Une version plus récente est en ligne : on remplace la copie gardée par le navigateur, une seule fois */
+if(location.protocol==='https:'||location.hostname==='localhost')(async()=>{
+  const h=await fetch(location.pathname,{method:'HEAD',cache:'no-store'}),m=h.ok&&h.headers.get('last-modified');
+  if(!m||Date.parse(m)-Date.parse(document.lastModified)<2000||$('name').value)return;
+  if(sessionStorage.getItem('maj')===m)return;
+  sessionStorage.setItem('maj',m);await fetch(location.href.split('#')[0],{cache:'reload'});location.reload()
+})().catch(()=>{});
 }</script></body></html>
