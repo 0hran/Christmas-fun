@@ -10,6 +10,10 @@ Carte de vœux interactive : la neige tombe sur une ville de bord de mer, et un 
 - **Les chocs** : les véhicules se heurtent et se poussent. Lâcher un véhicule sur un autre détruit celui du dessous, qui se brise en deux et coule.
 - **Vibrations** : le téléphone vibre quand l'eau remue et à chaque choc (Android seulement, et après avoir touché l'écran une fois).
 - **Secouer trop longtemps** (environ huit secondes) : on quitte la ville, on traverse les nuages, puis la Terre s'éloigne dans l'espace. Une fois le téléphone calme, on redescend.
+- **Jeter** : lancé d'un geste vif, un véhicule sort de l'écran pour de bon.
+- **Le lendemain d'un sauvetage** : si on tient un véhicule en l'air alors qu'il reste des épaves, plusieurs sous-marins viennent les remorquer toutes ensemble.
+- **Le Père Noël** ne passe que les nuits de pleine lune (la première, puis une sur sept). Si la ville est en alerte, les projecteurs du quai le suivent.
+- **Horizon droit** : Père Noël, oiseaux, hydravion, bateaux et secours n'arrivent que si la mer est dans sa position normale.
 - **Les secours** : quand un véhicule a coulé et que l'eau est calme, une vedette arrive, puis un hélicoptère qui examine la zone, puis un sous-marin qui remorque l'épave hors de l'écran. La nuit, tous trois allument leurs projecteurs. Eux aussi peuvent couler, et d'autres viennent alors les chercher. Après cinq naufrages dans la même journée, plus aucun véhicule ne vient avant le lendemain matin.
 - **Le jour et la nuit** se relaient toutes les minutes, quels que soient la neige et les mouvements du téléphone. La nuit, la neige des toits et des collines brille sous la lune, qui se lève, monte et se couche, avec une nouvelle phase à chaque passage. Les fenêtres s'éteignent peu à peu, les étoiles sortent, et l'ombre du Père Noël passe devant la lune. En fin de nuit, la neige couvre l'écran et le message s'y creuse ; le ciel se dégage avant l'aube.
 - **Personnaliser** : le texte, le prénom et la signature (« De la part de ») sont facultatifs. Tout est écrit dans le lien : chaque lien garde son propre message. La signature apparaît dans la neige et sur la coque de la barque.
