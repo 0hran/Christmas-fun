@@ -122,7 +122,7 @@ let phi=0,om=0,lvl=0,snap=false,clock=0,still=1,quietT=1,rawX=0,rawY=1,stir=null
 const F={n:0},FIELDS=['x','y','u','v','c','f','j','i','w','ox','oy'];
 function fill(){ /* remplit le verre jusqu'au niveau, dans le sens de la pesanteur */
   const cell=Math.max(W,H)/66,a=Math.max(8,Math.round(W/cell)),b=Math.max(8,Math.round(H/cell)),nx=a+2,ny=b+2,R=.29,m=nx*ny;
-  Object.assign(F,{a,b,nx,ny,hx:W/a,hy:H/b,R,rest:0,lx:0,ly:0});
+  Object.assign(F,{a,b,nx,ny,hx:W/a,hy:H/b,R,rest:0,lx:0,ly:0,sep:[0,0,0,0]});
   for(const k of['U','V','PU','PV','WU','WV','den'])F[k]=new Float32Array(m);F.typ=new Uint8Array(m);F.first=new Int32Array(m+1);
   const P=[],dx=Math.sin(phi),dy=Math.cos(phi);let odd=0;
   for(let y=1+R;y<ny-1-R*.9;y+=R*1.76,odd^=1)for(let x=1+R+odd*R;x<nx-1-R*.9;x+=2*R){const X=(x-1)*F.hx-W/2,Y=(y-1)*F.hy-H/2,d=X*dx+Y*dy-lvl;if(d>-F.hy*.85)P.push([x,y,Math.max(0,Math.min(1,d/(H*.38)))])}
@@ -135,8 +135,12 @@ function fill(){ /* remplit le verre jusqu'au niveau, dans le sens de la pesante
   F.cv=document.createElement('canvas');F.cv.width=F.gw;F.cv.height=F.gh;F.ctx=F.cv.getContext('2d');F.im=F.ctx.createImageData(F.gw,F.gh);
 }
 function fluid(dt,ax,ay){
+  /* secouée assez fort, l'eau décolle de la paroi : haut, bas, gauche, droite */
+  {const S=F.sep,g=330,on=flood.k<=0,w=[ay>.5*g,ay<-.05*g,ax>.7*g,ax<-.7*g];for(let i=0;i<4;i++)S[i]=on&&w[i]?.15:Math.max(0,S[i]-dt)}
+  const[sT,sB,sL,sR]=F.sep.map(v=>v>0),rough=Math.max(0,Math.min(1,(Math.hypot(ax,ay)/330-1.4)/1.5))+(sB?.6:0),ph=clock*3.1;
   const{nx,ny,R,n,x,y,u,v,c:col,f:foam,id,broken,U,V,PU,PV,WU,WV,den,typ,first,sorted}=F,m=nx*ny,x0=1+R,x1=nx-1-R,y0=1+R,y1=ny-1-R;
-  for(let i=0;i<n;i++){if(id[i]>=0){if(!broken){u[i]=v[i]=0;continue}u[i]-=ax*dt*.3;v[i]-=ay*dt*.3}u[i]+=ax*dt;v[i]+=ay*dt;x[i]+=u[i]*dt;y[i]+=v[i]*dt}
+  for(let i=0;i<n;i++){if(id[i]>=0){if(!broken){u[i]=v[i]=0;continue}u[i]-=ax*dt*.3;v[i]-=ay*dt*.3}if(rough){const w=1+rough*.24*(Math.sin(x[i]*.31+ph)+.7*Math.sin(x[i]*.73-ph*1.7)+.5*Math.sin(y[i]*.4+ph));u[i]+=ax*dt*w;v[i]+=ay*dt*w}else{u[i]+=ax*dt;v[i]+=ay*dt}
+    {const sp=Math.hypot(u[i],v[i]),mx=.95/dt;if(sp>mx){u[i]*=mx/sp;v[i]*=mx/sp}}x[i]+=u[i]*dt;y[i]+=v[i]*dt}
   if(stir){const X=stir.x/F.hx+1,Y=stir.y/F.hy+1,q=1-Math.exp(-dt*16);for(let i=0;i<n;i++){const a=x[i]-X,b=y[i]-Y,d=a*a+b*b;if(d<20){const k=q*(1-d/20);u[i]+=(stir.u/F.hx-u[i])*k;v[i]+=(stir.v/F.hy-v[i])*k}}}
   const walls=()=>{for(let i=0;i<n;i++){if(x[i]<x0){x[i]=x0;if(u[i]<0)u[i]=0}else if(x[i]>x1){x[i]=x1;if(u[i]>0)u[i]=0}if(y[i]<y0){y[i]=y0;if(v[i]<0)v[i]=0}else if(y[i]>y1){y[i]=y1;if(v[i]>0)v[i]=0}}};
   walls();
@@ -159,10 +163,10 @@ function fluid(dt,ax,ay){
   solid();PU.set(U);PV.set(V);
   /* incompressibilité ; plus l'écran se remplit, plus l'eau prend sa place */
   const rest=F.rest*(1-.3*flood.k),push=1.1+1.3*flood.k;
-  for(let it=0,its=n>4300?15:26;it<its;it++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(!typ[k])continue;const l=i>1?1:0,g=i<nx-2?1:0,t=j>1?1:0,b=j<ny-2?1:0,s=l+g+t+b;let d=U[k+1]-U[k]+V[k+nx]-V[k];const e=den[k]-rest;if(e>0)d-=e*push;const p=-d/s*1.88;U[k]-=l*p;U[k+1]+=g*p;V[k]-=t*p;V[k+nx]+=b*p}
+  for(let it=0,its=n>4300?15:26;it<its;it++)for(let j=1;j<ny-1;j++)for(let i=1;i<nx-1;i++){const k=j*nx+i;if(!typ[k])continue;const l=i>1?1:0,g=i<nx-2?1:0,t=j>1?1:0,b=j<ny-2?1:0,s=l+g+t+b;let d=U[k+1]-U[k]+V[k+nx]-V[k];const e=den[k]-rest;if(e>0)d-=e*push;if(d>0&&((sB&&j===ny-2)||(sT&&j===1)||(sL&&i===1)||(sR&&i===nx-2)))continue;const p=-d/s*1.88;U[k]-=l*p;U[k+1]+=g*p;V[k]-=t*p;V[k+nx]+=b*p}
   /* grille vers particules : surtout FLIP (vivant), un peu de PIC (stable) */
   const get=(A,O,W_,X,Y)=>{const i=X|0,j=Y|0,a=X-i,b=Y-j,k=j*nx+i;let p=(1-a)*(1-b),q=a*(1-b),r=(1-a)*b,s=a*b;if(!W_[k])p=0;if(!W_[k+1])q=0;if(!W_[k+nx])r=0;if(!W_[k+nx+1])s=0;const w=p+q+r+s;if(!w){gA=null;return}gA=(p*A[k]+q*A[k+1]+r*A[k+nx]+s*A[k+nx+1])/w;gO=(p*O[k]+q*O[k+1]+r*O[k+nx]+s*O[k+nx+1])/w};
-  let gA=0,gO=0,e=0;const drag=Math.exp(-dt*(.22+Math.max(0,Math.min(3.5,(F.calm-1.2)*1.1)))),fd=Math.exp(-dt*1.05),blend=.965,gl=Math.hypot(ax,ay)||1;
+  let gA=0,gO=0,e=0;const drag=Math.exp(-dt*(.1+Math.max(0,Math.min(3.5,(F.calm-1.2)*1.1)))),fd=Math.exp(-dt*1.05),blend=Math.exp(-dt*(F.calm<1.2?1.6:Math.min(6.4,1.6+(F.calm-1.2)*3))),gl=Math.hypot(ax,ay)||1;
   for(let i=0;i<n;i++){const ou=u[i],ov=v[i];
     get(U,PU,WU,x[i],y[i]-.5);if(gA!==null)u[i]=(gA*(1-blend)+(ou+gA-gO)*blend)*drag;
     get(V,PV,WV,x[i]-.5,y[i]);if(gA!==null)v[i]=(gA*(1-blend)+(ov+gA-gO)*blend)*drag;
@@ -617,11 +621,11 @@ function drift(dt,free){const o=plane,P=o.P,b=banner(),l=WING(),gx=Math.sin(phi)
       for(let i=3;i<P.length-2;i++)if(Math.hypot(P[i+2].x-P[i].x,P[i+2].y-P[i].y)<seg*1.8)tie(P[i],P[i+2],seg*1.8,.6,.6)}
     for(let i=first;i<P.length;i++){const p=P[i],e=i<3?W/2-10:W/2+(free?0:9e3),f=H/2-10;p.x=clamp(p.x,-e,e);p.y=clamp(p.y,-f,f);p.u=clamp((p.x-p.a)/h,-1300,1300);p.v=clamp((p.y-p.b)/h,-1300,1300)}}}
 function aero(dt){const o=plane,[wd,bot]=box(),l=WING(),b=banner(),top=(wd+l)/5,mixed=F.calm<.05||E>.3||(drag&&drag.m>30),off=()=>{o.on=false;o.rest=60;o.mode='vol'};
-  if(!o.on){o.rest-=dt;if(o.rest<=0&&byday()&&level0()&&F.calm>3&&storm.k<.3&&!fisher.on)Object.assign(o,{on:true,mode:'vol',m:-1,r:0,x:wd/2+l/2,h:rnd(-.69,-.62),y:0,P:null});return}
+  if(!o.on){o.rest-=dt;if(o.rest<=0&&byday()&&level0()&&F.calm>3&&storm.k<.3&&!fisher.on)Object.assign(o,{on:true,mode:'vol',m:-1,r:0,x:wd/2+l/2,h:rnd(-.57,-.5),y:0,P:null});return}
   if(flood.full>=1)return off();
   if(o.mode==='vol'){o.x-=top*dt;o.y=o.h*bot;
     /* une vague l'atteint-elle ? */
-    if(quietT<1&&!F.solid&&flood.k<=0&&Math.abs(o.x)<wd/2){const p=pose();let n=0;for(const e of[-.35,-.1,.15,.35])if(soaked(p.x+Math.cos(p.a)*e*l,p.y+Math.sin(p.a)*e*l))n++;if(n>1)return caught()}
+    if(quietT<1&&!F.solid&&flood.k<=0&&Math.abs(o.x)<wd/2){const p=pose();let n=0;for(const e of[-.35,-.1,.15,.35])for(const f of[0,.3])if(soaked(p.x+(Math.cos(p.a)*e-Math.sin(p.a)*f)*l,p.y+(Math.sin(p.a)*e+Math.cos(p.a)*f)*l))n++; /* fuselage et flotteurs */if(n>1)return caught()}
     if(o.x<-wd/2-l/2-b.w-40*big())off();return}
   if(o.mode==='pris'){drift(dt,true);const A=o.P[0],B=o.P[1],e=Math.abs(wrap(Math.atan2(B.y-A.y,B.x-A.x)+phi));
     if(!mixed&&F.calm>2.2&&!F.broken&&flood.k<=0&&e<.35){const p=pose(),[x,y]=toG(p.x,p.y);Object.assign(o,{mode:'tour',x,y,r:wrap(p.a+phi),m:-1,to:x<-wd*.06?1:-1,s:0,vy:0,up:false,w:0})}return}
@@ -784,10 +788,13 @@ const down=(x,y,min)=>{const m=Math.hypot(x,y);if(m>min){Hx=x/m;Hy=y/m}else{Hx=0
 addEventListener('devicemotion',e=>{
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   if(!live){on();bx=a.x;by=a.y;bz=a.z||0}
-  const g=ios?-1:1;bx+=(a.x-bx)*.1;by+=(a.y-by)*.1;bz+=((a.z||0)-bz)*.1;
-  {const[X,Y]=turned(-a.x*g,a.y*g);rawX+=(Math.max(-30,Math.min(30,X))/9.8-rawX)*.6;rawY+=(Math.max(-30,Math.min(30,Y))/9.8-rawY)*.6}
+  const g=ios?-1:1,q=e.acceleration,has=q&&q.x!=null;
+  /* la pesanteur seule, pour qu'une secousse verticale ne passe pas pour un retournement */
+  bx+=(a.x-(has?q.x:0)-bx)*.1;by+=(a.y-(has?q.y:0)-by)*.1;bz+=((a.z||0)-(has?q.z||0:0)-bz)*.1;
+  {/* un vrai geste déplace l'eau bien plus que le tremblement de la main */
+    const lx=has?q.x:a.x-bx,ly=has?q.y:a.y-by,k=2.8*ease((Math.hypot(lx,ly)-2)/10),[X,Y]=turned(-(a.x+lx*k)*g,(a.y+ly*k)*g),m=v=>Math.max(-90,Math.min(90,v))/9.8;rawX+=(m(X)-rawX)*.75;rawY+=(m(Y)-rawY)*.75}
   snow.up=clamp(Math.hypot(bx,by)/Math.max(1,Math.hypot(bx,by,bz)));down(...turned(-bx*g,by*g),2.5);if(pivot){pivot=false;Gx=Hx;Gy=Hy;snap=true}
-  const q=e.acceleration,has=q&&q.x!=null,X=has?q.x:a.x-bx,Y=has?q.y:a.y-by,Z=has?q.z||0:(a.z||0)-bz,n=Math.hypot(X,Y,Z);
+  const X=has?q.x:a.x-bx,Y=has?q.y:a.y-by,Z=has?q.z||0:(a.z||0)-bz,n=Math.hypot(X,Y,Z);
   if(n<2.5){if(!shaking)tx=ty=0;return}
   rawX+=Z/9.8*.35;rawY+=Z/9.8*.45; /* d'avant en arrière, l'eau remue aussi */
   if(n>5)jerk=1;

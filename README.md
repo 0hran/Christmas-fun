@@ -9,7 +9,7 @@ Carte de vœux interactive : la neige tombe sur une ville de bord de mer, et un 
 - **Le jour et la nuit** se relaient toutes les minutes, quels que soient la neige et les mouvements du téléphone. La nuit, la neige des toits et des collines brille sous la lune, qui se lève, monte et se couche, avec une nouvelle phase à chaque passage. Les fenêtres s'éteignent peu à peu, les étoiles sortent, et l'ombre du Père Noël passe devant la lune. En fin de nuit, la neige couvre l'écran et le message s'y creuse ; le ciel se dégage avant l'aube.
 - **Personnaliser** : le texte, le prénom et la signature (« De la part de ») sont facultatifs. Tout est écrit dans le lien : chaque lien garde son propre message. La signature apparaît dans la neige et sur la coque de la barque.
 - **À l'envers** : l'eau coule d'en haut en continu jusqu'à remplir l'écran, et s'écoule quand on le redresse. La ville apparaît alors engloutie, au fond d'une eau sombre, fixe sur l'écran, tandis que poissons et sous-marin gardent le vrai haut. Quelques poissons d'abord, puis des bancs entiers si on attend ; au bout d'une minute, un petit sous-marin tire la banderole.
-- **Le pencher ou le tourner** : l'eau coule, déferle et se mélange comme dans un verre (simulation de fluide FLIP).
+- **Le pencher ou le tourner** : l'eau coule, déferle et se mélange comme dans un verre (simulation de fluide FLIP). Abaissé d'un coup, le téléphone laisse l'eau en l'air : elle décolle du fond, puis retombe en gerbe.
 
 Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou Safari.
 
