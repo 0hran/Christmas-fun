@@ -9,7 +9,7 @@ Carte de vœux interactive : la neige tombe sur une ville de bord de mer, et un 
 - **Attraper les véhicules** : on peut saisir du doigt l'hydravion, la barque, le sous-marin et les secours, les déplacer et les lâcher. Lâchés de haut ou sous l'eau, ils coulent ; posés doucement à la surface, ils repartent. Une forte secousse les jette à l'eau. La nuit, deux projecteurs du quai suivent le véhicule tenu en l'air.
 - **Les chocs** : les véhicules se heurtent et se poussent. Lâcher un véhicule sur un autre détruit celui du dessous, qui se brise en deux et coule.
 - **Vibrations** : le téléphone vibre quand l'eau remue et à chaque choc (Android seulement, et après avoir touché l'écran une fois).
-- **Secouée trop longtemps** (environ 8 secondes), la Terre est jetée hors de l'écran dans le sens du geste. Il ne reste que les étoiles, puis la caméra se tourne vers la Terre et la Lune, qui s'éloignent jusqu'à disparaître. Restent un satellite et un cosmonaute ; un ovni vient le chercher, écrit le message dans le ciel et repart. La ville revient ensuite en fondu (ou d'un toucher, une fois l'ovni parti).
+- **Secouée trop longtemps** (environ 8 secondes), la Terre est jetée hors de l'écran dans le sens du geste. Il ne reste que les étoiles, puis la caméra se tourne vers la Terre et la Lune, qui s'éloignent jusqu'à disparaître. Restent un satellite et un cosmonaute ; un ovni vient le chercher, écrit le message dans le ciel et repart. Touché, il file en hypervitesse, et le message finit de se déposer dans son sillage. La ville revient ensuite en fondu (ou d'un toucher, une fois l'ovni parti).
 - **Jeter** : lancé d'un geste vif, un véhicule sort de l'écran pour de bon.
 - **Le lendemain d'un sauvetage** : si on tient un véhicule en l'air alors qu'il reste des épaves, plusieurs sous-marins viennent les remorquer toutes ensemble.
 - **Le Père Noël** ne passe que les nuits de pleine lune (la première, puis une sur sept). Si la ville est en alerte, les projecteurs du quai le suivent.
@@ -26,6 +26,6 @@ Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou
 
 Ouvrir `index.html`, choisir si on veut le texte, le prénom et la signature, puis toucher « Copier le lien » (ou « Partager » sur téléphone). Tout est contenu dans le lien (`#pour-Marie`, `#pour-Marie_Bonne-fete` avec un autre texte, `#pour-Marie__Paul` avec une signature, `#carte` sans rien).
 
-Aucune installation : une page HTML et six images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp`).
+Aucune installation : une page HTML et sept images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
 
 La Terre (`terre.webp`, `terre-nuit.webp`) est calculée à partir des cartes de la NASA (Blue Marble, lumières nocturnes) fournies avec [three-globe](https://github.com/vasturiano/three-globe).

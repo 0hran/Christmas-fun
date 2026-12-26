@@ -900,7 +900,7 @@ const orbit={d:[.5,-.86],q:0,p:0,dir:0,hum:0,sky:null,cloud:null,shot:[null,null
 const far1=()=>orbit.p>0,toss1={x:0,y:0,m:0,p:0,t:0,a:[0,0]};
 function leave(dt){const o=orbit,sh=E>.5&&shaking>0;if(shaking>0&&E>.12&&clock>o.hum&&!o.p){const k=clamp(o.q/8);buzz(14+E*30+k*k*55);o.hum=clock+.13}
   if(!o.p){o.q=sh?o.q+dt:Math.max(0,o.q-dt*(E<.3?1.5:.4));if(o.q>4){globe(0);globe(1);iEsp.src||(iEsp.src='img/espace.webp')}if(o.q>8&&ok(o.shot[0])&&ok(o.shot[1])&&ok(iEsp)&&(toss1.m>toss1.p*.9||o.q>8.7)){ /* elle part au plus fort du geste, dans le sens du geste */
-    const a=toss1.p>.08?toss1.a:Math.hypot(vx,vy)>40?[vx,vy]:[.5,-.86],m=Math.hypot(...a);o.d=[a[0]/m,a[1]/m];o.q=0;o.p=.001;o.dir=1;if(hand)drop();drag=null;stir=null;buzz(700)}return}
+    const a=toss1.p>.08?toss1.a:Math.hypot(vx,vy)>40?[vx,vy]:[.5,-.86],m=Math.hypot(...a);o.d=[a[0]/m,a[1]/m];o.q=0;o.p=.001;o.dir=1;o.hy=o.u=null;Object.assign(ACT,ACT0);if(hand)drop();drag=null;stir=null;buzz(700)}return}
   /* le film va jusqu'au bout, qu'on secoue encore ou non ; la carte revient en fondu */
   o.p+=dt;if(o.p>1.6)shape=null;if(o.p>ACT.fade-3&&o.p<ACT.fade+.1)quietT=0;
   if(o.p>=ACT.end){o.p=0;o.dir=0;o.q=0;wake()}}
@@ -929,7 +929,7 @@ function torn1(o,p,nt,dx,dy,D,L,turn){const S=2.55*L*Math.min(1,p/1.7)**2.3,mix=
 /* ---- Après la Terre : un satellite, un cosmonaute, et l'ovni qui vient le chercher et laisse le message ---- */
 const iEsp=new Image(),ODD={"ovni":[0,0,620,212],"satellite":[624,0,420,155],"cosmonaute":[1048,0,260,315]};
 /* repères du film, en secondes depuis le départ */
-const ACT={far:13.5,lost:16,ufo:16.6,over:20,beam:20.6,in:24.4,pen:26,done:30.6,go:31.6,away:33.6,fade:44,end:47.5};
+const ACT={far:13.5,lost:16,ufo:16.6,over:20,beam:20.6,in:24.4,pen:26,done:30.6,go:31.6,away:33.6,fade:44,end:47.5},ACT0={...ACT};
 const halo9=(()=>{let k;return()=>{if(k)return k;k=document.createElement('canvas');k.width=k.height=64;const g=k.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.12,'rgba(255,244,214,.85)');r.addColorStop(.35,'rgba(190,224,255,.24)');r.addColorStop(1,'rgba(150,200,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return k}})();
 function dot1(x,y,r,a){if(a<=.01||r<=.2)return;c.globalAlpha=Math.min(1,a);c.drawImage(halo9(),x-r,y-r,2*r,2*r)}
 function thing9(n,x,y,w,a,al=1){const[u,v,p,q]=ODD[n];c.save();c.globalAlpha=al;c.translate(x,y);c.rotate(a);c.drawImage(iEsp,u,v,p,q,-w/2,-w/2*q/p,w,w*q/p);c.restore();return w*q/p}
@@ -954,26 +954,40 @@ function ports9(u,p){const s=u.s,h=s*0.3418;c.save();c.translate(u.x,u.y);c.rota
 const cone9={};function cone8(r){r=Math.round(r*20)/20;if(cone9[r])return cone9[r];const k=document.createElement('canvas');k.width=k.height=160;const g=k.getContext('2d'),I=g.createImageData(160,160);for(let y=0;y<160;y++)for(let x=0;x<160;x++){const v=y/159,h=.52*(r+(1-r)*v),u=Math.abs(x/159-.5)*2/h,e=Math.exp(-u*u*1.15),a=e*(.62*(1-v)**1.5+.1*(1-v)**.6)*clamp(v*30+.3),i=(y*160+x)*4;I.data[i]=150+70*(1-v)*e;I.data[i+1]=206+34*(1-v)*e;I.data[i+2]=255;I.data[i+3]=255*Math.min(1,a+(Math.random()-.5)/200)}g.putImageData(I,0,0);return cone9[r]=k}
 function shaft9(x0,y0,w0,x1,y1,w1,al,p,up=1){if(al<=0)return;c.save();c.globalCompositeOperation='lighter';c.save();c.transform(1,0,(x1-x0)/(y1-y0),1,x0,y0);c.globalAlpha=al;c.drawImage(cone8(w0/w1),-w1*1.92,0,w1*3.84,y1-y0);c.restore();
   for(let i=0;i<34;i++){let k=(i*.618+p*.22*(1+i%3*.4))%1;if(up)k=1-k;const q=((i*.377)%1-.5)*1.7,ww=w0+(w1-w0)*k;dot1(x0+(x1-x0)*k+q*ww,y0+(y1-y0)*k,1.1+i%3*.6,al*.9*Math.sin(k*Math.PI))}c.restore()}
+/* touché, l'ovni bondit en hypervitesse */
+function spook(x,y){const o=orbit,u=o.u;if(!u||o.hy||o.p<ACT.ufo||o.p>=ACT.go+.5||u.s<W*.05)return false;const X=x-u.x-gx*.5,Y=y-u.y-gy*.5;if(Math.abs(X)>u.s*.54+14||Math.abs(Y)>u.s*.22+16)return false;
+  const p=o.p,tx=u.x<W/2?W*.86:W*.14,ty=H*.07;o.hy={p,u:{...u},tx,ty,s0:ease(clamp((p-ACT.pen)/(ACT.done-ACT.pen))),man:p<ACT.in&&o.man&&o.man.k<.9?{...o.man}:null};ACT.go=ACT.away=p+1.6;ACT.fade=p+12.5;ACT.end=p+16;buzz(90);return true}
+function bolt(h,t){const{u,tx,ty}=h,D=Math.hypot(tx-u.x,ty-u.y),an=Math.atan2(ty-u.y,tx-u.x),ch=ease(clamp(t/.2)),k=clamp((t-.2)/.3)**2.6,at=q=>[u.x+(tx-u.x)*q,u.y+(ty-u.y)*q];c.save();
+  if(t<.5){ /* il se ramasse, puis s'étire */
+    const[x,y]=at(k-.035*ch*(1-k)),st=1+5*Math.sin(Math.min(1,k*1.15)*Math.PI)*.6,z=(1-k)**.9;c.save();c.translate(x,y);c.rotate(an);c.scale(st*z,z/Math.sqrt(st));c.rotate(-an);thing9('ovni',0,0,u.s,u.a+(-.22*Math.sign(u.x-tx))*ch,1);c.restore();c.globalCompositeOperation='lighter';dot1(x,y+u.s*0.1452*z,u.s*(.1+.3*ch)*Math.max(.12,z),ch*.9)}
+  /* la traînée de lumière, large au départ, fine au loin */
+  const a=clamp((t-.24)/.1)*(1-ease(clamp((t-.5)/.75)));if(a>0){const[x,y]=at(k),q=clamp((t-.45)/.7),[x0,y0]=at(q*.8);c.globalCompositeOperation='lighter';for(const[w,al]of[[.2,.12],[.09,.3],[.025,.95]]){const G=c.createLinearGradient(x0,y0,x,y);G.addColorStop(0,'rgba(120,180,255,0)');G.addColorStop(.35,`rgba(150,210,255,${al*.7*a})`);G.addColorStop(1,`rgba(240,250,255,${al*a})`);c.fillStyle=G;const n=u.s*w,m=Math.max(.6,n*.08),sx=Math.sin(an),cx=Math.cos(an);c.beginPath();c.moveTo(x0+sx*n/2,y0-cx*n/2);c.lineTo(x+sx*m,y-cx*m);c.lineTo(x-sx*m,y+cx*m);c.lineTo(x0-sx*n/2,y0+cx*n/2);c.closePath();c.fill()}}
+  /* l'éclair, au point de fuite */
+  const f=clamp((t-.46)/.8);if(f>0&&f<1){c.globalCompositeOperation='lighter';const e=(1-f)**2;dot1(tx,ty,10+u.s*.42*e,e);c.globalAlpha=e*.8;c.drawImage(halo9(),tx-u.s*.8*e,ty-1.5,u.s*1.6*e,3)}
+  c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
 function encounter(o,p){if(p<8||!ok(iEsp))return;const A=ACT,w=starword(),mix=(a,b,k)=>a+(b-a)*k;
   c.save();c.translate(gx*.5,gy*.5);
   /* le satellite traverse lentement tout le film, et finit par sortir */
-  {const q=(p-8)/(A.fade-9),x=mix(-W*.36,W*1.4,1-(1-q)**1.35),y=H*(.2-.145*ease(clamp((q-.15)/.45)))+Math.sin(p*.3)*4,sw=Math.min(W*.42,250);if(x<W+sw)thing9('satellite',x,y,sw*(1-.5*ease(clamp((q-.15)/.45))),-.22+p*.022);const b=(p%1.6)/1.6;if(x<W+sw&&b<.12)dot1(x+sw*.02,y-sw*.2,5,.8)}
+  {const q=(p-8)/35,x=mix(-W*.36,W*1.4,1-(1-q)**1.35),y=H*(.2-.145*ease(clamp((q-.15)/.45)))+Math.sin(p*.3)*4,sw=Math.min(W*.42,250);if(x<W+sw)thing9('satellite',x,y,sw*(1-.5*ease(clamp((q-.15)/.45))),-.22+p*.022);const b=(p%1.6)/1.6;if(x<W+sw&&b<.12)dot1(x+sw*.02,y-sw*.2,5,.8)}
   /* le cosmonaute dérive en tournant doucement */
   const e=1-(1-clamp((p-8.6)/9.5))**2.2,U={x:mix(W*1.3,W*.44,e),y:mix(H*.86,H*.7,e)+Math.sin(p*.8)*5},cw=Math.min(W*.3,170),k=ease(clamp((p-A.beam-.5)/(A.in-A.beam-.5))),spin=.75-p*.05;
-  const u=p>=A.ufo?ufoAt(p,{x:W*.44,y:H*.7},w):null;
+  const h=o.hy,ht=h?p-h.p:0,u=p>=A.ufo&&!h?ufoAt(p,{x:W*.44,y:H*.7},w):null;o.u=u;o.man=null;
   if(u&&p>A.over-.2&&p<A.in+.5){const al=clamp((p-A.over+.2)/.7)*clamp((A.in+.5-p)/.5);shaft9(u.x,u.y+u.s*0.1452,u.s*.085,U.x,U.y+cw*1.0,cw*.95,al,p)}
-  if(p<A.in){const hy=u?u.y+u.s*0.1452:0,x=u?mix(U.x,u.x,k):U.x,y=u?mix(U.y,hy,k):U.y;thing9('cosmonaute',x,y,cw*(1-.88*k**1.6),spin*(1-k*.8),clamp((1-k)/.07));if(k>.86)dot1(u.x,hy,u.s*.16*Math.sin((k-.86)/.14*Math.PI),.9)}
+  if(h?.man){const m=h.man,q=ht/12.5,b=1-Math.exp(-ht/1.1); /* resté seul, il repart à la dérive dans les remous */
+    thing9('cosmonaute',m.x-W*.12*b-W*.1*q,m.y+(H*.74-m.y)*b+H*.5*Math.max(0,q-.12)**1.5,m.w+(cw-m.w)*b,m.a-.5*b-ht*.12)}
+  else if(!h&&p<A.in){const hy=u?u.y+u.s*0.1452:0,x=u?mix(U.x,u.x,k):U.x,y=u?mix(U.y,hy,k):U.y;const cz=cw*(1-.88*k**1.6),ca=spin*(1-k*.8);o.man={x,y,w:cz,a:ca,k};thing9('cosmonaute',x,y,cz,ca,clamp((1-k)/.07));if(k>.86)dot1(u.x,hy,u.s*.16*Math.sin((k-.86)/.14*Math.PI),.9)}
   /* le message apparaît sous le faisceau */
-  if(p>A.pen){const s=ease(clamp((p-A.pen)/(A.done-A.pen))),edge=u&&p<A.done+.3?u.x:W*2,W2=w.bw+2*w.pad,H2=w.bh+2*w.pad,x0=W/2-W2/2,y0=w.y-H2/2,tw=.93+.07*Math.sin(p*1.9);
+  if(h?ht>.35||h.s0>0:p>A.pen){const s=h?h.s0+(1-h.s0)*ease(clamp((ht-.35)/1.2)):ease(clamp((p-A.pen)/(A.done-A.pen))),ready=s>=1,edge=u&&p<A.done+.3?u.x:W*2,W2=w.bw+2*w.pad,H2=w.bh+2*w.pad,x0=W/2-W2/2,y0=w.y-H2/2,tw=.93+.07*Math.sin(p*1.9);
     c.globalCompositeOperation='lighter';
-    if(p>=A.done){c.globalAlpha=tw;c.drawImage(w.k,x0,y0,W2,H2)}
+    if(ready){c.globalAlpha=tw;c.drawImage(w.k,x0,y0,W2,H2)}
     else{const t=w.tmp,g=t.getContext('2d'),q=(W/2-w.bw*.5+w.bw*s-x0)/W2*t.width,f=t.width*.07;g.globalCompositeOperation='copy';g.drawImage(w.k,0,0);g.globalCompositeOperation='destination-in';const G=g.createLinearGradient(q-f,0,q+f,0);G.addColorStop(0,'#000');G.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=G;g.fillRect(0,0,t.width,t.height);c.globalAlpha=1;c.drawImage(t,x0,y0,W2,H2);
       const X=W/2-w.bw*.5+w.bw*s;for(let i=0;i<26;i++){const v=(i*.618+p*.9)%1;dot1(X+Math.sin(i*7+p*9)*W*.035,w.y-w.bh/2+w.bh*((i*.377)%1),2+3.4*(1-v),.75*(1-v))}}
     /* quelques grains scintillent */
-    for(let i=0;i<14;i++){const z=Math.max(0,Math.sin(p*(1.1+i%4*.35)+i*2.1))**14,X=x0+w.pad+w.bw*((i*.618+.07)%1);if(X<edge&&p>A.done)dot1(X,w.y+(((i*.377)%1)-.5)*w.bh*.8,7,z*.7)}
+    for(let i=0;i<14;i++){const z=Math.max(0,Math.sin(p*(1.1+i%4*.35)+i*2.1))**14,X=x0+w.pad+w.bw*((i*.618+.07)%1);if(X<edge&&ready)dot1(X,w.y+(((i*.377)%1)-.5)*w.bh*.8,7,z*.7)}
     c.globalCompositeOperation='source-over';
     if(u&&p<A.go)shaft9(u.x,u.y+u.s*0.1452,u.s*.07,u.x,w.y+w.bh*.62,W*.085,clamp((p-A.pen)/.4)*clamp((A.done+.5-p)/.5),p,0)}
-  if(u&&p<A.away){if(u.fast>.45){const v=ufoAt(p-.09,U,w);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5*(u.fast-.45);c.strokeStyle='#cfe8ff';c.lineCap='round';c.lineWidth=Math.max(1,u.s*.12);c.beginPath();c.moveTo(v.x,v.y);c.lineTo(u.x,u.y);c.stroke();c.restore()}
+  if(h){if(ht<1.4)bolt(h,ht)}
+  else if(u&&p<A.away){if(u.fast>.45){const v=ufoAt(p-.09,U,w);c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.5*(u.fast-.45);c.strokeStyle='#cfe8ff';c.lineCap='round';c.lineWidth=Math.max(1,u.s*.12);c.beginPath();c.moveTo(v.x,v.y);c.lineTo(u.x,u.y);c.stroke();c.restore()}
     thing9('ovni',u.x,u.y,u.s,u.a,clamp(u.s/12));ports9(u,p);if(u.s<W*.2){const q=1-u.s/(W*.2);c.globalCompositeOperation='lighter';dot1(u.x,u.y,3+9*q,q*clamp((p-A.ufo)/.3))}}
   else if(p<A.away+.7){const q=(p-A.away)/.7;c.globalCompositeOperation='lighter';dot1(W*.16,H*.04,4+16*Math.sin(q*Math.PI),1-q)}
   c.restore();c.globalAlpha=1;c.globalCompositeOperation='source-over'}
@@ -1064,7 +1078,7 @@ let pivot=false;screen.orientation?.addEventListener?.('change',()=>{pivot=true}
 function run(){let p=0,avg=16;const loop=n=>{if(p)avg+=(Math.min(80,n-p)-avg)*.03;F.slow=avg>24;const dt=Math.min(.033,(n-p)/1000||0);p=n;step(dt,n/1000);draw(n/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 
 /* Gestes */
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();if(far1()){if(orbit.p>ACT.away+1&&orbit.p<ACT.fade-.5)orbit.p=ACT.fade-.4;return}{const b=cv.getBoundingClientRect();if(!hand&&flood.full!==undefined&&F.n&&grab(e.clientX-b.left-W/2,e.clientY-b.top-H/2)){hand.id=e.pointerId;return}scare(e.clientX-b.left,e.clientY-b.top)}drag={x:e.clientX,y:e.clientY,m:0,px:e.clientX,py:e.clientY,t:e.timeStamp}});
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);wake();if(far1()){const b=cv.getBoundingClientRect();if(spook(e.clientX-b.left,e.clientY-b.top))return;if(orbit.p>ACT.away+1&&orbit.p<ACT.fade-.5)orbit.p=ACT.fade-.4;return}{const b=cv.getBoundingClientRect();if(!hand&&flood.full!==undefined&&F.n&&grab(e.clientX-b.left-W/2,e.clientY-b.top-H/2)){hand.id=e.pointerId;return}scare(e.clientX-b.left,e.clientY-b.top)}drag={x:e.clientX,y:e.clientY,m:0,px:e.clientX,py:e.clientY,t:e.timeStamp}});
 cv.addEventListener('pointermove',e=>{if(hand&&hand.id===e.pointerId){const b=cv.getBoundingClientRect();(hand.tr??=[]).push({x:e.clientX,y:e.clientY,t:e.timeStamp});if(hand.tr.length>12)hand.tr.shift();hand.x=clamp(e.clientX-b.left,6,W-6)-W/2+hand.ox;hand.y=clamp(e.clientY-b.top,6,H-6)-H/2+hand.oy;return}if(!drag)return;wake();const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.m=Math.max(drag.m,Math.hypot(dx,dy));if(drag.m>=8&&!flood.full){const q=Math.max(4,e.timeStamp-drag.t)/1000,b=cv.getBoundingClientRect(),k=v=>Math.max(-1600,Math.min(1600,v));stir={x:e.clientX-b.left,y:e.clientY-b.top,u:k((e.clientX-drag.px)/q),v:k((e.clientY-drag.py)/q),t:performance.now()};drag.px=e.clientX;drag.py=e.clientY;drag.t=e.timeStamp}});
 const up=e=>{if(hand&&hand.id===e.pointerId){drop(e);return}stir=null;if(drag&&drag.m<8){const b=cv.getBoundingClientRect();tap(drag.x-b.left,drag.y-b.top)}drag=null};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
