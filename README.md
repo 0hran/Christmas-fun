@@ -26,8 +26,10 @@ Le capteur demande une page en HTTPS, ouverte dans un navigateur comme Chrome ou
 
 Ouvrir `index.html`, choisir si on veut le texte, le prénom et la signature, puis toucher « Copier le lien » (ou « Partager » sur téléphone). Tout est contenu dans le lien (`#pour-Marie`, `#pour-Marie_Bonne-fete` avec un autre texte, `#pour-Marie__Paul` avec une signature, `#carte` sans rien).
 
-Tous les objets animés (hydravion, barque, sous-marin, secours, poissons, mouettes, ovni, cosmonaute, satellite) sont de vrais modèles 3D faits avec Blender, rendus en direct en WebGL : ils tournent, s'approchent de l'écran et s'éloignent. Les modèles sont dans `modeles.js`, chargé après la photo ; sans WebGL, la carte reprend les images fixes de `img/`.
+Tous les objets animés (hydravion, barque, sous-marin, secours, poissons, mouettes, ovni, cosmonaute, satellite) sont de vrais modèles 3D faits avec Blender, rendus en direct en WebGL : ils tournent, s'approchent de l'écran et s'éloignent. Les modèles sont dans `modeles.js`, chargé après la photo ; sans WebGL, la carte reprend les images fixes de `img/`. La barque et la vedette viennent du rivage jusque tout près de l'écran.
 
-Aucune installation : une page HTML et sept images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
+La nuit, on déplace la lune avec un doigt et on l'agrandit en écartant deux doigts : trop grosse, elle allège tout, l'eau flotte en boules et les petites choses de la ville décollent.
+
+Aucune installation : une page HTML et huit images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
 
 La Terre (`terre.webp`, `terre-nuit.webp`) est calculée à partir des cartes de la NASA (Blue Marble, lumières nocturnes) fournies avec [three-globe](https://github.com/vasturiano/three-globe).
