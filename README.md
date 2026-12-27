@@ -28,8 +28,8 @@ Ouvrir `index.html`, choisir si on veut le texte, le prénom et la signature, pu
 
 Tous les objets animés (hydravion, barque, sous-marin, secours, poissons, mouettes, ovni, cosmonaute, satellite) sont de vrais modèles 3D faits avec Blender, rendus en direct en WebGL : ils tournent, s'approchent de l'écran et s'éloignent. Les modèles sont dans `modeles.js`, chargé après la photo ; sans WebGL, la carte reprend les images fixes de `img/`. La barque et la vedette viennent du rivage jusque tout près de l'écran.
 
-La nuit, on déplace la lune avec un doigt et on l'agrandit en écartant deux doigts : trop grosse, elle allège tout, l'eau flotte en boules et les petites choses de la ville décollent.
+La nuit, on déplace la lune avec un doigt et on l'agrandit en écartant deux doigts : trop grosse, elle allège tout, la mer entière quitte son lit et flotte en grosses masses, avec les petites choses de la ville. Plus grosse encore, elle arrache les immeubles, les clochers et les montagnes : ce sont des morceaux 3D découpés dans la photo (`ville.js`), et `img/creux.webp` montre ce qui reste derrière eux.
 
-Aucune installation : une page HTML et huit images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
+Aucune installation : une page HTML et neuf images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
 
 La Terre (`terre.webp`, `terre-nuit.webp`) est calculée à partir des cartes de la NASA (Blue Marble, lumières nocturnes) fournies avec [three-globe](https://github.com/vasturiano/three-globe).
