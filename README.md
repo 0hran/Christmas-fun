@@ -14,25 +14,30 @@ Le formulaire propose deux choix, la **fête** (Noël, Nouvel An, 14 juillet) et
 
 Tout ce qui est ajouté à une ville existe dans l'autre. Hydravion, bateaux, poissons et goélands sont dans toutes les cartes. À Antibes, un yacht alterne avec la barque de pêche. La mer y passe des deux côtés de la presqu'île : devant la ville, et derrière elle jusqu'à la côte d'en face. Les textes par défaut (« Bonne année 2027 »…) ne sont pas écrits dans le lien : ne pas les changer pour une autre année, mais prendre un nouveau code.
 
-## L'année, un cycle de lune
+## Le vrai ciel
 
-Chaque carte commence à sa fête, un soir de pleine lune, puis l'année défile : seize nuits (une minute de jour, une minute de nuit), soit un cycle de lune complet.
+Chaque carte s'ouvre le jour de sa fête, puis chaque jour qui passe est un vrai jour du calendrier qui dure une minute, nuit comprise. Le jour et la nuit y ont leur vraie longueur : environ 22 s de jour et 38 s de nuit à Noël, 37 s et 23 s le 14 juillet. L'aube et le crépuscule suivent la hauteur du soleil, et la lumière se dore quand il est bas.
 
-| Nuits | Saison | |
+| Carte | Premier jour | Ciel de la première nuit |
 |---|---|---|
-| 0 à 3 | Hiver | Neige, mer gelée, tempête. **Nuit 0 : Noël**, le Père Noël passe devant la lune. **Nuit 2 : Nouvel An**, feu d'artifice |
-| 4 à 7 | Printemps | La neige et la glace fondent, ciel clair |
-| 8 à 11 | Été | Ciel clair, orages les nuits 8, 9 et 11. **Nuit 10 : 14 juillet**, feu d'artifice bleu, blanc, rouge |
-| 12 à 15 | Automne | Averses |
+| Noël | 24 décembre | 2026 : pleine lune levée au crépuscule, le Père Noël passe devant |
+| Nouvel An | 31 décembre 2026 | feu d'artifice à minuit ; demi-lune, levée vers 2 h |
+| 14 juillet | 14 juillet | 2027 : lune gibbeuse visible dès l'après-midi, couchée vers 2 h 40 ; feu d'artifice |
 
-Le ciel suit la vraie orientation des photos : toutes deux regardent le nord (la première 8° plus à gauche : elle est prise au large de Nice, face aux Ponchettes et à la cathédrale Sainte-Réparate, même si son code dans l'adresse est resté `menton`). L'est est à droite, l'ouest à gauche. La lune se lève à droite et se couche à gauche, les étoiles tournent autour de la Polaire dans le sens inverse des aiguilles d'une montre. Le soleil passe dans notre dos : l'été, sa lueur est à gauche le soir et à droite le matin ; l'hiver, il ne reste qu'une bande rose. (En vrai, la lune culmine au sud, derrière nous ; ici elle reste dans le ciel visible.)
+La date est celle de la fête la plus proche : celle qui vient, ou celle qui vient de passer depuis moins de treize jours. La carte du Nouvel An reste au 31 décembre 2026, puisque son texte dit 2027.
 
-La neige et la pluie dépendent de l'inclinaison du téléphone. La lune se lève dès la tombée de la nuit, tous les soirs ; le feu d'artifice est tiré au milieu de la nuit, sans texte. Hors de sa propre fête, une carte affiche le vœu du moment. Pendant l'orage, l'éclair éclaire la ville et la mer, et le téléphone vibre un peu après, comme le tonnerre. Pour essayer une nuit précise : ajouter `n=5` (cinq nuits plus tard) dans l'adresse.
+Le soleil, la lune (phase, lever, coucher, lune de jour) et les 1 700 étoiles les plus brillantes sont calculés pour la Côte d'Azur. Comparé à PyEphem sur 2026 et 2027 : soleil à 0,02° près, lune à 0,2°, lever du soleil à la minute. Rien n'est écrit d'avance, les années suivantes marchent aussi. Les étoiles viennent de d3-celestial (`LICENCE-etoiles.txt`).
+
+Les deux photos regardent le nord (Nice 8° plus à gauche : prise au large du quai des États-Unis, face à la cathédrale Sainte-Réparate ; son code dans l'adresse est resté `menton`). Les constellations sont celles du nord, à leur place, et tournent autour de la Polaire. Le soleil et la lune, eux, passent au sud, dans notre dos : leur course est rabattue dans le ciel visible, lever à droite, coucher à gauche. L'heure et la hauteur sont vraies.
+
+Saisons : neige et gel du 1er décembre au 19 mars, averses du 22 septembre au 30 novembre, un orage tous les six jours l'été.
+
+La neige et la pluie dépendent de l'inclinaison du téléphone. Le feu d'artifice est tiré au milieu de la nuit, sans texte. Hors de sa propre fête, une carte affiche le vœu du moment. Pendant l'orage, l'éclair éclaire la ville et la mer, et le téléphone vibre un peu après, comme le tonnerre. Pour essayer un autre jour : ajouter `n=5` (cinq jours plus tard) dans l'adresse.
 
 ## Ce qui se passe
 
 - **Toucher la mer** : un poisson saute hors de l'eau et retombe ; des ronds s'étalent où il sort et où il replonge. Une fois sur vingt, c'est un dauphin : si on touche encore la mer juste après, il ressaute, deux ou trois fois de suite. On ne voit rien de ce qui est sous la surface.
-- **Au calme** : une barque de pêche ou, à Antibes, un yacht passe d'abord ; puis un hydravion traverse l'écran en cinq secondes (il ne tire la banderole du message que les jours de Noël, du Nouvel An et du 14 juillet). L'hiver, une mer prise le reste : l'hydravion passe au-dessus sans la dégeler, et les bateaux ne reviennent que si on secoue pour casser la glace. Des goélands traversent le ciel, chacun de son côté. Si on secoue, le bateau ballotte sur place, puis s'échappe dès que c'est assez calme. L'hydravion poursuit sa route, sauf si une vague l'attrape : l'eau l'emporte avec sa banderole, et il redécolle une fois la mer calmée. Toute la mer gèle d'un bloc.
+- **Au calme** : une barque de pêche ou, à Antibes, un yacht passe au large ; un hydravion traverse l'écran en cinq secondes (il ne tire la banderole du message que les jours de Noël, du Nouvel An et du 14 juillet). L'hiver, une mer prise le reste : l'hydravion passe au-dessus sans la dégeler, et les bateaux ne reviennent que si on secoue pour casser la glace. Des goélands traversent le ciel, chacun de son côté. Si on secoue, le bateau ballotte sur place, puis s'échappe dès que c'est assez calme. L'hydravion poursuit sa route, sauf si une vague l'attrape : l'eau l'emporte avec sa banderole, et il redécolle une fois la mer calmée. Toute la mer gèle d'un bloc.
 - **Debout, en fin de nuit** : la tempête se lève et la neige envahit l'écran, avec le message creusé dedans. Une secousse la fait tomber, et baisser le téléphone la calme.
 - **Secouer le téléphone** (ou glisser la souris sur ordinateur) : la banquise se brise en icebergs 3D de toutes tailles, dont seule la pointe dépasse de l'eau. Au calme, ils fondent peu à peu et la mer reprend.
 - **Selon l'inclinaison** : à plat, il ne neige pas ; un peu relevé, une neige douce ; debout, une neige forte.
@@ -49,7 +54,7 @@ La neige et la pluie dépendent de l'inclinaison du téléphone. La lune se lèv
 - **Le Père Noël** ne passe que la nuit de Noël. Si la ville est en alerte, les projecteurs du quai le suivent.
 - **Horizon droit** : Père Noël, oiseaux, hydravion, bateaux et secours n'arrivent que si la mer est dans sa position normale.
 - **Les secours** : dès qu'un véhicule est à terre, une vedette et un hélicoptère accourent et cherchent. S'il est posé sur la glace, l'hélicoptère le trouve, la mer s'ouvre et il repart. Si on tient un véhicule en l'air plus de trois secondes, ils viennent aussi : l'hélicoptère tourne autour, la vedette patrouille dessous. Ne trouvant rien en surface, ils repartent, et un autre véhicule passera plus tard. La nuit, tous deux allument leurs projecteurs. Eux aussi peuvent couler, et d'autres viennent alors les chercher. Après cinq naufrages dans la même journée, plus aucun véhicule ne vient avant le lendemain matin.
-- **Le jour et la nuit** se relaient toutes les minutes, quels que soient la neige et les mouvements du téléphone. La nuit, la neige des toits et des collines brille sous la lune, qui se lève, monte et se couche, avec une nouvelle phase à chaque passage. Les fenêtres s'éteignent peu à peu, les étoiles sortent. L'hiver, en fin de nuit, la neige couvre l'écran et le message s'y creuse ; le ciel se dégage avant l'aube.
+- **Le jour et la nuit** se succèdent en une minute, à leur vraie longueur, quels que soient la neige et les mouvements du téléphone. La nuit, la neige des toits et des collines brille sous la lune, qui se lève, monte et se couche, avec sa vraie phase du jour. Les fenêtres s'éteignent peu à peu, les étoiles sortent. L'hiver, en fin de nuit, la neige couvre l'écran et le message s'y creuse ; le ciel se dégage avant l'aube.
 - **Personnaliser** : le texte, le prénom et la signature (« De la part de ») sont facultatifs. Tout est écrit dans le lien : chaque lien garde son propre message. La signature apparaît dans la neige et sur la banderole de l'hydravion.
 - **À l'envers** : l'eau coule d'en haut en continu jusqu'à remplir l'écran, et s'écoule quand on le redresse. La ville apparaît alors engloutie, au fond d'une eau sombre, fixe sur l'écran.
 - **Le pencher ou le tourner** : l'eau coule, déferle et se mélange comme dans un verre (simulation de fluide FLIP). Abaissé d'un coup, le téléphone laisse l'eau en l'air : elle décolle du fond, puis retombe en gerbe.
