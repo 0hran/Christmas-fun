@@ -20,7 +20,7 @@ Chaque carte s'ouvre le jour de sa fête, puis chaque jour qui passe est un vrai
 
 | Carte | Premier jour | Ciel de la première nuit |
 |---|---|---|
-| Noël | 24 décembre | 2026 : pleine lune levée au crépuscule, le Père Noël passe devant |
+| Noël | 24 décembre | 2026 : pleine lune, près de son lever et de son coucher ; le Père Noël passe devant |
 | Nouvel An | 31 décembre 2026 | feu d'artifice à minuit ; demi-lune, levée vers 2 h |
 | 14 juillet | 14 juillet | 2027 : lune gibbeuse visible dès l'après-midi, couchée vers 2 h 40 ; feu d'artifice |
 
@@ -28,9 +28,9 @@ La date est celle de la fête la plus proche : celle qui vient, ou celle qui vie
 
 Le soleil, la lune (phase, lever, coucher, lune de jour) et les 1 700 étoiles les plus brillantes sont calculés pour la Côte d'Azur. Comparé à PyEphem sur 2026 et 2027 : soleil à 0,02° près, lune à 0,03°, lever du soleil à la minute. Rien n'est écrit d'avance, les années suivantes marchent aussi. Les étoiles viennent de d3-celestial (`LICENCE-etoiles.txt`).
 
-Les deux photos regardent le nord (Nice 8° plus à gauche : prise au large du quai des États-Unis, face à la cathédrale Sainte-Réparate ; son code dans l'adresse est resté `menton`). Les constellations sont celles du nord, à leur place, et tournent autour de la Polaire. Le soleil et la lune, eux, passent le plus souvent au sud, dans notre dos : cette moitié du ciel est repliée sur celle qu'on voit, comme dans un miroir, lever à droite, coucher à gauche. L'écart entre les deux, leur hauteur et leur allure sont vrais. Vus d'ici, ils ont presque la même taille ; ils sont dessinés plus grands que nature, pour qu'on voie la phase. Seul un doigt les écarte de leur course : le soleil reste où on le pose jusqu'au soir, la lune jusqu'au matin.
+Les deux photos regardent le nord (Nice 8° plus à gauche : prise au large du quai des États-Unis, face à la cathédrale Sainte-Réparate ; son code dans l'adresse est resté `menton`). Les constellations sont celles du nord, à leur place, et tournent autour de la Polaire. Le soleil et la lune suivent leur vraie course : l'objectif couvre 65° de part et d'autre du nord, et quand ils passent au sud, dans notre dos, on ne les voit pas. Le soleil n'entre donc dans le cadre qu'en été, au lever (à droite) et au coucher (à gauche) ; la lune, certains jours du mois, près de son lever et de son coucher. Hors du cadre, ils éclairent toujours la ville. Vus d'ici, ils ont presque la même taille ; ils sont dessinés plus grands que nature, pour qu'on voie la phase. Seul un doigt les écarte de leur course : le soleil reste où on le pose jusqu'au soir, la lune jusqu'au matin.
 
-**Éclipses.** Aucune n'est inscrite d'avance : elles arrivent quand la lune calculée passe devant le soleil ou dans l'ombre de la Terre. Les prochaines vues d'ici : 2 août 2027 (soleil caché à 70 %, vers 11 h), 26 janvier 2028 (au coucher du soleil), 31 décembre 2028 (lune totale, au crépuscule), 26 juin et 20 décembre 2029 (lune totale), 1er juin 2030 (soleil, à l'aube).
+**Éclipses.** Aucune n'est inscrite d'avance : elles arrivent quand la lune calculée passe devant le soleil ou dans l'ombre de la Terre. Les prochaines vues d'ici : 2 août 2027 (soleil caché à 70 %, vers 11 h), 26 janvier 2028 (au coucher du soleil), 31 décembre 2028 (lune totale, au crépuscule), 26 juin et 20 décembre 2029 (lune totale), 1er juin 2030 (soleil, à l'aube). On ne les voit dans la carte que si l'astre est du côté nord : d'Antibes, le 31 décembre 2028 et le 1er juin 2030. Les autres se passent dans notre dos ; seule la lumière baisse.
 
 **Perséides.** De la mi-juillet à la fin août, surtout la nuit du 12 au 13 août : les étoiles filantes partent toutes du même point, près de Persée, plus nombreuses quand il monte et que la lune est couchée.
 
@@ -53,7 +53,7 @@ La neige et la pluie dépendent de l'inclinaison du téléphone. Le feu d'artifi
 
 ## Ce qui se passe
 
-- **Toucher la mer** : un poisson saute hors de l'eau et retombe ; des ronds s'étalent où il sort et où il replonge. Une fois sur vingt, c'est un dauphin : si on touche encore la mer juste après, il ressaute, deux ou trois fois de suite. On ne voit rien de ce qui est sous la surface.
+- **Toucher la mer** : un poisson saute hors de l'eau et retombe (la nuit, on n'en voit que l'ombre) ; des ronds s'étalent où il sort et où il replonge. Une fois sur vingt, c'est un dauphin : si on touche encore la mer juste après, il ressaute, deux ou trois fois de suite. On ne voit rien de ce qui est sous la surface.
 - **Au calme** : un hydravion traverse l'écran en cinq secondes (il ne tire la banderole du message que les jours de Noël, du Nouvel An et du 14 juillet). L'hiver, une mer prise le reste : l'hydravion passe au-dessus sans la dégeler. Des goélands traversent le ciel, chacun de son côté. L'hydravion poursuit sa route, sauf si une vague l'attrape : l'eau l'emporte avec sa banderole, et il redécolle une fois la mer calmée. Toute la mer gèle d'un bloc.
 - **Debout, en fin de nuit** : la tempête se lève et la neige envahit l'écran, avec le message creusé dedans. Une secousse la fait tomber, et baisser le téléphone la calme.
 - **Secouer le téléphone** (ou glisser la souris sur ordinateur) : la banquise se brise en icebergs 3D de toutes tailles, dont seule la pointe dépasse de l'eau. Au calme, ils fondent peu à peu et la mer reprend.
@@ -68,7 +68,7 @@ La neige et la pluie dépendent de l'inclinaison du téléphone. Le feu d'artifi
 - **Ville détruite** : il ne reste qu'un terrain plat et de petits tas de gravats. L'ovni vient alors aussi. Il écrit le message dans le ciel, et son éclair rend la ville, les montagnes, la lune et la mer.
 - **La mer** : une houle qui roule vers la plage, de l'écume qui vient y mourir, les reflets du ciel et de la lune (un dessin WebGL, qui suit la forme donnée par le fluide).
 - **Jeter** : lancé d'un geste vif, un véhicule sort de l'écran pour de bon.
-- **Le Père Noël** ne passe que la nuit de Noël. Si la ville est en alerte, les projecteurs du quai le suivent.
+- **Le Père Noël** ne passe que la nuit de Noël, devant la lune si elle est dans le cadre, sinon parmi les étoiles. Si la ville est en alerte, les projecteurs du quai le suivent.
 - **Horizon droit** : Père Noël, oiseaux, hydravion et secours n'arrivent que si la mer est dans sa position normale.
 - **Les secours** : dès qu'un véhicule est à terre, une vedette et un hélicoptère accourent et cherchent. S'il est posé sur la glace, l'hélicoptère le trouve, la mer s'ouvre et il repart. Si on tient un véhicule en l'air plus de trois secondes, ils viennent aussi : l'hélicoptère tourne autour, la vedette patrouille dessous. Ne trouvant rien en surface, ils repartent, et un autre véhicule passera plus tard. La nuit, tous deux allument leurs projecteurs. Eux aussi peuvent couler, et d'autres viennent alors les chercher. Après cinq naufrages dans la même journée, plus aucun véhicule ne vient avant le lendemain matin.
 - **Le jour et la nuit** se succèdent en deux minutes, à leur vraie longueur, quels que soient la neige et les mouvements du téléphone. La nuit, la neige des toits et des collines brille sous la lune, qui se lève, monte et se couche, avec sa vraie phase du jour. Les fenêtres s'éteignent peu à peu, les étoiles sortent. L'hiver, en fin de nuit, la neige couvre l'écran et le message s'y creuse ; le ciel se dégage avant l'aube.
