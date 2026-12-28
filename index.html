@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>/* La carte se choisit dans l'adresse : ville (menton, antibes) et fête (noel, nouvelan, 14juillet).
    Sans code : Nice et Noël. Nice a gardé son premier code, « menton ». « antibes » seul : le Nouvel An. Les liens déjà envoyés gardent leur carte. */
-self.CARTE=()=>{const L=location.search.slice(1).split('&');let h=location.hash.slice(1),m;while(m=/^(menton|antibes|noel|nouvelan|14juillet)(?:-|$)/.exec(h)){L.push(m[1]);h=h.slice(m[0].length)}const an=L.includes('antibes');return{an,fete:['noel','nouvelan','14juillet'].find(f=>L.includes(f))||(an?'nouvelan':'noel'),reste:h}};
-{const{an,fete}=CARTE(),l=document.createElement('link');if(an)document.documentElement.className='an';if(an||fete!=='noel')document.title={noel:'Noël à Antibes',nouvelan:an?"Bonne année d'Antibes":'Bonne année de Nice','14juillet':an?'14 juillet à Antibes':'14 juillet à Nice'}[fete];l.rel='preload';l.as='fetch';l.href='img/'+(an?'antibes':'menton')+'.webp';l.crossOrigin='anonymous';l.fetchPriority='high';document.head.append(l)}</script>
+self.CARTE=()=>{const L=location.search.slice(1).split('&');let h=location.hash.slice(1),m;while(m=/^(menton|antibes|noel|nouvelan|14juillet|aujourdhui)(?:-|$)/.exec(h)){L.push(m[1]);h=h.slice(m[0].length)}const an=L.includes('antibes'),j=(/(?:^|&)jour=((?:19[4-9]|20\d)\d-\d\d-\d\d)(?:&|$)/.exec(L.join('&'))||[])[1],jour=j&&Date.parse(j)?j:'';return{an,jour,fete:['aujourdhui','noel','nouvelan','14juillet'].find(f=>L.includes(f))||(jour?'jour':an?'nouvelan':'noel'),reste:h}};
+{const{an,fete}=CARTE(),l=document.createElement('link');if(an)document.documentElement.className='an';if(an||fete!=='noel')document.title={noel:'Noël à Antibes',nouvelan:an?"Bonne année d'Antibes":'Bonne année de Nice','14juillet':an?'14 juillet à Antibes':'14 juillet à Nice',jour:an?'Une journée à Antibes':'Une journée à Nice',aujourdhui:an?"Aujourd'hui à Antibes":"Aujourd'hui à Nice"}[fete];l.rel='preload';l.as='fetch';l.href='img/'+(an?'antibes':'menton')+'.webp';l.crossOrigin='anonymous';l.fetchPriority='high';document.head.append(l)}</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Chakra+Petch:wght@500;600;700&display=swap">
 <style>
 :root{color-scheme:light;--red:#a3162b;--ink:#3d0914;--snow:#f6fafc}
@@ -13,9 +13,9 @@ self.CARTE=()=>{const L=location.search.slice(1).split('&');let h=location.hash.
 html{background:var(--snow)}html,body{height:100%}
 body{margin:0;background:var(--snow);color:var(--ink);font:500 17px/1.45 "Chakra Petch",system-ui,sans-serif;overflow-x:clip}
 main{min-height:100%;display:flex;flex-direction:column}
-#stage{position:relative;flex:1;min-height:min(400px,100vh);background:#0b86cf url(data:image/webp;base64,UklGRgwDAABXRUJQVlA4IAADAABQDwCdASosAEwAPpFAlkklpCGhLNgKqLASCWwAwyvRB2el/irgh3LAwH433svPr6ZLu2tqK2mWB1vPiG4imXjtb0qak9T4wAAG4kBS7snoEAT31bfvvY7zytFzpwCFAWe8CcIhcv1fnXPJEAVTYbr+vD1/XvapE61Zzmx0bT/7XZkvkAD+7DSIuQ9Y+txSt//PIZdWyHwJv/9YlfMSvrpCP8Dc8ivUqj3i6AidHiywU1ipKw/AgYSRkTg26LlfVHSNVC0cYJVgMYpE3MeuPfMm+NvDY2NLGFlBSeOll8MEpmY54/+zMg1ldDFcubMbOySJbtFhGx2f1nuW2IcSezTEv5WUeu00zeCx3Ks/ntLyZsdgzr/9QE90snzbJh+qO/zdfqfvDBUXwAsvEyPziHcl45LxJ415J0h7HV1nQ6gyJNCty5KInud1cX7JpcMgUiKw8uWKHY8Kpqi27BzCbkd40VAyvYxv6FQ535OSNdoy9+XEpcW9qnSdPMpUne9aBUuYWpeb7B3dk7QymKhr5+xi0zGe6bn6VgTLAU/3geaZL6pxtBTUhIc8giVom8Taz4/BKJbqijmpCXLVocRjdnNgdyp7+P62muI0xJ95pxru9ANdD1zDFVODhyYAD0h/GAvw2mcOBGXIRvRd9SgUkm38qIek762Cyj/iHPhHJOwjo3qgsjxcMxv39AM5bYLU12S4MY+48loDoeVOl4ezfce2Y4e1P/vA53uQFBbLj98Skm0yXiOG6rZJYJtwwAjc8a5RC7RQi+v855Lm0C/SEKGcCXRQFeqpuu6UC7J5E9azf7wktGHzdQNgeXn0roOeWVUlOxOt4EgxfefN4s2QNDWekIUX4sHTgA2nkkim3PcWadiszh+szEd6m7EIbygXHzU1E7keUnl2Far6F/PFp/wn4lj/XKc+KmHQyKlFwMPKYEuP++wMgjTZfRAJAhiKCOn2x5mDwfYr6oYlqfELw5aedDb5ZZy4AATBNTzmmUSmdyYhc4dAC9OfzALXsM+rYAA=) 0 0/100% 100%;overflow:hidden}
+#stage{position:relative;flex:1;min-height:min(350px,100vh);background:#0b86cf url(data:image/webp;base64,UklGRgwDAABXRUJQVlA4IAADAABQDwCdASosAEwAPpFAlkklpCGhLNgKqLASCWwAwyvRB2el/irgh3LAwH433svPr6ZLu2tqK2mWB1vPiG4imXjtb0qak9T4wAAG4kBS7snoEAT31bfvvY7zytFzpwCFAWe8CcIhcv1fnXPJEAVTYbr+vD1/XvapE61Zzmx0bT/7XZkvkAD+7DSIuQ9Y+txSt//PIZdWyHwJv/9YlfMSvrpCP8Dc8ivUqj3i6AidHiywU1ipKw/AgYSRkTg26LlfVHSNVC0cYJVgMYpE3MeuPfMm+NvDY2NLGFlBSeOll8MEpmY54/+zMg1ldDFcubMbOySJbtFhGx2f1nuW2IcSezTEv5WUeu00zeCx3Ks/ntLyZsdgzr/9QE90snzbJh+qO/zdfqfvDBUXwAsvEyPziHcl45LxJ415J0h7HV1nQ6gyJNCty5KInud1cX7JpcMgUiKw8uWKHY8Kpqi27BzCbkd40VAyvYxv6FQ535OSNdoy9+XEpcW9qnSdPMpUne9aBUuYWpeb7B3dk7QymKhr5+xi0zGe6bn6VgTLAU/3geaZL6pxtBTUhIc8giVom8Taz4/BKJbqijmpCXLVocRjdnNgdyp7+P62muI0xJ95pxru9ANdD1zDFVODhyYAD0h/GAvw2mcOBGXIRvRd9SgUkm38qIek762Cyj/iHPhHJOwjo3qgsjxcMxv39AM5bYLU12S4MY+48loDoeVOl4ezfce2Y4e1P/vA53uQFBbLj98Skm0yXiOG6rZJYJtwwAjc8a5RC7RQi+v855Lm0C/SEKGcCXRQFeqpuu6UC7J5E9azf7wktGHzdQNgeXn0roOeWVUlOxOt4EgxfefN4s2QNDWekIUX4sHTgA2nkkim3PcWadiszh+szEd6m7EIbygXHzU1E7keUnl2Far6F/PFp/wn4lj/XKc+KmHQyKlFwMPKYEuP++wMgjTZfRAJAhiKCOn2x5mDwfYr6oYlqfELw5aedDb5ZZy4AATBNTzmmUSmdyYhc4dAC9OfzALXsM+rYAA=) 0 0/100% 100%;overflow:hidden}
 .an #stage{background-color:#5f93cc;background-image:url(data:image/webp;base64,UklGRnYBAABXRUJQVlA4IGoBAABwCQCdASowAFIAPrVOnUunJCMhrHbboOAWiU2mK8ywE1MqSEHt/88ABVXnWggAK45NOwybnwDNsLkQpOu10gp3P84QjZmSu0PXJDd7EwTYTKq9uoAA/tan/ox4P1dsT1zI/yS3fzYQ36+09IlW+8rB/EzPjoq+QavPmDmRHxvwNcm6y1Ynw5kOI/MOFvtruHKpymPS+gYhikKQEmSDXdk57vBxYOWUaTH+nNAlad+gsqZ1NGv4Ro1tmUxcxHdxLeqnsMJHiQGLEAsSvD886kVIoG/UTvXBEyaQRygu/DZJatT7whw/VQAU74RmwSZPlxWeWV80CjVDnY2wMPhA+6jbnM/lS4XnrTAQSwz0SW0Bkdub1M5/oDHnLQAphkq/bWFsu2mNygMKpThPyBfuu2iq/5Gwj1diV3Sx7J6Loqr1eLVllLgnL4CaUSuQ74YAmJM0vKJGYp+sjl4m2oDBkks61hfgBKV0dlnIAA==)}
-.choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:44px;gap:6px;align-items:center;max-width:480px;margin:0 auto 8px;font-size:15px}.choix button{height:44px;padding:0 4px;font-size:15px}.choix button[aria-pressed=true]{background:var(--ink);color:#fff}@media(max-height:480px){.choix button{height:38px}}
+.choix{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:44px;gap:6px;align-items:center;max-width:480px;margin:0 auto 8px;font-size:15px}.choix button{height:44px;padding:0 4px;font-size:15px}.choix button[aria-pressed=true]{background:var(--ink);color:#fff}#date{height:44px;padding:0 8px;font-size:15px;background:var(--ink);color:#fff;color-scheme:dark}#date[hidden],.choix button[hidden]{display:none}#credit{margin:8px 0 0;font-size:13px;text-align:center}#credit a{color:inherit}@media(max-height:480px){.choix button,#date{height:38px}}
 #globe{opacity:0;transition:opacity .3s}#globe.on{opacity:1}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
 canvas:active{cursor:grabbing}
@@ -40,10 +40,11 @@ form{position:relative}#pop{position:absolute;left:0;right:0;bottom:100%;padding
 <div id="stage"><canvas id="globe" role="img" aria-label="Ville de bord de mer sous la neige"></canvas>
 <header><h1 id="title">Joyeux Noël</h1><div id="st" role="status"></div></header>
 </div>
-<form id="edit"><div class="choix" role="group" aria-label="Fête"><span>Fête</span><button type="button" data-fete="noel" aria-pressed="false">Noël</button><button type="button" data-fete="nouvelan" aria-pressed="false">Nouvel An</button><button type="button" data-fete="14juillet" aria-pressed="false">14 juillet</button></div><div class="choix" role="group" aria-label="Ville"><span>Ville</span><button type="button" data-ville="menton" aria-pressed="false">Nice</button><button type="button" data-ville="antibes" aria-pressed="false">Antibes</button></div><div class="row"><label for="mot" id="lmot">Texte<input id="mot" maxlength="40" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" value="Joyeux Noël" placeholder="Joyeux Noël"></label><button id="copy">Copier le lien</button></div><div class="row"><label for="pour">Prénom<input id="pour" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="facultatif"></label><label for="de">De la part de<input id="de" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="facultatif"></label></div><div id="pop"><div id="out" hidden><div id="lien"></div><button type="button" id="envoi" hidden>Partager</button></div><div id="dit" role="status"></div></div></form>
+<form id="edit"><div class="choix" role="group" aria-label="Fête"><span>Fête</span><button type="button" data-fete="noel" aria-pressed="false">Noël</button><button type="button" data-fete="nouvelan" aria-pressed="false">Nouvel An</button><button type="button" data-fete="14juillet" aria-pressed="false">14 juillet</button></div><div class="choix" role="group" aria-label="Jour"><span>Jour</span><button type="button" data-fete="aujourdhui" aria-pressed="false">Aujourd'hui</button><button type="button" data-fete="jour" aria-pressed="false">Un jour précis</button><input type="date" id="date" aria-label="Le jour" min="1940-01-02" hidden></div><div class="choix" role="group" aria-label="Ville"><span>Ville</span><button type="button" data-ville="menton" aria-pressed="false">Nice</button><button type="button" data-ville="antibes" aria-pressed="false">Antibes</button></div><div class="row"><label for="mot" id="lmot">Texte<input id="mot" maxlength="40" autocomplete="off" spellcheck="false" data-1p-ignore data-lpignore="true" value="Joyeux Noël" placeholder="Joyeux Noël"></label><button id="copy">Copier le lien</button></div><div class="row"><label for="pour">Prénom<input id="pour" maxlength="24" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="facultatif"></label><label for="de">De la part de<input id="de" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" data-1p-ignore data-lpignore="true" placeholder="facultatif"></label></div><p id="credit" hidden></p><div id="pop"><div id="out" hidden><div id="lien"></div><button type="button" id="envoi" hidden>Partager</button></div><div id="dit" role="status"></div></div></form>
 </main>
 <script>{
-const BASE='',{an:AN,fete:FETE}=CARTE(),VEH=FETE==='noel'; /* AN : Antibes. VEH : la carte de Noël a ses poissons, son hydravion et ses bateaux ; les autres, une volée d'oiseaux */
+/* JOUR : la carte reste sur ce jour-là, qui recommence sans fin. AUJ : la carte d'aujourd'hui, à l'heure qu'il est. */
+const BASE='',{an:AN,fete:FETE,jour:JOUR9}=CARTE(),AUJ=FETE==='aujourdhui',JOUR=AUJ?'':JOUR9,VRAI=AUJ||!!JOUR,VEH=FETE==='noel'; /* AN : Antibes. VEH : la carte de Noël a ses poissons, son hydravion et ses bateaux ; les autres, une volée d'oiseaux */
 const $=i=>document.getElementById(i),cv=$('globe'),c=cv.getContext('2d'),quiet=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let calm=quiet;
 const T=Math.PI*2,rnd=(a,b)=>a+Math.random()*(b-a);
@@ -52,7 +53,7 @@ let name='',from='',dpr=1;
 /* Prénom dans le lien : seuls lettres, chiffres et tirets passent ; le reste devient q + 4 hexa */
 const enc=s=>[...s].map(ch=>ch===' '?'-':/[A-Za-pr-z0-9]/.test(ch)?ch:[...Array(ch.length)].map((_,i)=>'q'+ch.charCodeAt(i).toString(16).padStart(4,'0')).join('')).join('');
 const dec=s=>s.replace(/q([0-9a-f]{4})|-/g,(m,h)=>h?String.fromCharCode(parseInt(h,16)):' ');
-const clean=(s,n=24)=>s.replace(/\s+/g,' ').trim().slice(0,n),BASIC={noel:'Joyeux Noël',nouvelan:'Bonne année 2027','14juillet':'Bon 14 juillet'}[FETE]; /* un lien sans texte affiche ce message : ne pas le changer, les cartes envoyées l'utilisent */
+const clean=(s,n=24)=>s.replace(/\s+/g,' ').trim().slice(0,n),BASIC={noel:'Joyeux Noël',nouvelan:'Bonne année 2027','14juillet':'Bon 14 juillet',jour:'Belle journée',aujourdhui:'Bonne journée'}[FETE]; /* un lien sans texte affiche ce message : ne pas le changer, les cartes envoyées l'utilisent */
 let msg=BASIC,mien=BASIC;const wish=()=>name?`${msg} ${name}`:msg;
 /* lignes gravées : un texte long se coupe en deux, à l'espace le plus proche du milieu */
 function rows(){const L=[];let k=-1;if(msg.length>16)for(let i=0;i<msg.length;i++)if(msg[i]===' '&&(k<0||Math.abs(i-msg.length/2)<Math.abs(k-msg.length/2)))k=i;k>0?L.push(msg.slice(0,k),msg.slice(k+1)):L.push(msg);if(name)L.push(name);return L}
@@ -332,7 +333,7 @@ let ax0=0,ay0=0;
 /* Combien il neige : up = 1 téléphone debout, 0 à plat (sinus de l'inclinaison). À plat ou à l'envers, rien ;
    un peu relevé, neige douce ; debout, neige forte puis tempête (want : force que la tempête peut atteindre). */
 const snow={up:1,k:quiet?1:0,want:1};
-function dose(dt){const clair=night.k>0&&!luna.lost?1-ease((luna.s-1.3)/.7)*poids()*night.k:1,s=Gy<-.5?0:clamp((snow.up-.22)/.68),a=s>0&&clair>.02?(.05+.95*s**1.5)*clair*(artif()&&night.c>58&&night.c<98?.16:1)*(hiver()?1:0):0;snow.k+=(a-snow.k)*Math.min(1,dt*1.8);if(snow.k<.01&&!a)snow.k=0;snow.want=Gy<-.5||!hiver()?0:clamp((snow.up-.74)/.18)*clair;averse(dt,clock)}
+function dose(dt){const clair=night.k>0&&!luna.lost?1-ease((luna.s-1.3)/.7)*poids()*night.k:1,s=Gy<-.5?0:clamp((snow.up-.22)/.68),a=s>0&&clair>.02?(.05+.95*s**1.5)*clair*(artif()&&night.c>58&&night.c<98?.16:1)*(hiver()?clamp(.3+(temps9()?.neige??9)*.7):0):0;snow.k+=(a-snow.k)*Math.min(1,dt*1.8);if(snow.k<.01&&!a)snow.k=0;snow.want=Gy<-.5||!hiver()?0:clamp((snow.up-.74)/.18)*clair;averse(dt,clock)}
 /* Tempête : elle monte tant que le téléphone est debout et la mer gelée, et se calme quand on le baisse. Une secousse la chasse et fait tomber la neige collée à l'écran. */
 const storm={k:0,gust:1,wind:0,off:0,v:0,tick:0,drawn:-1};
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>(v=clamp(v))*v*(3-2*v);
@@ -349,6 +350,8 @@ function cloud(){const w=384,h=160,N=noise(w,h,5,3,5),k=document.createElement('
 function dim(k,o,a='rgba(12,22,58,.74)'){o??=document.createElement('canvas');if(o.width!==k.width||o.height!==k.height){o.width=k.width;o.height=k.height}const g=o.getContext('2d');g.globalCompositeOperation='copy';g.drawImage(k,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=a;g.fillRect(0,0,o.width,o.height);return o}
 let clouds=null,glass=null;
 const cover=()=>(storm.k-.36)/.64*1.62-.36; /* la neige ne gagne l'écran qu'une fois le ciel couvert, puis le ferme tout à fait */
+let voile9=0;
+function brume9(t){const w=temps9(),k=voile9+=((w?.brume||0)-voile9)*.02;if(k<.01)return;const nt=dark(),g=c.createLinearGradient(0,0,0,WL),q=`${220-150*nt|0},${227-148*nt|0},${234-128*nt|0}`;g.addColorStop(0,`rgba(${q},${.35*k})`);g.addColorStop(.45,`rgba(${q},${.86*k})`);g.addColorStop(1,`rgba(${q},${.55*k})`);c.save();c.fillStyle=g;c.fillRect(0,0,W,WL);c.restore()}
 function sky2(t){const kp=pluie.ciel*.62,k=Math.max(storm.k,kp),gris=k>0?clamp((kp-storm.k)/k*1.4):0;if(k<=.004)return;clouds??=[cloud(),cloud()].map(m=>[m,dim(m)]);const nt=dark(),veil=Math.max(1-nt*(.8-.45*clamp((k-.36)/.4)),gris*.97);
   c.save();c.beginPath();c.rect(0,0,W,WL);c.clip();
   c.fillStyle=`rgba(44,60,84,${ease(k*2.2)*(.5+.14*gris)*(1-nt)})`;c.fillRect(0,0,W,WL);
@@ -378,11 +381,25 @@ const CAP=AN?0:-8;
 const RAD=Math.PI/180,LAT=43.6*RAD,LONG=7.2,SAUT=Math.max(0,+(/[?&]n=(\d{1,3})\b/.exec(location.search)||[0,0])[1]);
 /* la fête la plus proche : celle qui vient, ou celle qui vient de passer, treize jours encore. Le Nouvel An est celui du texte, 2027.
    Pour ouvrir un autre jour : ?jour=2027-08-02 dans l'adresse ; avec nuit en plus, au coucher du soleil. */
-const JOUR0=(()=>{const f=/[?&]jour=(20\d\d-\d\d-\d\d)/.exec(location.search),e=f&&Date.parse(f[1]);if(e)return e;const d=new Date(Date.now()-13*864e5),y=d.getUTCFullYear(),[m,j]=FETE==='14juillet'?[6,14]:[11,24];if(FETE==='nouvelan')return Date.UTC(2026,11,31);const q=Date.UTC(y,m,j);return q>=d?q:Date.UTC(y+1,m,j)})();
-const rang=()=>night.c<60?night.turn+1:Math.max(0,night.turn);
+const PARIS=t=>new Date(t).toLocaleString('sv-SE',{timeZone:'Europe/Paris'}),ici9=()=>Date.parse(PARIS(Date.now()).slice(0,10));
+/* minuit, à la fin du jour qui commence à d (minuit UTC de cette date) */
+const minuit=d=>{for(const h of[1,2]){const t=d+864e5-h*36e5;if(PARIS(t).slice(11,13)==='00')return t}return d+828e5};
+let JOUR0=(()=>{if(AUJ)return ici9();if(JOUR)return Date.parse(JOUR);const d=new Date(Date.now()-13*864e5),y=d.getUTCFullYear(),[m,j]=FETE==='14juillet'?[6,14]:[11,24];if(FETE==='nouvelan')return Date.UTC(2026,11,31);const q=Date.UTC(y,m,j);return q>=d?q:Date.UTC(y+1,m,j)})();
+const rang=()=>VRAI?0:night.c<60?night.turn+1:Math.max(0,night.turn);
 /* le jour en cours : jour du mois, mois, rang dans l'année */
 const cal=()=>{const r=rang();if(cal.r!==r){const t=JOUR0+r*864e5,d=new Date(t);Object.assign(cal,{r,m:d.getUTCMonth()+1,j:d.getUTCDate(),n:Math.round((t-Date.UTC(d.getUTCFullYear(),0,1))/864e5)+1})}return cal};
-const saison=()=>{const{m,j}=cal(),k=m*100+j;return m===12||k<320?0:k<621?1:k<922?2:3},hiver=()=>saison()===0,automne=()=>saison()===3,orageux=()=>saison()===2&&cal().n%6===5&&!(cal().m===8&&cal().j>9&&cal().j<15);
+/* ==== La vraie météo ==== heure par heure, d'après Open-Meteo.com (CC BY 4.0) : relevés pour le passé, prévision jusqu'à quinze jours.
+   Plus loin, personne ne sait : la carte garde le temps de la saison. Seules la ville et la date sont envoyées, jamais le prénom. */
+const meteo={H:null,t0:0,lu:0,prete:false,W:null,k:-1};
+async function litmeteo(){const j=JOUR0,au=ici9(),iso=d=>new Date(d).toISOString().slice(0,10),e=(j-au)/864e5;meteo.lu=Date.now();if(e>15){meteo.prete=true;return}
+  const vieux=e<-60,fin=Math.min(j+864e5,vieux?1/0:au+15*864e5),V='cloud_cover,precipitation,snowfall,weather_code,wind_speed_10m,wind_direction_10m,temperature_2m',u=`https://${vieux?'archive-api':'api'}.open-meteo.com/v1/${vieux?'archive':'forecast'}?latitude=${AN?43.58:43.695}&longitude=${AN?7.13:7.275}&hourly=${V}&timezone=GMT&start_date=${iso(j-864e5)}&end_date=${iso(fin)}`;
+  try{const q=await fetch(u,{referrerPolicy:'no-referrer'});if(!q.ok)throw 0;const h=(await q.json()).hourly;if(j!==JOUR0)return;if(h?.time?.length&&h.cloud_cover?.some(v=>v!=null))Object.assign(meteo,{H:h,t0:Date.parse(h.time[0]+'Z'),k:-1})}catch{}meteo.prete=true}
+/* le temps qu'il fait à l'instant montré : null si on ne le connaît pas */
+function temps9(){if(!VRAI)return null;if(!meteo.lu||AUJ&&Date.now()-meteo.lu>18e5)litmeteo();if(!meteo.H)return meteo.prete?null:CLAIR9;
+  const t=ciel().t;if(meteo.k===t)return meteo.W;const H=meteo.H,x=clamp((t-meteo.t0)/36e5,0,H.time.length-1),i=Math.floor(x),f=x-i,k=Math.min(i+1,H.time.length-1),v=n=>{const a=H[n]?.[i]??H[n]?.[k]??0,b=H[n]?.[k]??a;return a+(b-a)*f},w=H.weather_code?.[f<.5?i:k]??0,d=(H.wind_direction_10m?.[f<.5?i:k]??0)*RAD;
+  meteo.k=t;return meteo.W={nuage:clamp(v('cloud_cover')/100),pluie:Math.max(0,v('precipitation')-v('snowfall')/.7),neige:v('snowfall'),orage:w>=95,brume:w===45||w===48?1:0,vent:v('wind_speed_10m'),cote:-Math.sin(d-CAP*RAD),temp:v('temperature_2m')}}
+const CLAIR9={nuage:0,pluie:0,neige:0,orage:false,brume:0,vent:8,cote:1,temp:15};
+const saison=()=>{const{m,j}=cal(),k=m*100+j;return m===12||k<320?0:k<621?1:k<922?2:3},hiver=()=>{const w=temps9();return w?w.neige>.02:saison()===0},automne=()=>saison()===3,orageux=()=>saison()===2&&cal().n%6===5&&!(cal().m===8&&cal().j>9&&cal().j<15);
 const jourde=()=>{const{m,j}=cal();return m===12&&(j===24||j===25)?'noel':m===12&&j===31||m===1&&j===1?'nouvelan':m===7&&j===14?'14juillet':null},artif=()=>{const{m,j}=cal();return m===12&&j===31||m===7&&j===14},reveillon=()=>cal().m===12&&cal().j===24;
 /* t : temps universel en ms. Ascension droite et déclinaison, en radians */
 const siecle=t=>(t/864e5+2440587.5-2451545)/36525,tourn=a=>((a%360)+360)%360;
@@ -399,11 +416,16 @@ function haut(o,t){const H=sideral(t)-o.ra,a=Math.asin(Math.sin(LAT)*Math.sin(o.
 /* lever et coucher du soleil du jour r */
 const soleils={};
 function borne(r){return soleils[r]??=(()=>{const mi=JOUR0+r*864e5+(12-LONG/15)*36e5,f=s=>{let a=mi,b=mi+s*432e5;for(let i=0;i<26;i++){const m=(a+b)/2;haut(solaire(m),m).a>-.833*RAD?a=m:b=m}return a};return[f(-1),f(1)]})()}
-function heure(){const c=night.c,r=rang(),[a,b]=borne(r);return c<60?a+(b-a)*c/60:b+(borne(r+1)[0]-b)*(c-60)/60}
+function heure(){if(AUJ)return Date.now()+AVANCE;const t=heure0();if(!JOUR)return t;const m=FIN9??=minuit(JOUR0);return t>=m?t-864e5:t}
+let FIN9=null,AVANCE=0;
+/* carte d'aujourd'hui : l'aiguille suit la vraie heure ; à minuit, la date change */
+function horloge(){const t=heure(),d=Date.parse(PARIS(t).slice(0,10));if(d!==JOUR0){JOUR0=d;for(const k in soleils)delete soleils[k];cal.r=null;ciel.k=null;meteo.lu=0}
+  const[a,b]=borne(0);return t<a?60+60*(t-borne(-1)[1])/(a-borne(-1)[1]):t<b?60*(t-a)/(b-a):60+60*(t-b)/(borne(1)[0]-b)}
+function heure0(){const c=night.c,r=rang(),[a,b]=borne(r);return c<60?a+(b-a)*c/60:b+(borne(r+1)[0]-b)*(c-60)/60}
 /* de combien night.c avance par seconde, pour que l'heure coule toujours à la même allure */
 function allure(){const r=rang(),[a,b]=borne(r);return 60*720/((night.c<60?b-a:borne(r+1)[0]-b)/1e3)}
 /* L'instant : tout ce que le ciel montre maintenant. ph : phase, 0 nouvelle, .5 pleine ; ec : part éclairée ; ds, dl : taille vue du soleil et de la lune. */
-function ciel(){const k=night.c+rang()*120;if(ciel.k===k)return ciel;const t=heure(),S=solaire(t),L=lunaire(t),s=haut(S,t),l=haut(L,t);const lg={a:l.a/RAD,z:l.z};l.a=Math.atan2(Math.sin(l.a)-6371/L.r,Math.cos(l.a));
+function ciel(){const k=night.c+rang()*120;if(ciel.k===k)return ciel;const t=heure(),S=solaire(t),L=lunaire(JOUR?t-864e5*ease((t-(FIN9||9e15)+27e5)/27e5):t),/* jour précis : à minuit, la lune revient sans saut à sa place de la veille */s=haut(S,t),l=haut(L,t);const lg={a:l.a/RAD,z:l.z};l.a=Math.atan2(Math.sin(l.a)-6371/L.r,Math.cos(l.a));
   const ph=tourn((L.l-S.L)/RAD)/360;
   return Object.assign(ciel,{k,t,s:{a:s.a/RAD,z:s.z},l:{a:l.a/RAD,z:l.z},ph,lg,S,L,ds:1/S.r,dl:3474.8/L.r/RAD/.5331,ec:(1-Math.cos(ph*T))/2,sid:sideral(t)})}
 /* La photo regarde le nord. Le soleil et la lune passent le plus souvent au sud, dans notre dos : cette moitié du ciel est repliée sur celle qu'on voit,
@@ -447,13 +469,13 @@ function voute(){const hz=view.oy+HZ*view.s,f=Math.min(W*.73,hz/(Math.tan(20*RAD
 function place(o,V,sid){const H=sid-o.a,h=o.cd*Math.cos(H),u=o.sd*V.sl+h*V.cl,n=o.sd*V.cl-h*V.sl,e=-o.cd*Math.sin(H),n1=n*V.cc+e*V.sc,e1=e*V.cc-n*V.sc,w=n1*V.ca+u*V.sa;if(w<-.2)return null;const k=V.f/(1+w);return[W/2+e1*k,V.yc-(u*V.ca-n1*V.sa)*k,u]}
 /* le vœu de la carte, sauf les jours d'une autre fête, qui ont le leur */
 const VOEU={noel:'Joyeux Noël',nouvelan:'Bonne année','14juillet':'Bon 14 juillet'};
-function dire(){const f=jourde();return!f||f===FETE?mien:VOEU[f]}
+function dire(){const f=jourde();return VRAI||!f||f===FETE?mien:VOEU[f]}
 /* ---- Pluie et orage ---- k : force de la pluie ; ciel : nuages ; elle dépend de l'inclinaison, comme la neige. */
 const pluie={k:0,ciel:0,D:Array.from({length:460},()=>({x:Math.random(),y:Math.random(),z:Math.random()**1.6,q:Math.random()})),G:[],E:null,next:3,flash:0,x:0,buz:[]};
-function averse(dt,t){const c0=night.c,o=night.k>0&&orageux()&&c0>=72&&c0<106,clair=night.k>0&&!luna.lost?1-ease((luna.s-1.3)/.7)*poids()*night.k:1,ok3=!orbit.p&&!orbit.c,
-    env=!ok3?0:o?1:automne()?clamp(.62+.8*Math.sin((rang()*120+c0)*T/52+1.2)):0,s=Gy<-.5?0:clamp((snow.up-.22)/.68);
-  pluie.ciel+=(env*clair-pluie.ciel)*Math.min(1,dt*.35);pluie.k+=(clamp((pluie.ciel-.3)/.6)*(s>0?.12+.88*s**1.3:0)*env-pluie.k)*Math.min(1,dt*.8);if(pluie.k<.004)pluie.k=0;
-  const k=pluie.k,wx=Gx,wy=Gy,vent=(o?260:70)*(1+.4*Math.sin(t*.6))*ease(k);
+function averse(dt,t){const c0=night.c,w9=temps9(),o=w9?w9.orage:night.k>0&&orageux()&&c0>=72&&c0<106,clair=night.k>0&&!luna.lost?1-ease((luna.s-1.3)/.7)*poids()*night.k:1,ok3=!orbit.p&&!orbit.c,
+    env=!ok3?0:w9?Math.max(clamp(w9.nuage)**.85,w9.pluie>.05?.8:0,o?1:0):o?1:automne()?clamp(.62+.8*Math.sin((rang()*120+c0)*T/52+1.2)):0,s=Gy<-.5?0:clamp((snow.up-.22)/.68);
+  pluie.ciel+=(env*clair-pluie.ciel)*Math.min(1,dt*.35);pluie.k+=((w9?(w9.pluie>.05&&ok3?clamp(.14+.36*Math.sqrt(w9.pluie))*clamp((pluie.ciel-.3)/.3)*(.6+.4*s):0):clamp((pluie.ciel-.3)/.6)*(s>0?.12+.88*s**1.3:0)*env)-pluie.k)*Math.min(1,dt*.8);if(pluie.k<.004)pluie.k=0;
+  const k=pluie.k,wx=Gx,wy=Gy,vent=(w9?w9.vent*7*w9.cote:o?260:70)*(1+.4*Math.sin(t*.6))*ease(w9?k*3:k);
   if(k>0){for(const p of pluie.D){const v=(520+900*p.z);p.u=wx*v+wy*vent*(.4+p.z);p.v=wy*v-wx*vent*(.4+p.z);p.x+=p.u*dt/W;p.y+=p.v*dt/H;if(p.x<-.1||p.x>1.1)p.x-=1.2*Math.sign(p.x-.5)*1;if(p.y>1.08||p.y<-.12){p.y=p.v>0?-.08:1.05;p.x=Math.random()*1.2-.1}}
     /* chaque goutte qui touche la mer laisse un rond et une petite couronne ; plus loin, plus petits */
     if(Math.abs(phi)<.5&&!flood.k&&F.n&&F.g<.5){let n=k*dt*150*clamp(W/420,1,2.4);while(n>0&&pluie.G.length<150){if(Math.random()<n){const u=Math.random()**1.5;pluie.G.push({x:rnd(0,W),y:WL+4+u*(H-WL),z:.22+.78*u,t:0})}n--}}}
@@ -481,7 +503,7 @@ function weather(dt,t){
     if(storm.k>want)storm.k=Math.max(want,storm.k-dt/5);else if(F.solid&&F.calm>1.6)storm.k=Math.min(want,storm.k+dt/(night.k>0?white?40:artif()?8:13:40))}
   /* secouée, la neige collée glisse hors de l'écran et le ciel se dégage */
   if(storm.v){storm.v+=1700*dt;storm.y+=storm.v*dt;storm.k=Math.max(0,storm.k-dt/1.5);if(storm.y>Math.max(W,H)*1.1&&storm.k<=0){storm.v=storm.y=0;storm.drawn=-1}}
-  const k=storm.k;storm.gust=1+.35*Math.sin(t*.7)+.22*Math.sin(t*1.9+1);storm.wind=ease(k)*230*storm.gust;storm.off+=dt*(6+k*46);
+  const k=storm.k;storm.gust=1+.35*Math.sin(t*.7)+.22*Math.sin(t*1.9+1);storm.wind=ease(k)*230*storm.gust;storm.off+=dt*(6+k*46+(temps9()?.vent||0)*.5);
   if(k>0)for(const f of gale){const w=ease(k)*640*storm.gust*f.z+40,v=190*f.z+60;f.vx=Gy*w+Gx*v;f.vy=Gy*v-Gx*w;f.x+=f.vx*dt/W;f.y+=f.vy*dt/H;f.x-=Math.floor(f.x);f.y-=Math.floor(f.y)}
   const dark=cover()>.03&&!storm.v;if(dark!==storm.dark){storm.dark=dark;$('st').style.cssText=dark?'color:#12385a;text-shadow:0 0 6px #fff':''}}
 function blizzard(part){const k=storm.k;if(k<=.02)return;const n=Math.floor(gale.length*k**1.2*part*(F.slow?.5:1));c.strokeStyle=part<1?'#dfeaf5':'#fff';c.lineCap='round';
@@ -615,10 +637,10 @@ function bancs(t){if(!bonds.length&&!ondes.length&&!gouttes9.length)return;const
 /* Le jour et la nuit se relaient toutes les minutes, quoi qu'on fasse du téléphone et quel que soit le temps.
    c : secondes dans le cycle (0 à 60 le jour, 60 à 120 la nuit) ; k : obscurité ; late : la ville s'endort. */
 const HZ=AN?278:165,PAS=AN?2:8,RIDGE=AN?[272.0,272.0,273.0,273.0,273.0,273.5,274.0,274.0,271.0,271.0,272.0,273.0,273.5,274.5,275.0,276.0,276.5,276.5,276.5,276.5,276.5,277.0,278.0,278.5,278.5,278.5,276.5,275.5,275.0,274.5,274.0,273.5,273.0,269.0,269.0,271.5,273.5,274.5,275.0,275.5,276.0,276.5,276.5,277.5,278.0,278.0,278.0,277.0,277.0,276.5,276.0,275.0,274.0,269.5,269.5,269.5,269.5,269.5,269.0,269.0,269.0,269.0,269.0,269.0,269.0,266.0,261.0,261.0,261.0,261.5,263.0,263.5,263.5,266.0,269.0,272.5,272.5,272.5,272.5,272.5,272.5,272.5,272.5,272.5,273.5,273.5,242.0,240.5,237.0,236.0,235.5,235.0,235.0,235.0,234.5,234.0,234.0,234.0,235.0,235.0,235.5,236.0,236.0,236.5,265.0,265.0,265.0,265.0,267.0,267.0,262.5,262.5,264.5,264.5,264.0,263.0,262.5,262.0,261.5,261.0,260.5,260.5,260.0,260.0,260.0,260.0,260.0,260.0,260.0,260.0,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.5,259.0,259.0,259.0,259.0,227.0,220.0,220.0,220.0,220.0,219.5,219.5,219.5,219.5,219.5,219.5,219.5,219.5,219.5,221.5,223.0,224.5,226.5,259.5,263.5,269.5,271.5,272.5,272.5,271.5,271.5,272.0,272.0,269.5,269.0,269.5,270.0,270.0,270.0,270.0,270.0,270.5,270.5,271.5,271.5,272.5,273.5,274.5,275.5,275.5,274.5,273.0,272.0,271.5,271.5,272.0,272.0,270.5,270.5,270.5,271.0,271.0,271.0,271.0,272.0,272.0,273.0,273.0,272.5,271.0,271.0,270.0,269.5,268.0,267.0,264.5,264.5,264.5,265.0,265.5,268.0,268.0,268.0,268.0,269.0,272.5,272.5,272.5,273.0,273.0,272.5,272.0,272.0,272.5,272.5,272.0,272.0,272.0,272.0,272.0,272.5,274.5,274.5,274.5,273.0,273.0,272.5,271.5,271.5,273.0,273.5,273.5,273.5,274.0,273.5,272.4,271.3,270.3,269.2,268.1,267.0,266.1,265.4,264.6,263.8,263.1,262.3,261.6,261.2,262.1,262.9,263.8,264.6,265.5,266.4,267.4,268.3,269.2,270.2,271.1,272.0,273.0,271.5,271.5,272.5,272.5,272.5,271.0,269.5,268.0,267.0,266.0,266.0,266.0,266.0,265.5,265.5,267.5,269.5,270.0,270.0,270.0,271.0,271.0,271.0,271.0,271.0,270.5,270.5,270.5,271.5,276.0,276.5,276.0,273.5,270.5,269.0,267.5,265.0,264.0,264.0,264.0,264.0,264.0,264.5,264.5,265.0,265.5,266.0,267.0,268.5,269.0,270.0,270.5,271.5,272.5,273.5,274.0,274.5,274.5,274.5,274.0,273.5,273.5,273.5,273.5,274.5,275.0,276.0,276.5,277.0,277.5,277.5,278.0,278.0,278.5,278.5,278.5,279.0,279.5,280.0,280.0,280.0,280.5,281.0,282.0,282.5,283.0,283.0,282.5,282.5,282.5,282.5,282.5,282.0,281.0,280.5,280.0,280.0,280.5,281.0,281.0,281.5,281.5,281.5,282.0,282.5,283.0,284.0,284.5,286.0,287.5,288.5,289.5,291.5,291.5,291.5,291.5]:[92,94,90,94,95,98,104,108,104,103,104,105,105,109,112,120,120,122,124,126,129,134,137,140,136,135,132,127,121,117,115,111,107,101,99,99,100,105,110,114,116,120,125,129,134,136,134,132,129,127,126,124,123,122,124,127,131,131,130,128,128,130,129,130,131,131,130,130,129,128,128,126,128,129,129,129,129,130,129,127,125,128,131,135,138,139,140,140,139,140,141,142,140,141,142,142,143,146,150,155,158],WIN=AN?[[59.7,290.3,8.1,11.4],[78.0,290.6,5.4,6.0],[90.9,290.9,4.2,6.0],[126.6,288.8,7.5,6.6],[103.8,302.0,5.4,5.4],[83.1,305.9,8.4,4.2],[104.4,314.9,3.0,6.0],[107.7,329.3,11.1,5.4],[107.7,343.7,9.6,7.8],[126.0,321.5,12.6,10.8],[126.0,336.5,12.6,12.0],[126.6,352.4,11.4,8.4],[148.8,321.2,4.8,9.0],[149.1,337.1,4.2,8.4],[146.1,306.2,10.8,7.2],[165.3,331.7,4.2,8.4],[165.3,345.8,4.2,13.2],[183.3,332.6,4.2,7.2],[195.0,334.1,4.2,6.0],[221.1,286.7,5.1,9.0],[232.5,286.7,4.8,12.6],[189.9,314.0,10.2,6.0],[236.1,305.3,5.4,6.6],[254.7,306.5,3.6,9.0],[264.9,307.1,9.0,8.4],[246.3,273.8,6.0,9.0],[263.7,273.8,4.2,9.6],[286.2,274.4,4.8,9.0],[230.4,332.3,7.8,11.4],[247.2,332.3,7.8,11.4],[263.4,332.3,19.2,10.2],[230.7,349.4,8.4,10.2],[268.8,349.4,7.8,9.6],[246.9,348.8,8.4,11.4],[288.9,320.9,3.6,6.0],[288.9,333.8,4.2,6.0],[298.8,334.4,4.5,7.2],[299.4,319.4,7.8,8.4],[356.7,313.1,4.5,4.8],[403.5,339.2,4.5,10.8],[180.3,292.4,5.4,5.4],[18.6,335.3,6.0,9.0],[78.0,351.2,9.0,10.2],[63.0,315.8,10.8,6.6],[82.8,315.8,9.0,10.2],[194.1,349.7,5.4,9.6]]:[[452,243,7,12],[472,243,6,14],[441,244,4,10],[466,244,5,13],[61,251,7,12],[86,252,6,11],[747,257,6,12],[764,257,6,13],[167,259,6,8],[220,260,6,9],[236,260,6,10],[433,260,8,11],[290,264,6,13],[308,264,6,13],[328,264,6,13],[350,264,6,12],[370,264,6,12],[390,265,6,11],[5,270,6,12],[110,272,8,10],[167,277,6,14],[183,277,6,14],[328,281,6,13],[349,281,7,14],[370,281,6,14],[390,281,7,13],[308,282,6,13],[607,282,4,10],[429,285,7,10],[167,300,6,12],[199,300,6,12],[219,300,6,14],[308,302,6,13],[328,302,6,14],[349,302,7,9],[370,302,6,14],[386,302,11,14],[398,302,4,14],[183,303,6,9],[515,312,9,9],[561,312,8,14],[349,313,4,8],[486,313,7,13]],LAMP=AN?[[32,350],[124,351],[196,350],[278,350],[386,349]]:[[29,332],[209,334],[406,334],[589,332],[777,330]];
-const night={k:0,wait:0,next:0,s:null,hold:0,late:0,rot:0,moon:0,turn:SAUT-1,c:/[?&]nuit\b/.test(location.search)?58:0,first:true}; /* late : la ville s'endort, 0 tout allumé, 1 presque tout éteint */let lights=null,stars=null;
+const night={k:0,wait:0,next:0,s:null,hold:0,late:0,rot:0,moon:0,turn:SAUT-1,c:/[?&]nuit\b/.test(location.search)?58:JOUR?8:0,first:true}; /* late : la ville s'endort, 0 tout allumé, 1 presque tout éteint */let lights=null,stars=null;
 const dark=()=>ease(night.k*1.25);
 function dusk(dt){house(dt);const now=performance.now(),real=night.at?Math.min(1,(now-night.at)/1000):dt;night.at=now; /* vraie minute, même si l'image rame */
-  if((night.c+=real*allure())>=120){night.c-=120;night.first=false;ops.back=ops.n>0;ops.n=0}const c=night.c,n=c-60,was=night.k;
+  if(AUJ)night.c=Math.min(119.999,horloge());else if((night.c+=real*allure())>=120){night.c-=120;night.first=false;ops.back=ops.n>0;ops.n=0}const c=night.c,n=c-60,was=night.k;
   night.k=n>=0?clamp((-.9-ciel().s.a)/12):0;/* le crépuscule suit la hauteur du soleil : nuit noire quand il est à 13° sous l'horizon, et l'aube pointe avant son lever */if(msg!==dire()){msg=dire();hidden.key=''}if(!was&&night.k){night.turn++;night.late=0;santa.done=false}
   /* les lumières s'éteignent une à une et les étoiles sortent ; la lune se lève au crépuscule et se couche à l'aube */
   if(n>=0){night.late=clamp((n-8)/32)}night.rot+=dt*T/540;
@@ -1088,7 +1110,7 @@ function mk8(){const k=document.createElement('canvas'),gl=k.getContext('webgl',
   const NOISE=`float h1(vec2 p){p=fract(p*vec2(.1031,.1130));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.y*17.);}
 float ns(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1.,0.)),f.x),mix(h1(i+vec2(0.,1.)),h1(i+1.),f.x),f.y);}`;
   const S=prog(`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`,
-`precision highp float;varying vec2 v;uniform sampler2D D;uniform vec4 Z;/* grille, écran */uniform vec4 P;/* sin, cos, niveau, fond */uniform vec4 Q;/* temps, calme, glace, nuit */uniform vec4 M;/* lune : x, force, taille ; soir */uniform vec3 C;/* maille en px, mer sans fluide */uniform vec4 Y;/* deux vagues qui courent vers la ville : distance au rivage, force */uniform float Yr;uniform vec4 Lg;/* large : début, fin de la côte ; baie : 1, haut */uniform vec4 Fp[4];uniform vec3 Fc[4];
+`precision highp float;varying vec2 v;uniform sampler2D D;uniform vec4 Z;/* grille, écran */uniform vec4 P;/* sin, cos, niveau, fond */uniform vec4 Q;/* temps, calme, glace, nuit */uniform float Ve;/* vent */uniform float Nu;/* ciel gris */uniform vec4 M;/* lune : x, force, taille ; soir */uniform vec3 C;/* maille en px, mer sans fluide */uniform vec4 Y;/* deux vagues qui courent vers la ville : distance au rivage, force */uniform float Yr;uniform vec4 Lg;/* large : début, fin de la côte ; baie : 1, haut */uniform vec4 Fp[4];uniform vec3 Fc[4];
 ${NOISE}
 vec4 tx(vec2 q){vec2 i=floor(q-.5)+.5,f=q-i,w0=(1.-f)*(1.-f)*(1.-f)/6.,w3=f*f*f/6.,w1=(3.*f*f*f-6.*f*f+4.)/6.,w2=1.-w0-w1-w3,s0=w0+w1,s1=w2+w3,a=(i-1.+w1/s0)/Z.xy,b=(i+1.+w3/s1)/Z.xy;
   return(texture2D(D,a)*s0.x+texture2D(D,vec2(b.x,a.y))*s1.x)*s0.y+(texture2D(D,vec2(a.x,b.y))*s0.x+texture2D(D,b)*s1.x)*s1.y;}
@@ -1110,7 +1132,7 @@ void main(){vec2 px=v*Z.zw,o=px-Z.zw*.5;float s=o.x*P.y-o.y*P.x,d=o.x*P.x+o.y*P.
   /* houle : des vagues qui se déforment l'une l'autre, longues au loin, vives tout près */
   vec2 w=vec2(s/K*z*.040,-z*48.),g=vec2(0.);float h=0.,a=1.,q=.92,A=0.,m=.0;vec2 w0=w+vec2(0.,t*.9);w+=3.2*vec2(ns(w*.16+7.),ns(w*.16+19.));
   for(int i=0;i<11;i++){float r=float(i)*2.399;vec2 D1=normalize(vec2(sin(r)*.72,1.));float x=dot(D1,w)*q+t*(.95+.75*sqrt(q))+r*3.,k1=a*clamp(1.3-q*fp*.85,0.,1.),y=exp(sin(x)-1.),j=y*cos(x);w+=D1*j*k1*-.16;h+=y*k1;g+=D1*j*k1*q;A+=a;a*=.8;q*=1.33;}
-  h/=A;g*=.30*calm;
+  h/=A;g*=.30*calm*(1.+Ve);
   /* remuée : le relief vient de l'eau elle-même */
   vec2 E=vec2(.8,0.);vec2 b=px/C.xy+1.5;float gx=tx(b+E).r-tx(b-E).r,gy=tx(b+E.yx).r-tx(b-E.yx).r;float R=(1.-calm)*(1.-Lg.z);vec2 rg=vec2(gx,gy)*1.5*R;
   vec3 n=normalize(vec3(-g.x-rg.x,-g.y*.8+rg.y,1.));
@@ -1119,6 +1141,7 @@ void main(){vec2 px=v*Z.zw,o=px-Z.zw*.5;float s=o.x*P.y-o.y*P.x,d=o.x*P.x+o.y*P.
   ${AN?'vec3 shal=vec3(.17,.34,.47),mid=vec3(.105,.245,.415),deep=vec3(.03,.115,.255);':'vec3 shal=vec3(.24,.68,.71),mid=vec3(.035,.44,.60),deep=vec3(.012,.215,.385);'}
   vec3 col=mix(mix(shal,mid,smoothstep(0.,.17,dp+(h-.45)*.10)),deep,smoothstep(.12,1.,dp));
   col=mix(col,${AN?'vec3(.20,.27,.29)':'vec3(.56,.62,.52)'},(1.-smoothstep(0.,16.*K,e))*.42*calm*(1.-op)*(1.-Lg.z));/* le sable affleure */
+  col=mix(col,vec3(.90,.95,.97),smoothstep(.60,.86,h)*smoothstep(.5,.8,ns(w0*1.7+t*.3))*Ve*.75*calm);
   col*=1.+clamp(-g.y*.55,-.24,.34);col+=${AN?'vec3(.05,.12,.17)':'vec3(.02,.18,.17)'}*smoothstep(.40,.72,h)*calm*(1.-.35*V)-vec3(.0,.065,.075)*smoothstep(.42,.18,h)*calm;
   vec3 day=mix(${AN?'vec3(.76,.85,.95),vec3(.40,.57,.80)':'vec3(.80,.91,.95),vec3(.30,.60,.86)'},clamp(.5+n.y*.9+V*.35,0.,1.));day=mix(day,vec3(1.,.68,.45),M.w*.7);
   col=mix(col,day,clamp(fr,0.,.72));
@@ -1136,6 +1159,7 @@ void main(){vec2 px=v*Z.zw,o=px-Z.zw*.5;float s=o.x*P.y-o.y*P.x,d=o.x*P.x+o.y*P.
   col=mix(col,vec3(.965,.985,.99)*(.90+.1*h),foam*.93);
   /* bord des gouttes et des gerbes : l'eau s'éclaircit en s'amincissant, sans contour */
   col=mix(col,vec3(.70,.88,.93),R*(1.-ov)*(1.-smoothstep(1.05,2.8,f))*.30*(1.-Q.z));
+  col=mix(col,vec3(dot(col,vec3(.3,.59,.11)))*vec3(.70,.86,.93),smoothstep(.25,1.,Nu)*.62);
   /* la nuit, et le chemin de lune qui se brise sur la houle */
   if(Q.w>0.){vec3 nt=col*vec3(.115,.185,.40)+vec3(.004,.010,.030)+fr*vec3(.03,.055,.13);col=mix(col,nt,Q.w);
     if(M.y!=0.){float W1=(M.z*.55+V*H*.20)*(.8+.5*h),X=(s-M.x+n.x*W1*1.4)/W1,gl1=exp(-X*X*1.6),tw=ns(w0*vec2(1.5,.75))*.6+ns(w0*vec2(3.1,1.6)+t*.6)*.4;
@@ -1214,7 +1238,7 @@ void main(){float t=Q.x,s=X.x-Z.x*.5,y=Z.z-X.y,on=smoothstep(0.,16.*K,A.x);
       if(!flat)for(let i=0;i<n;i++){const v=F.fld[i],q=v||1;D8[i*4]=Math.min(255,v*32);D8[i*4+1]=255*clamp(F.fc[i]/q);D8[i*4+3]=raz.k>1?razAt(((i%w-1.5)*.5)*F.hx)/raz.k*255:0;D8[i*4+2]=255*clamp(F.ff[i]/q*(1-.5*clamp((flood.wait||0)-1)))}else D8.fill(0);if(D8.w9!==w){D8.w9=w}
       gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(S.p);for(let i=0;i<3;i++)i?gl.disableVertexAttribArray(i):gl.enableVertexAttribArray(0);gl.bindBuffer(gl.ARRAY_BUFFER,quad);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,td);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,D8);const u=S.u,M=moon(),[ms]=toG(M.x-W/2,M.y-H/2),kn=night.k;
-      gl.uniform1i(u.D,0);gl.uniform4f(u.Z,w,h,W,H);gl.uniform4f(u.P,Math.sin(phi),Math.cos(phi),lvl,box()[1]);gl.uniform4f(u.Q,t%3600,flat?1:ease(still),flat?0:F.g,dark());const so=soleil(),sj=kn<.4?-clamp(ciel().s.a/3+.6)*(1-kn/.4)*(.5-.22*clamp(ciel().s.a/30))*(1-pluie.ciel)*(1-clamp(storm.k*1.4)):0;gl.uniform4f(u.M,sj?toG(so.x-W/2,so.y-H/2)[0]:ms,sj?sj:luna.lost?0:clamp(M.up)*ease((kn-.45)/.45)*(.05+.95*M.lum)*(1-pluie.ciel*.85),sj?22:Math.min(M.q,M.q0*3),clamp(kn*(1-kn)*4));gl.uniform1f(u.Yr,flat||baie?0:raz.k);gl.uniform4f(u.Lg,AN?view.ox+400*view.s:9e4,AN?view.ox+640*view.s:9e5,baie?1:0,baie?baie[0]:0);{const p=new Float32Array(16),q=new Float32Array(12);(pluie.flash>.01?[{x:pluie.x,R:W*.8,c:'blanc',k:pluie.flash},...feu.I.slice(0,3)]:feu.I).forEach((o,i)=>{p[i*4]=(o.x-W/2)*Math.cos(phi)-(WL*.4-H/2)*Math.sin(phi)*0;p[i*4+1]=o.R;p[i*4+2]=flat?0:clamp(o.k)*(1-clamp(storm.k*1.6));TON[o.c].forEach((v,j)=>q[i*3+j]=v/255)});gl.uniform4fv(u['Fp[0]'],p);gl.uniform3fv(u['Fc[0]'],q)}{const O=flat?[]:raz.L.filter(o=>o.t<1.25).slice(-2),y=o=>o?[ease(1-o.t/1.25)*.92,clamp(o.t*3)*clamp((1.25-o.t)*5)*clamp(o.a/(90*view.s))]:[0,0];gl.uniform4f(u.Y,...y(O[0]),...y(O[1]))}gl.uniform3f(u.C,(F.hx||W/40)/2,(F.hy||H/66)/2,flat?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.SCISSOR_TEST)},
+      gl.uniform1i(u.D,0);gl.uniform4f(u.Z,w,h,W,H);gl.uniform4f(u.P,Math.sin(phi),Math.cos(phi),lvl,box()[1]);gl.uniform1f(u.Nu,flat?0:pluie.ciel);gl.uniform1f(u.Ve,flat?0:clamp(((temps9()?.vent??0)-12)/45));gl.uniform4f(u.Q,t%3600,flat?1:ease(still),flat?0:F.g,dark());const so=soleil(),sj=kn<.4?-clamp(ciel().s.a/3+.6)*(1-kn/.4)*(.5-.22*clamp(ciel().s.a/30))*(1-pluie.ciel)*(1-clamp(storm.k*1.4)):0;gl.uniform4f(u.M,sj?toG(so.x-W/2,so.y-H/2)[0]:ms,sj?sj:luna.lost?0:clamp(M.up)*ease((kn-.45)/.45)*(.05+.95*M.lum)*(1-pluie.ciel*.85),sj?22:Math.min(M.q,M.q0*3),clamp(kn*(1-kn)*4));gl.uniform1f(u.Yr,flat||baie?0:raz.k);gl.uniform4f(u.Lg,AN?view.ox+400*view.s:9e4,AN?view.ox+640*view.s:9e5,baie?1:0,baie?baie[0]:0);{const p=new Float32Array(16),q=new Float32Array(12);(pluie.flash>.01?[{x:pluie.x,R:W*.8,c:'blanc',k:pluie.flash},...feu.I.slice(0,3)]:feu.I).forEach((o,i)=>{p[i*4]=(o.x-W/2)*Math.cos(phi)-(WL*.4-H/2)*Math.sin(phi)*0;p[i*4+1]=o.R;p[i*4+2]=flat?0:clamp(o.k)*(1-clamp(storm.k*1.6));TON[o.c].forEach((v,j)=>q[i*3+j]=v/255)});gl.uniform4fv(u['Fp[0]'],p);gl.uniform3fv(u['Fc[0]'],q)}{const O=flat?[]:raz.L.filter(o=>o.t<1.25).slice(-2),y=o=>o?[ease(1-o.t/1.25)*.92,clamp(o.t*3)*clamp((1.25-o.t)*5)*clamp(o.a/(90*view.s))]:[0,0];gl.uniform4f(u.Y,...y(O[0]),...y(O[1]))}gl.uniform3f(u.C,(F.hx||W/40)/2,(F.hy||H/66)/2,flat?1:0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.disable(gl.SCISSOR_TEST)},
     raz(t){fit(Math.min(dpr,F.slow?.75:1.25));const z=raz,n=z.n,K=Math.max(.7,view.s*1.1);for(let i=0;i<n;i++){const x=i/(n-1)*W,y=WL-Math.max(z.R[i],z.S[i],z.M[i])*1.3-26*K;for(let j=0;j<2;j++)za.set([x,j?H+2:Math.max(-2,y),z.R[i],z.S[i],z.M[i],z.B[i]],(i*2+j)*6)}
       gl.disable(gl.DEPTH_TEST);gl.disable(gl.BLEND);gl.useProgram(Tz.p);gl.bindBuffer(gl.ARRAY_BUFFER,zb);gl.bufferData(gl.ARRAY_BUFFER,za,gl.DYNAMIC_DRAW);for(let i=0;i<3;i++)i<2?gl.enableVertexAttribArray(i):gl.disableVertexAttribArray(i);gl.vertexAttribPointer(0,2,gl.FLOAT,false,24,0);gl.vertexAttribPointer(1,4,gl.FLOAT,false,24,8);
       const u=Tz.u,kn=night.k;gl.uniform4f(u.Z,W,H,WL,quai9());gl.uniform4f(u.Q,t%3600,dark(),clamp(kn*(1-kn)*4),Math.max(60,H-WL));gl.uniform1f(u.K,K);gl.drawArrays(gl.TRIANGLE_STRIP,0,n*2)},
@@ -1286,7 +1310,7 @@ let asked9=false;function call9(){if(asked9||night.k<=0)return;asked9=true;const
 const cloth={key:'',k:null,w:0,nu:false};
 /* les autres jours, ni étoffe ni élingue : un avion ordinaire */
 const drap=()=>wish()+(from?'  '+sign():'');
-function banner(){if(!cloth.key||!plane.on)cloth.nu=!jourde();if(cloth.nu)return Object.assign(cloth,{key:'nu',w:1,h:1,z:1});const key=[msg,name,from,dpr,big(),document.fonts?.check('400 27px "Caveat Brush"')].join('|');if(cloth.key===key)return cloth;const k=document.createElement('canvas'),g=k.getContext('2d'),q=.56*big(),font='400 27px "Caveat Brush","Chakra Petch",cursive',s=drap();g.font=font;const w=Math.ceil(g.measureText(s).width)+34,h=35,z=Math.max(2,dpr);k.width=w*q*z;k.height=h*q*z;g.scale(q*z,q*z);
+function banner(){if(!cloth.key||!plane.on)cloth.nu=!VRAI&&!jourde();if(cloth.nu)return Object.assign(cloth,{key:'nu',w:1,h:1,z:1});const key=[msg,name,from,dpr,big(),document.fonts?.check('400 27px "Caveat Brush"')].join('|');if(cloth.key===key)return cloth;const k=document.createElement('canvas'),g=k.getContext('2d'),q=.56*big(),font='400 27px "Caveat Brush","Chakra Petch",cursive',s=drap();g.font=font;const w=Math.ceil(g.measureText(s).width)+34,h=35,z=Math.max(2,dpr);k.width=w*q*z;k.height=h*q*z;g.scale(q*z,q*z);
   g.fillStyle='#e9e3d4';g.fillRect(0,0,w,h);for(let i=0;i<w*2;i++){g.fillStyle=i%2?'rgba(255,255,255,.12)':'rgba(120,110,90,.07)';g.fillRect(rnd(0,w),0,rnd(.4,1.4),h)}g.fillStyle='rgba(110,98,78,.35)';g.fillRect(0,0,w,1.4);g.fillRect(0,h-1.4,w,1.4);g.fillRect(0,0,2.4,h);
   g.font=font;g.textBaseline='middle';g.fillStyle='#a3121f';g.fillText(s,17,h/2+1);return Object.assign(cloth,{key,k,w:w*q,h:h*q,z})}
 const plane={x:0,y:0,on:false,rest:8,mode:'vol'}; /* rest : secondes avant le prochain passage */
@@ -1341,7 +1365,7 @@ function drift(dt,free){const o=plane,P=o.P,b=banner(),l=WING(),gx=free?pull[0]:
 /* vol horizontal vu d'en bas : plus il est près, plus il est haut */
 const haut3=(o,z)=>{const bot=box()[1];return Math.max(-bot*.8,(o.h+(o.h-.1)*(z/1.09-1)*.5)*bot)};
 function aero(dt){const o=plane,[wd,bot]=box(),l=WING(),b=banner(),top=(wd+l)/5,mixed=F.calm<.05||E>.3||(drag&&drag.m>30),off=()=>{o.on=false;o.rest=60;o.mode='vol'};
-  if(!o.on){o.rest-=dt;if(o.rest<=0&&byday()&&level0()&&sea9()&&F.calm>3&&storm.k<.3&&!fisher.on&&!crew.length&&!ops.shut)Object.assign(o,{on:true,cnt:false,broke:null,fall:0,yeet:0,sunk:false,hurt:0,drop:false,mode:'vol',m:-1,r:0,x:wd/2+l/2,h:rnd(-.57,-.5),y:0,P:null});return}
+  if(!o.on){o.rest-=dt;if(o.rest<=0&&(AUJ||byday())&&level0()&&sea9()&&F.calm>3&&storm.k<.3&&!fisher.on&&!crew.length&&!ops.shut)Object.assign(o,{on:true,cnt:false,broke:null,fall:0,yeet:0,sunk:false,hurt:0,drop:false,mode:'vol',m:-1,r:0,x:wd/2+l/2,h:rnd(-.57,-.5),y:0,P:null});return}
   if(o.mode==='vol'){if(shock(o,o.x,l))return caught();o.x-=top*allure3(o,o.x)*dt;o.y=G3?haut3(o,voie3(o,o.x)):o.h*bot;
     /* une vague l'atteint-elle ? */
     if(quietT<1&&!F.solid&&flood.k<=0&&Math.abs(o.x)<wd/2){const p=pose();let n=0;for(const e of[-.35,-.1,.15,.35])for(const f of[0,.3])if(soaked(p.x+(Math.cos(p.a)*e-Math.sin(p.a)*f)*l,p.y+(Math.sin(p.a)*e+Math.cos(p.a)*f)*l))n++; /* fuselage et flotteurs */if(n>1)return caught()}
@@ -1384,7 +1408,7 @@ function tow(dt){const[wd,bot]=box(),b=banner(),mixed=F.calm<.05||E>.3||(drag&&d
     return side*o.v*(1+5*ease(clamp((o.flee||0)/2)))*sp};
   const toss=(o,q,f)=>{o.dx=o.a*q*Math.sin(t*3.1*f);o.dy=o.a*q*(.8*Math.sin(t*4.7*f+1)+.45*Math.sin(t*7.3*f));o.r=o.a*(.17*Math.sin(t*3.9*f+2)+.07*Math.sin(t*6.7*f))},fresh={on:true,flee:0,held:false,a:0,dx:0,dy:0,r:0};
   aero(dt);
-  const L=hull()||{w:200};if(night.k>0){if(!plane.on)plane.rest=8} /* chaque jour, l'hydravion à 8 s */
+  const L=hull()||{w:200};if(night.k>0&&!AUJ){if(!plane.on)plane.rest=8} /* chaque jour, l'hydravion à 8 s */
   if(fisher.on&&fisher.b);else if(fisher.on){fisher.x+=go(fisher,1,Math.max(0,wd/2-L.w*.5))*(G3?clamp(allure3(fisher,fisher.x),.6,fisher.flee?1:2.2):1);
     /* elle flotte : la hauteur et la pente viennent de l'eau, avec un peu d'inertie */
     const l=float(fisher.x-L.w*.3,fisher.s),m=float(fisher.x,fisher.s),n=float(fisher.x+L.w*.3,fisher.s),y=(l+m+n)/3,q=clamp(Math.atan2(n-l,L.w*.6),-.5,.5);fisher.s??=lvl;fisher.sv=((fisher.sv||0)+(y-fisher.s)*70*dt)*Math.exp(-dt*9);fisher.s+=fisher.sv*dt;fisher.rv=((fisher.rv||0)+(q-(fisher.r||0))*55*dt)*Math.exp(-dt*7);fisher.r=(fisher.r||0)+fisher.rv*dt;
@@ -1861,7 +1885,7 @@ function draw(t){
     c.globalAlpha=Math.min(1,acc*1.25);c.drawImage(near,0,0,W,H);c.globalAlpha=Math.max(0,Math.min(1,acc*1.3-.15));c.drawImage(far,0,0,W,H);c.globalAlpha=1}
   if(bouts.length)snow9();nightfall(t);astres();baie(t);fly9(t);feux(t);drawRaz(t);gulls(t);
   if(F.n)beams(watch,lamp,1,.75);if(santa.on&&F.n){c.globalAlpha=clamp(night.k*1.6-.6)*.94;sleigh(t);c.globalAlpha=1}
-  sky2(t);eclairs();flakes(false);
+  sky2(t);brume9(t);eclairs();flakes(false);
   if(F.n){armada(t,0);jets();if(veau9)scene9()}water(t);glacefeu();if(F.n)sail(t,1);bancs(t);armada(t,1);if(F.n){for(const o of units().sort((a,b)=>loin8(a)-loin8(b)))if(o===fisher&&!o.b){if(front3(o))sail(t,0)}else if(front3(o))unit(o,t,1);else if(o.b&&o.sf>0)unit(o,t,o.sf);orbs(t);if(bouts.length)render9(bouts.filter(front9));wreckage()}
   gouttes(t);flakes(true);blizzard(1);onGlass();blizzard(.3);if(far1())voyage(t);else if(orbit.c)encounter(orbit,orbit.c,true);
 }
@@ -1932,8 +1956,9 @@ if(touch){
 }
 
 /* Personnalisation */
+const SITE9='https://0hran.github.io/Christmas-fun/';
 /* les codes les plus courts, compatibles avec les liens déjà envoyés */
-const codes=(an,fete)=>[...(an?['antibes']:[]),...(fete===(an?'nouvelan':'noel')?[]:[fete])];
+const codes=(an,fete,jour=JOUR)=>[...(an?['antibes']:[]),...(fete==='jour'?['jour='+(jour||new Date(ici9()).toISOString().slice(0,10))]:fete===(an?'nouvelan':'noel')&&!(jour&&fete===FETE)?[]:[fete]),...(jour&&fete!=='jour'&&fete===FETE?['jour='+jour]:[])];
 function route(){let h=CARTE().reste;const p=h==='carte'||h.startsWith('pour-');$('edit').hidden=p;const[a,b='',f='']=h.slice(5).split('_');h==='carte'?setName(''):p?setName(dec(a),dec(b),dec(f)):setName($('pour').value,$('mot').value,$('de').value)}
 for(const i of['pour','mot','de'])$(i).addEventListener('input',()=>{setName($('pour').value,$('mot').value,$('de').value);$('out').hidden=true;$('dit').textContent='';$('copy').textContent='Copier le lien';self.claude?.hot?.snapshot(()=>({name:$('pour').value,mot:$('mot').value,de:$('de').value}))});
 $('edit').addEventListener('submit',async e=>{e.preventDefault();
@@ -1948,12 +1973,18 @@ $('edit').addEventListener('submit',async e=>{e.preventDefault();
   if(done){$('copy').textContent='Lien copié';$('dit').textContent=`Lien${name?' pour '+name:''} copié, colle-le où tu veux.`}
   else{pick();$('dit').textContent=navigator.share?'Touche « Partager », ou appuie longtemps sur le lien.':'Appuie longtemps sur le lien, puis choisis « Copier ».'}});
 $('envoi').addEventListener('click',async()=>{try{await navigator.share({title:wish(),url:$('lien').textContent})}catch(e){if(e.name!=='AbortError'){$('envoi').hidden=true;$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}}});
-addEventListener('hashchange',()=>{const q=CARTE();q.an===AN&&q.fete===FETE?route():location.reload()});
+{const d=$('date'),n=$('credit');if(FETE==='jour'){d.hidden=false;document.querySelector('[data-fete=jour]').hidden=true;d.value=JOUR;d.addEventListener('change',()=>{if(d.value&&d.value!==JOUR&&/^(19[4-9]|20\d)\d-/.test(d.value))aller9(codes(AN,'jour',d.value))})}
+  if(VRAI){n.hidden=false;n.innerHTML='Météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>'+(JOUR&&(JOUR0-ici9())/864e5>15?', connue quinze jours avant ; d’ici là, temps de saison.':'')}}
+/* la page se recharge avec les nouveaux codes ; ce qui est déjà écrit est gardé */
+function aller9(k){try{sessionStorage.setItem('brouillon',JSON.stringify({pour:$('pour').value,de:$('de').value,mot:$('mot').value===BASIC?'':$('mot').value}))}catch{}
+  /* la version claude.ai n'a pas le droit de lire la météo : ces deux cartes s'ouvrent sur le site */
+  if(BASE&&k.some(q=>/^(jour=|aujourdhui)/.test(q)))open(SITE9+'?'+k.join('&'),'_blank','noopener');
+  else if(BASE){history.replaceState(null,'',location.pathname+(k.length?'#'+k.join('-'):''));location.reload()}else location.href=location.pathname+(k.length?'?'+k.join('&'):'')}
+addEventListener('hashchange',()=>{const q=CARTE();q.an===AN&&q.fete===FETE&&q.jour===JOUR9?route():location.reload()});
 /* changer de ville ou de fête : la page se recharge avec le bon code ; ce qui est déjà écrit est gardé */
 {const m=$('mot');m.value=m.placeholder=BASIC}
 try{const b=JSON.parse(sessionStorage.getItem('brouillon')||'null');sessionStorage.removeItem('brouillon');if(b){$('pour').value=b.pour;$('de').value=b.de;if(b.mot)$('mot').value=b.mot}}catch{}
-for(const b of document.querySelectorAll('.choix button')){const an=b.dataset.ville?b.dataset.ville==='antibes':AN,fete=b.dataset.fete||FETE,ici=an===AN&&fete===FETE;b.ariaPressed=String(ici);b.addEventListener('click',()=>{if(ici)return;try{sessionStorage.setItem('brouillon',JSON.stringify({pour:$('pour').value,de:$('de').value,mot:$('mot').value===BASIC?'':$('mot').value}))}catch{}
-  const k=codes(an,fete);if(BASE){history.replaceState(null,'',location.pathname+(k.length?'#'+k.join('-'):''));location.reload()}else location.href=location.pathname+(k.length?'?'+k.join('&'):'')})}
+for(const b of document.querySelectorAll('.choix button')){const an=b.dataset.ville?b.dataset.ville==='antibes':AN,fete=b.dataset.fete||FETE,ici=an===AN&&fete===FETE;b.ariaPressed=String(ici);b.addEventListener('click',()=>{if(!ici)aller9(codes(an,fete))})}
 self.claude?.hot?.ready?.(d=>{if(d?.name||d?.mot||d?.de){$('de').value=d.de||'';$('pour').value=d.name||'';$('mot').value=d.mot||BASIC;route()}});
 route();document.fonts?.load('400 40px "Caveat Brush"').then(()=>{hidden.key='';prepare();if(calm)draw(0)}).catch(()=>{});
 

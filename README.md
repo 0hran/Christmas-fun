@@ -34,7 +34,12 @@ Les deux photos regardent le nord (Nice 8° plus à gauche : prise au large du q
 
 **Perséides.** De la mi-juillet à la fin août, surtout la nuit du 12 au 13 août : les étoiles filantes partent toutes du même point, près de Persée, plus nombreuses quand il monte et que la lune est couchée.
 
-Ouvrir un jour précis : `?14juillet&jour=2027-08-02`. Avec `&nuit`, la carte s'ouvre au coucher du soleil.
+## Aujourd'hui, ou un jour précis
+
+- **Aujourd'hui** (`?aujourdhui`) : la carte suit la vraie heure de la Côte d'Azur, toute la journée, avec le temps qu'il y fait. À minuit, elle passe au jour suivant. L'hydravion y passe aussi la nuit, pour qu'on voie toujours le message.
+- **Un jour précis** (`?jour=2021-07-03`) : la carte reste sur ce jour-là, qui recommence sans fin, avec le temps qu'il a fait heure par heure. Une fête peut s'y ajouter pour garder son message : `?14juillet&jour=2027-08-02`. Avec `&nuit`, elle s'ouvre au coucher du soleil.
+
+Nuages, pluie, neige, orage, brouillard et vent viennent de [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) : relevés depuis 1940, prévision jusqu'à quinze jours. Au-delà, ou sans réseau, la carte garde le temps de la saison. Le téléphone de celui qui ouvre la carte interroge directement ce service ; seules la ville et la date y sont envoyées, jamais le prénom ni le message. La version claude.ai ne peut pas lire la météo : ces deux cartes s'y ouvrent sur le site.
 
 Saisons : neige et gel du 1er décembre au 19 mars, averses du 22 septembre au 30 novembre, un orage tous les six jours l'été.
 
