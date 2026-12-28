@@ -39,7 +39,13 @@ Les deux photos regardent le nord (Nice 8° plus à gauche : prise au large du q
 - **Aujourd'hui** (`?aujourdhui`) : la carte suit la vraie heure de la Côte d'Azur, toute la journée, avec le temps qu'il y fait. À minuit, elle passe au jour suivant. L'hydravion y passe aussi la nuit, pour qu'on voie toujours le message.
 - **Un jour précis** (`?jour=2021-07-03`) : la carte reste sur ce jour-là, qui recommence sans fin, avec le temps qu'il a fait heure par heure. Une fête peut s'y ajouter pour garder son message : `?14juillet&jour=2027-08-02`. Avec `&nuit`, elle s'ouvre au coucher du soleil.
 
-Nuages, pluie, neige, orage, brouillard et vent viennent de [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0) : relevés depuis 1940, prévision jusqu'à quinze jours. Au-delà, ou sans réseau, la carte garde le temps de la saison. Le téléphone de celui qui ouvre la carte interroge directement ce service ; seules la ville et la date y sont envoyées, jamais le prénom ni le message. La version claude.ai ne peut pas lire la météo : ces deux cartes s'y ouvrent sur le site.
+Nuages, pluie, neige, orage, brouillard et vent sont vrais :
+
+- jours passés, depuis 2003 : relevés de l'aéroport de Nice, toutes les demi-heures, gardés par l'[Iowa Environmental Mesonet](https://mesonet.agron.iastate.edu/) ;
+- aujourd'hui et les neuf jours suivants : prévision de [MET Norway](https://www.met.no/) (CC BY 4.0) ;
+- de 1940 à 2002, du dixième au quinzième jour, ou si une source ne répond pas : [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0).
+
+Plus loin que quinze jours, ou sans réseau, un jour précis garde le temps de la saison ; la carte d'aujourd'hui montre un ciel dégagé et réessaie toutes les cinq minutes. Le téléphone de celui qui ouvre la carte interroge directement ces services ; seules la ville et la date y sont envoyées, jamais le prénom ni le message. La version claude.ai ne peut pas lire la météo : ces deux cartes s'y ouvrent sur le site.
 
 Saisons : neige et gel du 1er décembre au 19 mars, averses du 22 septembre au 30 novembre, un orage tous les six jours l'été.
 

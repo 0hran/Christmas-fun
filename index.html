@@ -388,14 +388,43 @@ let JOUR0=(()=>{if(AUJ)return ici9();if(JOUR)return Date.parse(JOUR);const d=new
 const rang=()=>VRAI?0:night.c<60?night.turn+1:Math.max(0,night.turn);
 /* le jour en cours : jour du mois, mois, rang dans l'année */
 const cal=()=>{const r=rang();if(cal.r!==r){const t=JOUR0+r*864e5,d=new Date(t);Object.assign(cal,{r,m:d.getUTCMonth()+1,j:d.getUTCDate(),n:Math.round((t-Date.UTC(d.getUTCFullYear(),0,1))/864e5)+1})}return cal};
-/* ==== La vraie météo ==== heure par heure, d'après Open-Meteo.com (CC BY 4.0) : relevés pour le passé, prévision jusqu'à quinze jours.
-   Plus loin, personne ne sait : la carte garde le temps de la saison. Seules la ville et la date sont envoyées, jamais le prénom. */
-const meteo={H:null,t0:0,lu:0,prete:false,W:null,k:-1};
-async function litmeteo(){const j=JOUR0,au=ici9(),iso=d=>new Date(d).toISOString().slice(0,10),e=(j-au)/864e5;meteo.lu=Date.now();if(e>15){meteo.prete=true;return}
-  const vieux=e<-60,fin=Math.min(j+864e5,vieux?1/0:au+15*864e5),V='cloud_cover,precipitation,snowfall,weather_code,wind_speed_10m,wind_direction_10m,temperature_2m',u=`https://${vieux?'archive-api':'api'}.open-meteo.com/v1/${vieux?'archive':'forecast'}?latitude=${AN?43.58:43.695}&longitude=${AN?7.13:7.275}&hourly=${V}&timezone=GMT&start_date=${iso(j-864e5)}&end_date=${iso(fin)}`;
-  try{const q=await fetch(u,{referrerPolicy:'no-referrer'});if(!q.ok)throw 0;const h=(await q.json()).hourly;if(j!==JOUR0)return;if(h?.time?.length&&h.cloud_cover?.some(v=>v!=null))Object.assign(meteo,{H:h,t0:Date.parse(h.time[0]+'Z'),k:-1})}catch{}meteo.prete=true}
+/* ==== La vraie météo ==== heure par heure. Jours passés, depuis 2003 : relevés de l'aéroport de Nice, gardés par l'Iowa Environmental Mesonet.
+   Aujourd'hui et les neuf jours suivants : prévision de MET Norway (yr.no, CC BY 4.0). Le reste, ou si l'une d'elles ne répond pas : Open-Meteo.com (CC BY 4.0).
+   Plus loin que quinze jours, personne ne sait : la carte garde le temps de la saison. Seules la ville et la date sont envoyées, jamais le prénom. */
+const meteo={H:null,t0:0,lu:0,prete:false,W:null,k:-1,src:[]};
+const LAT9=AN?43.58:43.695,LON9=AN?7.13:7.275,iso9=d=>new Date(d).toISOString().slice(0,10),
+  lit9=async u=>{const q=await fetch(u,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout?.(15e3)});if(!q.ok)throw 0;return q};
+/* une grille de 72 heures, de la veille au lendemain ; chaque source remplit les heures qu'elle connaît */
+const grille9=t0=>({t0,time:Array(72).fill(0),cloud_cover:Array(72).fill(null),precipitation:Array(72).fill(null),snowfall:Array(72).fill(null),weather_code:Array(72).fill(null),wind_speed_10m:Array(72).fill(null),wind_direction_10m:Array(72).fill(null),temperature_2m:Array(72).fill(null)});
+const met9=(G,i,o)=>{if(i>=0&&i<72&&G.cloud_cover[i]==null)for(const n in o)G[n][i]=o[n]};
+/* les relevés : deux par heure ; sans couche ni brouillard, c'est « CAVOK », ciel dégagé */
+async function aeroport9(G){const L=(await(await lit9(`https://mesonet.agron.iastate.edu/cgi-bin/request/asos.py?station=LFMN&data=drct,sknt,skyc1,skyc2,skyc3,skyc4,wxcodes,tmpf&sts=${iso9(G.t0)}T00:00Z&ets=${iso9(Math.min(G.t0+3*864e5,ici9()+2*864e5))}T00:00Z&tz=UTC&format=onlycomma&missing=null&report_type=3&report_type=4`)).text()).trim().split('\n').slice(1),P={};
+  for(const l of L){const[,q,d,v,a,b,e,f,w='',T]=l.split(','),t=Date.parse(q.replace(' ','T')+'Z');if(!(t<=Date.now()+36e5)||v==='null')continue;
+    const x=w==='null'?'':w.replace(/\bVC\w+/g,''),fg=/\b(?:FZ)?FG/.test(x),n=/\+/.test(x)?2:/-/.test(x)?0:1,eau=/RA|GR|GS/.test(x)?[.6,2.5,9][n]:/DZ/.test(x)?.2:0,nei=/SN|SG/.test(x)?[.5,1.5,3][n]:0;
+    (P[Math.round((t-G.t0)/36e5)]??=[]).push({c:fg?100:Math.max(...[a,b,e,f].map(k=>({FEW:20,SCT:45,BKN:78,OVC:100,VV:100})[k]||0),eau||nei?70:0),p:(/RA|DZ|GR|GS/.test(x)?eau:0)+nei/.7,s:nei,w:/TS/.test(x)?95:fg?45:nei?73:eau?61:0,v:v*1.852,d:+d||0,T:T==='null'?null:(T-32)/1.8})}
+  for(const i in P){const R=P[i],m=k=>R.reduce((q,o)=>q+(o[k]??0),0)/R.length,z=R.find(o=>o.T!=null);met9(G,+i,{cloud_cover:m('c'),precipitation:m('p'),snowfall:m('s'),weather_code:Math.max(...R.map(o=>o.w)),wind_speed_10m:m('v'),wind_direction_10m:R[0].d,temperature_2m:z?z.T:null})}}
+/* la prévision : d'heure en heure, puis de six heures en six heures */
+async function norvege9(G){for(const o of(await(await lit9(`https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${LAT9}&lon=${LON9}`)).json()).properties.timeseries){const i=Math.round((Date.parse(o.time)-G.t0)/36e5),d=o.data,h=d.next_1_hours?1:6,n=d.next_1_hours||d.next_6_hours,y=n?.summary.symbol_code||'',p=(n?.details.precipitation_amount||0)/h,nei=/snow/.test(y)?p*.7:/sleet/.test(y)?p*.35:0,a=d.instant.details;
+    if(n)for(let j=0;j<h;j++)met9(G,i+j,{cloud_cover:a.cloud_area_fraction,precipitation:p,snowfall:nei,weather_code:/thunder/.test(y)?95:/fog/.test(y)?45:nei?73:p>0?61:0,wind_speed_10m:a.wind_speed*3.6,wind_direction_10m:a.wind_from_direction,temperature_2m:a.air_temperature})}}
+async function openmeteo9(G,e){const vieux=e<-60,V='cloud_cover,precipitation,snowfall,weather_code,wind_speed_10m,wind_direction_10m,temperature_2m',h=(await(await lit9(`https://${vieux?'archive-api':'api'}.open-meteo.com/v1/${vieux?'archive':'forecast'}?latitude=${LAT9}&longitude=${LON9}&hourly=${V}&timezone=GMT&start_date=${iso9(G.t0)}&end_date=${iso9(vieux?G.t0+2*864e5:Math.min(G.t0+2*864e5,ici9()+15*864e5))}`)).json()).hourly;
+  h.time.forEach((t,i)=>{if(h.cloud_cover[i]!=null){const o={};for(const n of V.split(','))o[n]=h[n][i];met9(G,Math.round((Date.parse(t+'Z')-G.t0)/36e5),o)}})}
+async function litmeteo(){const j=JOUR0,e=(j-ici9())/864e5;meteo.lu=Date.now();if(e>15){meteo.prete=true;return}
+  const G=grille9(j-864e5),src=[],/* les heures à connaître : toute la journée, ou l'heure qu'il est */
+    manque=()=>{const a=AUJ?Math.floor((Date.now()-G.t0)/36e5):22,b=AUJ?a+1:46;let n=0;for(let i=a;i<b;i++)n+=G.cloud_cover[i]==null;return n>(AUJ?0:6)},
+    essai=async(n,f)=>{const k=()=>G.cloud_cover.filter(v=>v!=null).length,a=k();try{await f()}catch{}if(k()>a)src.push(n)};
+  if(!AUJ&&e<=0&&j>=Date.UTC(2003,0,2))await essai('aeroport',()=>aeroport9(G));
+  if(e>-1&&e<10)await essai('norvege',()=>norvege9(G));
+  if(AUJ&&manque())await essai('aeroport',()=>aeroport9(G));
+  if(manque())await essai('openmeteo',()=>openmeteo9(G,e));
+  if(j!==JOUR0)return;
+  if(!manque()){/* une heure sans relevé prend le temps de la plus proche */
+    const I=[...Array(72).keys()].filter(i=>G.cloud_cover[i]!=null);for(let i=0;i<72;i++)if(G.cloud_cover[i]==null){const k=I.reduce((a,b)=>Math.abs(b-i)<Math.abs(a-i)?b:a);for(const n in G)if(n!=='t0'&&n!=='time')G[n][i]=G[n][k]}
+    Object.assign(meteo,{H:G,t0:G.t0,k:-1,src})}
+  meteo.prete=true;credit9()}
+function credit9(){const n=$('credit');if(!n||!VRAI)return;const l=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`,N={aeroport:l('https://mesonet.agron.iastate.edu/','aéroport de Nice (IEM)'),norvege:l('https://www.met.no/','MET Norway'),openmeteo:l('https://open-meteo.com/','Open-Meteo.com')};n.hidden=false;
+  n.innerHTML=meteo.H?'Météo : '+meteo.src.map(k=>N[k]).join(', '):JOUR&&(JOUR0-ici9())/864e5>15?'Météo connue quinze jours avant ; d’ici là, temps de saison.':meteo.prete?(AUJ?'Météo injoignable pour l’instant.':'Météo injoignable : temps de saison.'):''}
 /* le temps qu'il fait à l'instant montré : null si on ne le connaît pas */
-function temps9(){if(!VRAI)return null;if(!meteo.lu||AUJ&&Date.now()-meteo.lu>18e5)litmeteo();if(!meteo.H)return meteo.prete?null:CLAIR9;
+function temps9(){if(!VRAI)return null;if(!meteo.lu||AUJ&&Date.now()-meteo.lu>(meteo.H?18e5:3e5))litmeteo();if(!meteo.H)return meteo.prete&&!AUJ?null:CLAIR9;/* aujourd'hui, pas de temps inventé */
   const t=ciel().t;if(meteo.k===t)return meteo.W;const H=meteo.H,x=clamp((t-meteo.t0)/36e5,0,H.time.length-1),i=Math.floor(x),f=x-i,k=Math.min(i+1,H.time.length-1),v=n=>{const a=H[n]?.[i]??H[n]?.[k]??0,b=H[n]?.[k]??a;return a+(b-a)*f},w=H.weather_code?.[f<.5?i:k]??0,d=(H.wind_direction_10m?.[f<.5?i:k]??0)*RAD;
   meteo.k=t;return meteo.W={nuage:clamp(v('cloud_cover')/100),pluie:Math.max(0,v('precipitation')-v('snowfall')/.7),neige:v('snowfall'),orage:w>=95,brume:w===45||w===48?1:0,vent:v('wind_speed_10m'),cote:-Math.sin(d-CAP*RAD),temp:v('temperature_2m')}}
 const CLAIR9={nuage:0,pluie:0,neige:0,orage:false,brume:0,vent:8,cote:1,temp:15};
@@ -1973,8 +2002,8 @@ $('edit').addEventListener('submit',async e=>{e.preventDefault();
   if(done){$('copy').textContent='Lien copié';$('dit').textContent=`Lien${name?' pour '+name:''} copié, colle-le où tu veux.`}
   else{pick();$('dit').textContent=navigator.share?'Touche « Partager », ou appuie longtemps sur le lien.':'Appuie longtemps sur le lien, puis choisis « Copier ».'}});
 $('envoi').addEventListener('click',async()=>{try{await navigator.share({title:wish(),url:$('lien').textContent})}catch(e){if(e.name!=='AbortError'){$('envoi').hidden=true;$('dit').textContent='Appuie longtemps sur le lien, puis choisis « Copier ».'}}});
-{const d=$('date'),n=$('credit');if(FETE==='jour'){d.hidden=false;document.querySelector('[data-fete=jour]').hidden=true;d.value=JOUR;d.addEventListener('change',()=>{if(d.value&&d.value!==JOUR&&/^(19[4-9]|20\d)\d-/.test(d.value))aller9(codes(AN,'jour',d.value))})}
-  if(VRAI){n.hidden=false;n.innerHTML='Météo : <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a>'+(JOUR&&(JOUR0-ici9())/864e5>15?', connue quinze jours avant ; d’ici là, temps de saison.':'')}}
+{const d=$('date');if(FETE==='jour'){d.hidden=false;document.querySelector('[data-fete=jour]').hidden=true;d.value=JOUR;d.addEventListener('change',()=>{if(d.value&&d.value!==JOUR&&/^(19[4-9]|20\d)\d-/.test(d.value))aller9(codes(AN,'jour',d.value))})}
+  credit9()}
 /* la page se recharge avec les nouveaux codes ; ce qui est déjà écrit est gardé */
 function aller9(k){try{sessionStorage.setItem('brouillon',JSON.stringify({pour:$('pour').value,de:$('de').value,mot:$('mot').value===BASIC?'':$('mot').value}))}catch{}
   /* la version claude.ai n'a pas le droit de lire la météo : ces deux cartes s'ouvrent sur le site */
