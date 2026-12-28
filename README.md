@@ -2,6 +2,21 @@
 
 Carte de vœux interactive : la neige tombe sur une ville de bord de mer, et un message au prénom du destinataire (« Joyeux Noël », ou un autre texte) apparaît creusé dans la neige quand la tempête recouvre l'écran.
 
+## Deux paysages
+
+Un code dans l'adresse choisit la carte. Sans code, tous les liens déjà envoyés ouvrent Menton, toute l'année.
+
+| Adresse | Carte |
+|---|---|
+| `…/Christmas-fun/#pour-Marie` | Menton, « Joyeux Noël » |
+| `…/Christmas-fun/?antibes#pour-Marie` | Antibes, « Bonne année 2027 » |
+
+Dans le formulaire, « Menton · Noël » et « Antibes · Nouvel An » passent de l'une à l'autre ; le lien copié contient le bon code. Le destinataire ne voit aucun bouton.
+
+**Antibes, Nouvel An** : les remparts, les deux tours et les Alpes enneigées. Ni poissons, ni avion, ni bateaux, ni Père Noël : une volée d'oiseaux traverse le ciel le jour. La nuit, un feu d'artifice part de derrière la vieille ville pendant une demi-minute : il éclaire les façades et se reflète dans la mer, puis le vœu s'écrit en étincelles avant le bouquet final. La neige, la glace, les vagues, la lune, la ville engloutie et la tempête qui porte le message sont les mêmes qu'à Menton ; les immeubles, eux, ne s'arrachent pas. Le message par défaut (« Bonne année 2027 ») n'est pas écrit dans le lien : ne pas le changer pour une autre année, mais prendre un nouveau code.
+
+## Menton, Noël
+
 - **Au calme** : des poissons nagent, et fuient si on touche l'eau près d'eux. Au bout de 25 secondes, un hydravion traverse l'écran en cinq secondes avec le message sur une banderole, puis une barque de pêche avec le message peint sur la coque (la mer dégèle pour elle). Quelques mouettes traversent le ciel. Si on secoue, la barque et le sous-marin ballottent sur place, puis s'échappent dès que c'est assez calme. L'hydravion poursuit sa route, sauf si une vague l'attrape : l'eau l'emporte avec sa banderole, et il redécolle une fois la mer calmée. Toute la mer gèle d'un bloc.
 - **Debout, en fin de nuit** : la tempête se lève et la neige envahit l'écran, avec le message creusé dedans. Une secousse la fait tomber, et baisser le téléphone la calme.
 - **Secouer le téléphone** (ou glisser la souris sur ordinateur) : la banquise se brise en icebergs 3D de toutes tailles, dont seule la pointe dépasse de l'eau. Au calme, ils fondent peu à peu et la mer reprend.
@@ -37,6 +52,6 @@ La nuit, on déplace la lune avec un doigt et on l'agrandit en écartant deux do
 
 Tant qu'elle est grosse, il ne neige pas, et l'eau s'en va lentement vers elle, paquet par paquet, sans revenir : la rapetisser fait retomber ce qui reste. Sous 60 % de la mer, plus aucun véhicule ne vient. Si on retourne le téléphone pendant que tout flotte, l'eau, les véhicules et les immeubles sortent par le haut de l'écran, pour de bon. Sur la mer gelée, un véhicule lâché se pose et y reste, tant que la glace ne casse pas. Le téléphone vibre quand on la touche.
 
-Aucune installation : une page HTML et dix images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
+Aucune installation : une page HTML et treize images dans `img/` (hydravion, barque, sous-marin, vedette, hélicoptère, poissons, mouettes et lune sont des rendus 3D faits avec Blender, réunis dans `objets4.webp` ; ovni, cosmonaute et satellite dans `espace.webp`).
 
 La Terre (`terre.webp`, `terre-nuit.webp`) est calculée à partir des cartes de la NASA (Blue Marble, lumières nocturnes) fournies avec [three-globe](https://github.com/vasturiano/three-globe).
