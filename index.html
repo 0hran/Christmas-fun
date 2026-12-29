@@ -2024,9 +2024,14 @@ let buzzT=0;const buzz=ms=>{if(calm||!navigator.vibrate)return;const n=performan
 /* ---- Secouée trop longtemps, la carte est arrachée au sol : ciel, nuages, puis la Terre qui s'éloigne ---- */
 const orbit={d:[.5,-.86],q:0,p:0,dir:0,hum:0,sky:null,cloud:null,shot:[null,null]};
 const far1=()=>orbit.p>0,toss1={x:0,y:0,m:0,p:0,t:0,a:[0,0]};
-function leave(dt){const o=orbit;if(o.c)return;const sh=E>.5&&shaking>0;if(shaking>0&&E>.12&&clock>o.hum&&!o.p){const k=clamp(o.q/8);buzz(14+E*30+k*k*55);o.hum=clock+.13}
-  if(!o.p){o.q=sh?o.q+dt:Math.max(0,o.q-dt*(E<.3?1.5:.4));if(o.q>4){globe(0);globe(1);iEsp.src||(iEsp.src='img/espace.webp')}if(o.q>8&&ok(o.shot[0])&&ok(o.shot[1])&&(G3||ok(iEsp))&&(toss1.m>toss1.p*.9||o.q>8.7)){ /* elle part au plus fort du geste, dans le sens du geste */
-    const a=toss1.p>.08?toss1.a:Math.hypot(vx,vy)>40?[vx,vy]:[.5,-.86],m=Math.hypot(...a);o.d=[a[0]/m,a[1]/m];o.q=0;o.p=.001;o.dir=1;o.hy=o.u=null;o.fait=false;Object.assign(ACT,ACT0);if(hand)drop();drag=null;stir=null;buzz(700)}return}
+/* Cinq larges allers-retours de gauche à droite, à l'horizontale vraie, arrachent la Terre. On retrouve le chemin parcouru par le téléphone (accélération intégrée deux fois) :
+   n compte les traversées d'au moins LARGE9 mètres, chacune dans l'autre sens que la précédente. Trembler, secouer de haut en bas ou s'arrêter ne compte pas. */
+const LARGE9=.13,TRAV9=10,va9={v:0,x:0,lo:0,hi:0,s:0,n:0,t:0};
+function va9er(a,h){const o=va9;o.v=(o.v+a*h)*Math.exp(-h/.5);o.x=(o.x+o.v*h)*Math.exp(-h/.8);const k=h/2;o.lo=Math.min(o.lo+(o.x-o.lo)*k,o.x);o.hi=Math.max(o.hi+(o.x-o.hi)*k,o.x);
+  const s=o.s>=0&&o.hi-o.x>LARGE9?-1:o.s<=0&&o.x-o.lo>LARGE9?1:0;if(s){o.s=s;o.n++;o.t=0;o.lo=o.hi=o.x}else if((o.t+=h)>1.3)o.n=o.s=0}
+function leave(dt){const o=orbit;if(o.c||o.p){va9.n=va9.s=0}if(o.c)return;const sh=va9.n;if(shaking>0&&E>.12&&clock>o.hum&&!o.p){const k=clamp(sh/TRAV9);buzz(14+E*30+k*k*55);o.hum=clock+.13}
+  if(!o.p){if(sh>1){globe(0);globe(1);iEsp.src||(iEsp.src='img/espace.webp')}if(sh>=TRAV9&&ok(o.shot[0])&&ok(o.shot[1])&&(G3||ok(iEsp))){ /* elle part au milieu de la dernière traversée, dans son sens */
+    const a=toss1.m>.08?[toss1.x,toss1.y]:toss1.p>.08?toss1.a:Math.hypot(vx,vy)>40?[vx,vy]:[.5,-.86],m=Math.hypot(...a);o.d=[a[0]/m,a[1]/m];o.q=0;o.p=.001;o.dir=1;o.hy=o.u=null;o.fait=false;Object.assign(ACT,ACT0);if(hand)drop();drag=null;stir=null;buzz(700)}return}
   /* le film va jusqu'à l'éclair ; derrière lui, tout est de nouveau en place */
   o.p+=dt;if(o.p>1.6)shape=null;if(o.p>=ACT.white+.25){o.c=o.p;o.p=0;o.dir=0;reborn();wake()}}
 /* L'ovni revient aussi quand la ville est détruite : il écrit le message dans le ciel, et son éclair remet le monde en place.
@@ -2260,7 +2265,7 @@ addEventListener('devicemotion',e=>{
     const lx=has?q.x:a.x-bx,ly=has?q.y:a.y-by,k=2.8*ease((Math.hypot(lx,ly)-2)/10),[X,Y]=turned(-(a.x+lx*k)*g,(a.y+ly*k)*g),m=v=>Math.max(-90,Math.min(90,v))/9.8;rawX+=(m(X)-rawX)*.75;rawY+=(m(Y)-rawY)*.75}
   snow.up=clamp(Math.hypot(bx,by)/Math.max(1,Math.hypot(bx,by,bz)));down(...turned(-bx*g,by*g),2.5);if(pivot){pivot=false;Gx=Hx;Gy=Hy;snap=true}
   const X=has?q.x:a.x-bx,Y=has?q.y:a.y-by,Z=has?q.z||0:(a.z||0)-bz,n=Math.max(0,Math.hypot(X,Y,Z)-(performance.now()<buzzT?3:0));
-  {const q=e.timeStamp,v=e.interval,h=Math.min(.05,v>0?(v<1?v:v/1000):(q-(toss1.t||q))/1000),k=Math.exp(-h/.22),[x,y]=turned(X*g,-Y*g);toss1.t=q;toss1.x=toss1.x*k+x*h;toss1.y=toss1.y*k+y*h;const m=Math.hypot(toss1.x,toss1.y);toss1.p*=Math.exp(-h/1.2);if(m>=toss1.p){toss1.p=m;toss1.a=[toss1.x,toss1.y]}toss1.m=m}
+  {const q=e.timeStamp,v=e.interval,h=Math.min(.05,v>0?(v<1?v:v/1000):(q-(toss1.t||q))/1000),k=Math.exp(-h/.22),[x,y]=turned(X*g,-Y*g);va9er(x*Math.cos(phi)-y*Math.sin(phi),h);toss1.t=q;toss1.x=toss1.x*k+x*h;toss1.y=toss1.y*k+y*h;const m=Math.hypot(toss1.x,toss1.y);toss1.p*=Math.exp(-h/1.2);if(m>=toss1.p){toss1.p=m;toss1.a=[toss1.x,toss1.y]}toss1.m=m}
   if(n<2.5){if(!shaking)tx=ty=0;return}
   rawX+=Z/9.8*.35;rawY+=Z/9.8*.45; /* d'avant en arrière, l'eau remue aussi */
   if(n>5)jerk=1;
