@@ -339,11 +339,13 @@ const snow={up:1,k:quiet?1:0,want:1};
 /* nue.k : couverture amenée par la neige. nues() : tout ce qui couvre le ciel hors de la tempête de fin de nuit. */
 const nue={k:quiet?.9:0,m:quiet?1:0},nues=()=>Math.max(pluie.ciel,nue.k),
 /* ce que les nuages cachent du ciel : à 1, ni soleil, ni lune, ni Père Noël */couvert=()=>Math.max(ease((nues()-.45)/.38),nue.m,ease(storm.k*1.8));
-function dose(dt){const w=temps9(),clair=night.k>0&&!luna.lost?1-ease((luna.s-1.3)/.7)*poids()*night.k:1,s=Gy<-.5?0:clamp((snow.up-.22)/.68),chute=hiver()?w?w.neige>.01?clamp(.3+w.neige*.7):0:1:0;
+/* debout9 : 1 téléphone debout, .71 à 45° (basculé en arrière ou penché de côté), 0 à plat */
+const debout9=()=>snow.up*Math.max(.7,Math.cos(phi)),chute9=u=>u<.6?.3*clamp((u-.22)/.38):u<.77?.3+.05*(u-.6)/.17:.35+.65*clamp((u-.77)/.17);
+function dose(dt){const droit9=debout9();const w=temps9(),clair=night.k>0&&!luna.lost?1-ease((luna.s-1.3)/.7)*poids()*night.k:1,s=Gy<-.5?0:chute9(droit9),chute=hiver()?w?w.neige>.01?clamp(.3+w.neige*.7):0:1:0;
   const veut=s>0&&clair>.02?(.05+.95*s**1.5)*clair*(artif()&&night.c>58&&night.c<98?.16:1)*chute:0,but=veut>0&&!orbit.p&&!orbit.c?(.34+.62*veut)*clair:0;
-  nue.k+=(but-nue.k)*(1-Math.exp(-dt*(but>nue.k?.42:.3)));if(nue.k<.004&&!but)nue.k=0;/* téléphone debout, il neige : tout le ciel est derrière les nuages */nue.m+=((but>0&&chute>0?ease((s-.42)/.34)*clair:0)-nue.m)*(1-Math.exp(-dt*.7));
+  nue.k+=(but-nue.k)*(1-Math.exp(-dt*(but>nue.k?.42:.3)));if(nue.k<.004&&!but)nue.k=0;/* téléphone debout, il neige : tout le ciel est derrière les nuages */nue.m+=((but>0&&chute>0?ease((s-.44)/.3)*clair:0)-nue.m)*(1-Math.exp(-dt*.7));
   /* il ne neige jamais plus que ne le permettent les nuages */
-  const a=Math.min(veut,.04*Math.sign(veut)+clamp((nue.k-.24)/.6));snow.k+=(a-snow.k)*Math.min(1,dt*1.8);if(snow.k<.01&&!a)snow.k=0;snow.want=Gy<-.5||!hiver()?0:clamp((snow.up-.74)/.18)*clair;averse(dt,clock)}
+  const a=Math.min(veut,.04*Math.sign(veut)+clamp((nue.k-.24)/.6));snow.k+=(a-snow.k)*Math.min(1,dt*1.8);if(snow.k<.01&&!a)snow.k=0;snow.want=Gy<-.5||!hiver()?0:clamp((droit9-.8)/.13)*clair;averse(dt,clock)}
 /* sous les nuages, plus de soleil franc : la même photo, sans ombres ni couleurs vives */
 function terne9(){const n=Math.max(nues(),clamp(storm.k*1.6));if(n<.02||!bg)return;if(terne9.of!==bg){terne9.of=bg;const k=terne9.k??=document.createElement('canvas');k.width=Math.max(1,Math.round(bg.width*.6));k.height=Math.max(1,Math.round(bg.height*.6));const g=k.getContext('2d');g.drawImage(bg,0,0,k.width,k.height);g.globalCompositeOperation='saturation';g.globalAlpha=.40;g.fillStyle='#808080';g.fillRect(0,0,k.width,k.height);g.globalAlpha=1;g.globalCompositeOperation='multiply';g.fillStyle='#b9c3d0';g.fillRect(0,0,k.width,k.height)}
   c.globalAlpha=ease(clamp(n*1.15))*.82*(1-.75*dark());c.drawImage(terne9.k,0,0,W,H);c.globalAlpha=1}
