@@ -110,7 +110,7 @@ const wake=()=>{idle=0;if(calm&&ready){calm=false;run()}};
 let ready=false,go=quiet;const start=()=>{if(ready)return;ready=true;size();cv.classList.add('on');if(!calm)setTimeout(()=>{go=true;run();setTimeout(()=>{try{G8=mk8()}catch(e){G8=null;console.warn('mer',e.message)}},60)},450)};
 const VUE=AN?'antibes':'menton',AX=AN?'-antibes':'';
 const img=n=>{const i=new Image(),src='img/'+n+'.webp'+(n.endsWith('antibes')?'?48':n.startsWith('creux')?'?45':'');if(location.protocol==='file:')i.src=src;else fetch(src).then(q=>q.ok?q.blob():Promise.reject()).then(b=>new Promise((y,z)=>{const q=new Image(),u=URL.createObjectURL(b);q.onload=()=>{i.src=u;y()};q.onerror=z;q.src=u})).catch(()=>{i.src=src});i.onload=()=>n===VUE?start():ready&&size();if(n===VUE)i.onerror=start;return i};
-const photo=img(VUE),iNear=img('neige-toits'+AX),iFar=img('neige-loin'+AX),iObj=img('objets4'),iLune=img('lune'),ok=i=>i.complete&&i.naturalWidth;
+const photo=img(VUE),iNear=img('neige-toits'+AX),iFar=img('neige-loin'+AX),iObj=img('objets5'),iLune=img('lune'),ok=i=>i.complete&&i.naturalWidth;
 /* Flocons à toutes les distances : z = proximité (taille, vitesse, flou). k : 0 point, 1 point lumineux, 2 cristal, 3 étoile, 4 flou au premier plan */
 const sky=Array.from({length:330},(_,i)=>{const u=i/330,k=u<.64?0:u<.83?1:u<.895?2:u<.93?3:4,q=Math.random();
   return{x:Math.random(),y:Math.random(),k,z:k===0?.3+q*q*.75:k===1?.45+q**1.6*1.1:k===2?.5+q**2*1.9:k===3?.5+q*.7:1.5+q*q*2.2,p:rnd(0,T),a:rnd(0,T),w:rnd(-.9,.9),m:i%3,vx:0,vy:0,q:Math.random(),s:quiet?1:0,off:!quiet}});
@@ -792,7 +792,7 @@ function nightsea(p,t){const k=night.k;if(k<=0)return;const d=dark(),M=moon(),a=
 
 /* Avion, barque, sous-marin, poissons et lune : de vrais rendus 3D, rangés dans une seule image.
    Une teinte d'air ou d'eau les fond dans le décor, comme tout ce qui est loin. */
-const POS={"barque":[0,0,640,360],"avion":[644,0,300,148],"sousmarin":[0,364,400,219],"argent":[404,364,150,46],"orange":[558,364,150,62],"sar":[712,364,150,72],"saupe":[866,364,150,54],"lune":[0,587,200,200],"vedette":[204,587,440,227],"helico":[648,587,300,132],"mouettes":[0,818,640,107]},kit={};
+const POS={"secours":[0,929,300,118],"panther":[304,929,300,136],"semirigide":[608,929,420,181],"patrouilleur":[0,1114,560,291],"barque":[0,0,640,360],"avion":[644,0,300,148],"sousmarin":[0,364,400,219],"argent":[404,364,150,46],"orange":[558,364,150,62],"sar":[712,364,150,72],"saupe":[866,364,150,54],"lune":[0,587,200,200],"vedette":[204,587,440,227],"helico":[648,587,300,132],"mouettes":[0,818,640,107]},kit={};
 function sprite(n,tint=''){const key=n+tint;if(kit[key])return kit[key];if(!ok(iObj))return null;const[x,y,w,h]=POS[n],k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');g.drawImage(iObj,x,y,w,h,0,0,w,h);if(tint){g.globalCompositeOperation='source-atop';g.fillStyle=tint;g.fillRect(0,0,w,h)}return kit[key]=k}
 const SEA='rgba(8,112,176,.42)',DEEP='rgba(10,84,104,.5)',AIR='rgba(150,190,222,.2)',big=()=>clamp(W/400,1,1.6);
 /* ---- La 3D : les vrais modèles, éclairés et tournés en direct ----
@@ -855,7 +855,7 @@ void main(){vec3 n=normalize(N),v=normalize(vec3(0.,0.,V.x)-P);if(dot(n,v)<0.)n=
       ask.clear()}}}
 /* attitude d'un objet. cap : 0 le nez à droite, PI/2 le nez vers nous, PI à gauche. pique : nez vers le haut. roulis. haut : d'où on le regarde.
    Renvoie une matrice (colonnes) du repère du modèle, z vers le haut, vers celui de l'écran, y vers le haut et z vers nous. */
-const nose3={avion:-1,helico:-1,mouette:-1};
+const nose3={avion:-1,secours:-1,panther:-1,mouette:-1};
 function att(n,cap,pique=0,roulis=0,haut=.1){const s=nose3[n]||1,mul=(A,B)=>{const C=new Float32Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[j*3+i]=A[i]*B[j*3]+A[3+i]*B[j*3+1]+A[6+i]*B[j*3+2];return C},co=Math.cos,si=Math.sin;
   /* base : x vers le nez, y à gauche du nez, z en haut */
   const X=a=>[1,0,0,0,co(a),si(a),0,-si(a),co(a)],Y=a=>[co(a),0,si(a),0,1,0,-si(a),0,co(a)],Z=a=>[co(a),si(a),0,-si(a),co(a),0,0,0,1],E=[1,0,0,0,0,-1,0,1,0],V=[1,0,0,0,co(haut),si(haut),0,-si(haut),co(haut)];
@@ -886,12 +886,12 @@ const voie3=(o,x)=>{const wd=box()[0],u=clamp((o===fisher?.5+x/wd:.5-x/wd),-.4,1
   long3=(x,z)=>{const wd=box()[0],b=-.78/wd;return z*z/Math.hypot(z-x*b,LO3()*b)};
 function depths(dt,t){if(!G3)return;const wd=box()[0],q=(a,b)=>1-Math.exp(-a*b);
   for(const o of[...units(),plane.on&&plane]){if(!o)continue;const g=prof3(o),held=!!hand&&hand.o===o,free=o===plane?o.mode==='pris':!!o.b,wet=o===plane?!!o.wetIn:!!o.b?.wet,sunk=isWreck(o);let zt=1,k=1.3;const[x]=toG(...where(o)),a=clamp(Math.abs(x)/(wd/2),0,1.4);
-    if(o.sf)o.sf=Math.max(0,o.sf-dt*1.5);if((o===fisher||o.k==='sar')&&!free){const u=clamp(.5+x/wd,0,1.2),want=!level0()?0:o===fisher?u:!ops.C?.3+.6*clamp(a):.3*(1-clamp(a)),n0=o.nr||0;g.fr=(g.fr??9)+dt;if(o===fisher&&g.fr>8)o.nr=want;else o.nr=n0+(want-n0)*q(o===fisher?.5+g.fr*.5:1.6,dt)}else if(o===fisher||o.k==='sar'){g.fr=0}
+    if(o.sf)o.sf=Math.max(0,o.sf-dt*1.5);if((o===fisher||o.k==='sar')&&!free){const u=clamp(.5+x/wd,0,1.2),want=!level0()?0:o===fisher?u:!cible(o)?.3+.6*clamp(a):.3*(1-clamp(a)),n0=o.nr||0;g.fr=(g.fr??9)+dt;if(o===fisher&&g.fr>8)o.nr=want;else o.nr=n0+(want-n0)*q(o===fisher?.5+g.fr*.5:1.6,dt)}else if(o===fisher||o.k==='sar'){g.fr=0}
     if(!free&&!held)g.lane=g.man=null;else g.lane??=clamp(g.z,.6,1.6);if(held){const q=g.man?null:vise8(o);zt=g.man||(q?clamp(prof3(q).z,.5,2.3):1.45);k=g.man?16:q?8:5;g.lane=g.z}else if(o.yeet){zt=.28;k=2}
     else if(o===plane){if(o.mode==='vol'){g.z=pass3(o,o.x);zt=g.z}else if(o.up){zt=1.7;k=.8}else zt=(g.lane||1)*(sunk?.92:1)}
     else if(free)zt=(g.lane||1)*(sunk?.92:1);
     else if(o===fisher){if(!free){zt=.66+1.46*(o.nr||0);k=g.fr>8?60:.8+g.fr*2}}
-    else if(!free){const go3=!ops.C;if(o.orb!=null&&ops.C){zt=loin8(ops.C)*(1+.36*o.orb);k=3}else if(o.k==='sar'){zt=.75+1.5*(o.nr||0);k=9}else zt=go3?1+.45*a:1-.46*a**1.5;if(!g.on)g.z=zt}
+    else if(!free){const go3=!cible(o);if(o.orb!=null&&ops.A){zt=loin8(ops.A)*(1+.36*o.orb);k=3}else if(o.k==='sar'){zt=.75+1.5*(o.nr||0);k=9}else zt=go3?1+.45*a:1-.46*a**1.5;if(!g.on)g.z=zt}
     if(!g.on){g.on=true;if(o===fisher)g.z=zt}
     if(o.asp){zt=o.asp.z;k=60}g.z+=(zt-g.z)*q(k,dt);
     /* le cap vient du mouvement réel, vers nous ou au loin ; à l'arrêt il garde le sien */
@@ -905,7 +905,7 @@ function depths(dt,t){if(!G3)return;const wd=box()[0],q=(a,b)=>1-Math.exp(-a*b);
 /* houle légère quand il suit sa route */
 const sway3=(o,t,w)=>{const g=prof3(o);return[g.p+Math.sin(t*1.1+w)*.03,g.r+Math.sin(t*.83+w*2)*.045,g.y+Math.sin(t*.37+w)*.035]};
 /* un véhicule de la flotte ; l'origine du dessin est à sa ligne de flottaison, au milieu */
-function body3(o,L,t,al,turn){const n=o===fisher?genre():FLEET[o.k].n;if(!G3)return false;const M=G3.m[n],m=o===fisher?1:o.m,nat=nose3[n]||1,[p,r,y]=sway3(o,t,o===fisher?0:o.p||1),g=prof3(o),boatish=o===fisher||o.k==='sar',R=att(n,capm(m,cap9(o))+y,p,r,boatish?.13:-.1);
+function body3(o,L,t,al,turn){const n=o===fisher?genre():genre9(o).n;if(!G3)return false;const M=G3.m[n],m=o===fisher?1:o.m,nat=nose3[n]||1,[p,r,y]=sway3(o,t,o===fisher?0:o.p||1),g=prof3(o),boatish=o===fisher||o.k==='sar',R=att(n,capm(m,cap9(o))+y,p,r,boatish?.13:-.1);if(o!==fisher)o.at3=k=>{const v=genre9(o).P[k],u=L.w*M.k;return[(M.ox-.5)*L.w*m*nat+u*(R[0]*v[0]+R[3]*v[1]+R[6]*v[2]),M.oy*L.h-L.wl-u*(R[1]*v[0]+R[4]*v[1]+R[7]*v[2])]};
   c.save();c.globalAlpha=al;c.translate((M.ox-.5)*L.w*m*nat,M.oy*L.h-L.wl);const ok3=put3(o,n,R,L.w*M.k,lux('air',lit1(o),turn,.05+.14*clamp(1.2-g.z)),g.z,{rotor:(o.p||0)*31,queue:(o.p||0)*53,flou:o.spin||0});c.restore();return ok3}
 /* reflet couché sur l'eau, par bandes ; à dessiner à la ligne de flottaison */
 function mirror3(o,L,n,t,al,wl){const T3=G3&&G3.got.get(o);if(!T3)return false;const M=G3.m[n],u=L.w*M.k,s=T3.h*u,dy=wl*L.h-M.oy*L.h,m=o===fisher?1:o.m,x0=(M.ox-.5)*L.w*m*(nose3[n]||1),N=20,H1=L.h*.92;for(let i=0;i<N;i++){const f=i/N,sy=(s+dy-(f+1/N)*H1)/(2*s)*T3.w;if(sy<0)break;c.globalAlpha=al*(1-f)**1.3;c.drawImage(G3.cv,T3.x,T3.y+sy,T3.w,H1/N/(2*s)*T3.w,x0-s+Math.sin(t*2.6+i*.9)*(.5+i*.16),f*L.h*.62,2*s,L.h*.62/N+.4)}return true}
@@ -1841,9 +1841,14 @@ function sail(t,d){if(!fisher.on||fisher.b)return;const S=hull();if(!S)return;co
   c.restore()}
 /* Véhicules qu'on peut saisir, lâcher, couler. b : corps libre, dans le repère de l'écran, centre au milieu ; sans b, il suit sa route
    dans le repère de la pesanteur. nat : côté où regarde l'image ; wl : ligne de flottaison, en part de la hauteur. */
-const crew=[],ops={wait:0,seen:0,T:null,C:null,air:0,fonte:false,n:0,back:false,get shut(){return this.n>=5}},lamp={k:0,x:0,y:0,o:null,p:0},watch={k:0,x:0,y:0},FLEET={sar:{n:'vedette',w:128,nat:1,wl:.9},heli:{n:'helico',w:84,nat:-1,wl:.5}};
+const crew=[],ops={wait:0,wait9:0,seen:0,T:null,C:null,A:null,air:0,fonte:false,n:0,back:false,get shut(){return this.n>=5}},lamp={k:0,x:0,y:0,o:null,p:0},watch={k:0,x:0,y:0},FLEET={sar:{n:'semirigide',P:{pr:[1.02,-.3,2.12],f1:[.55,0,2.8],f2:[-3.1,-1.1,.95]},w:112,nat:1,wl:0.846,pr:[0.628,0.235],f1:[0.57,0.023],f2:[0.094,0.599]},
+  heli:{n:'secours',P:{pr:[-2.09,-.12,-1.12],f1:[4.59,0,.85],f2:[-.2,0,-1.2]},w:112,nat:-1,wl:0.5,pr:[0.139,0.721],f1:[0.976,0.123],f2:[0.371,0.773],mo:[0.371,0.017],qu:[0.991,0.141]},
+  sar9:{n:'patrouilleur',P:{pr:[.81,-.25,1.78],f1:[-.744,-.35,2.6],f2:[-3.9,-.9,.7]},w:172,nat:1,wl:0.935,pr:[0.611,0.511],f1:[0.424,0.323],f2:[0.043,0.767]},
+  heli9:{n:'panther',P:{pr:[-1.78,-.17,-.76],f1:[5.3,0,2.5],f2:[-.2,0,-.65]},w:104,nat:-1,wl:0.5,pr:[0.17,0.821],f1:[0.963,0.012],f2:[0.341,0.809],mo:[0.341,0.232],qu:[0.886,0.468]}};
+/* mil : l'équipe militaire, qui ne vient que pour ce qu'on tient en l'air. Chaque équipe a sa cible. pr : projecteur, f1 et f2 : feux, mo et qu : rotors, en parts de l'image */
+const genre9=o=>FLEET[o.k+(o.mil?'9':'')],cible=o=>o.mil?ops.A:ops.T;
 let hand=null;
-function look(o){if(o===fisher){const S=hull();return S&&{k:S.k,w:S.w,h:S.h,wl:S.h*S.fl,nat:1,S}}const K=FLEET[o.k],k=sprite(K.n,AIR);if(!k)return null;const w=K.w*big(),h=w*k.height/k.width;return{k,w,h,wl:h*K.wl,nat:K.nat}}
+function look(o){if(o===fisher){const S=hull();return S&&{k:S.k,w:S.w,h:S.h,wl:S.h*S.fl,nat:1,S}}const K=genre9(o),k=sprite(K.n,AIR);if(!k)return null;const w=K.w*big(),h=w*k.height/k.width;return{k,w,h,wl:h*K.wl,nat:K.nat}}
 const where=o=>{/* dn3 : descendu vers nous */if(o===plane){const p=pose();return[p.x,p.y]}if(o.b)return[o.b.x,o.b.y];return toS(o.x+(o.dx||0),(o===fisher?o.s??lvl:o.y)+dn3(o))};
 const units=()=>fisher.on?[fisher,...crew]:crew,fleetBusy=()=>!asleep()&&(crew.length>0||!!fisher.b||(plane.on&&!!plane.sunk));
 /* de la route au corps libre, et retour */
@@ -1904,21 +1909,20 @@ function ride(o,w,dt){const l=float(o.x-w*.3,o.s),m=float(o.x,o.s),n=float(o.x+w
    Posé sur la glace : l'hélicoptère le trouve, la mer s'ouvre et il repart. Tenu en l'air trop longtemps : ils viennent tourner autour de lui.
    T : le véhicule perdu, C : celui dont ils s'occupent, air : depuis quand on en tient un. */
 function rescue(dt,t){const[wd,bot]=box(),sc=clamp(W/500,1,2),pose9=o=>dry9(o)&&!isHeld(o),down=o=>isWreck(o)||pose9(o),lost=[plane.on&&down(plane)&&plane,fisher.on&&fisher.b&&down(fisher)&&fisher,...crew.filter(o=>o.b&&down(o))].filter(o=>o&&!(hand&&hand.o===o)),
-    quiet=F.calm>.8&&level0()&&sea9(),find=k=>crew.find(o=>o.k===k&&!o.b?.sunk&&!isHeld(o)&&!pose9(o));
+    quiet=F.calm>.8&&level0()&&sea9(),find=(k,m)=>crew.find(o=>o.k===k&&!!o.mil===!!m&&!o.b?.sunk&&!isHeld(o)&&!pose9(o));
   ops.air=hand?ops.air+dt:0;const air=hand&&ops.air>3.5&&!isWreck(hand.o)&&!ops.shut?hand.o:null;
   if(ops.shut)ops.T=null;else if(!lost.includes(ops.T)){ops.T=lost[0]||null;ops.seen=0}
   if(ops.T&&pose9(ops.T)&&ops.seen>3)ops.fonte=true;if(!lost.length)ops.fonte=false;
   /* rien en surface : on arrête les recherches, tout ce qui a coulé reste au fond */
   if(ops.T&&ops.seen>9&&isWreck(ops.T)&&!dry9(ops.T)){for(const q of ops.back?lost.filter(q=>isWreck(q)&&!dry9(q)):[ops.T])gone(q);ops.T=null;ops.seen=0;return}
-  const T0=ops.C=air||ops.T,call=(k,x,y)=>crew.push({k,x,y,s:lvl,vx:0,vy:0,m:k==='sar'?1:-1,r:0,b:null,spin:k==='heli'?1:0,p:rnd(0,T)});
-  if(!T0||ops.shut){if(ops.shut||!crew.length)ops.wait=ops.seen=0}
-  else if(quiet){ops.wait+=dt;const room=crew.length<8;
-    if(room&&ops.wait>.3&&F.g<.4&&!F.solid&&!find('sar'))call('sar',-wd/2-70*big(),lvl);
-    if(room&&ops.wait>.6&&!find('heli'))call('heli',wd/2+44*big(),lvl-H*.36)}
-  let Tx=0,Ty=0;if(T0){[Tx,Ty]=toG(...where(T0))}const Tw=T0?(T0===plane?WING():look(T0)?.w||90)*loin8(T0):0,far9=(o,x)=>1+1.3*clamp((Math.abs(x-o.x)-40)/120);
+  ops.A=air;ops.C=air||ops.T;const call=(k,x,y,mil)=>crew.push({k,mil,x,y,s:lvl,vx:0,vy:0,m:k==='sar'?1:-1,r:0,b:null,spin:k==='heli'?1:0,p:rnd(0,T)});
+  const room=()=>crew.length<8,equipe=(w,m)=>{ops[w]+=dt;if(room()&&ops[w]>.3&&F.g<.4&&!F.solid&&!find('sar',m))call('sar',-wd/2-(m?105:70)*big(),lvl,m);if(room()&&ops[w]>.6&&!find('heli',m))call('heli',wd/2+(m?56:44)*big(),lvl-H*.36,m)};
+  if(!ops.T||ops.shut){if(ops.shut||!crew.some(o=>!o.mil))ops.wait=ops.seen=0}else if(quiet)equipe('wait',false);
+  if(!air){if(!crew.some(o=>o.mil))ops.wait9=0}else if(quiet)equipe('wait9',true);
+  const far9=(o,x)=>1+1.3*clamp((Math.abs(x-o.x)-40)/120);
   for(let i=crew.length-1;i>=0;i--){const o=crew[i],L=look(o);if(!L)continue;const w=L.w;o.spin+=((o.b?0:1)-o.spin)*Math.min(1,dt*(o.b?.sunk?2.2:.9));o.p+=o.spin*dt;
     if(o.b)continue;if(shock(o,o.x,w)||flood.k>.3||lift>.35){cutLoose(o);continue}
-    const S=find('sar'),X=wd/2-w*.55;let tx,ty,vm;
+    const T0=cible(o),air=!!o.mil&&!!T0,[Tx,Ty]=T0?toG(...where(T0)):[0,0],Tw=T0?(T0===plane?WING():look(T0)?.w||90)*loin8(T0):0,X=Math.max(0,wd/2-w*.55);let tx,ty,vm;
     if(o.k==='sar'){ty=0;tx=T0?clamp(air?Tx+Math.sin(t*.34)*wd*.34:Tx-w*.85,-X,X):wd/2+w*1.4;vm=T0?78*far9(o,tx):78;o.on=!!T0&&Math.abs(tx-o.x)<14}
     else if(o.k==='heli'){/* autour d'un véhicule tenu : un vrai cercle, qui passe devant puis derrière lui */const A=o.tour=(o.tour??0)+(air?dt*.62:0),R=Tw*.5+w*.62;o.orb=air?Math.sin(A):null;tx=air?clamp(Tx+Math.cos(A)*R,w*.3-wd/2,wd/2-w*.3):T0?clamp(Tx+w*.3+Math.sin(t*.55)*wd*.24,-X,X):-wd/2-w*1.6;vm=T0?64*far9(o,tx):95;if(air)o.libre=clock+3;ty=air?Math.min(lvl-H*.09,Ty-Math.sin(A)*-7*big()-w*.12)+Math.sin(t*.9)*3:lvl-H*(T0?.32:.42)+Math.sin(t*.9)*5;if(T0&&!air&&Math.abs(o.x-Tx)<wd*.4)ops.seen+=dt;if(Math.random()<dt*7&&rings.length<34&&F.calm>1){const q=o.x+rnd(-.6,.6)*w,[a,z]=toS(q,lvl+rnd(1,7));rings.push({x:a+W/2,y:z+H/2,a:1,q:rnd(.6,1.5)})}}
     const f=k=>clamp(k,-vm,vm)*sc;o.vx+=(f((tx-o.x)*.9)-o.vx)*Math.min(1,dt*1.3);o.x+=o.vx*dt;
@@ -1936,7 +1940,7 @@ function grab(x,y){let best=null,d0=1e9;const L=[...units(),plane.on&&plane].fil
   if(!best)return false;const[a,z]=where(best);hand={o:best,ox:a-x,oy:z-y,x:a,y:z};if(best===plane){cutLoose(plane);plane.sunk=false;plane.hurt=0;}else{cutLoose(best);best.b.sunk=false;best.b.hurt=0;best.b.tip=undefined;best.b.t=0}if(best.broke)best===plane?plane.sunk=true:best.b.sunk=true;return true}
 /* l'élan du doigt au moment où il lâche */
 function fling(n){const A=(hand.tr||[]).filter(p=>n-p.t<140);if(A.length<2)return[0,0];const a=A[0],b=A[A.length-1],q=Math.max(.016,(b.t-a.t)/1000),u=(b.x-a.x)/q,v=(b.y-a.y)/q,s=Math.hypot(u,v),k=s>420?clamp(s*1.5,950,2500)/s:1;return[u*k,v*k]}
-function gone(o){if(lamp.o===o)lamp.o=null;if(ops.T===o)ops.T=null;if(ops.C===o)ops.C=null;o.yeet=0;if(o===plane)Object.assign(plane,{on:false,sunk:false,hurt:0,mode:'vol',rest:50});else if(o===fisher)Object.assign(fisher,{on:false,b:null,rest:45});else{const i=crew.indexOf(o);if(i>=0)crew.splice(i,1);o.b=null}}
+function gone(o){if(lamp.o===o)lamp.o=null;if(ops.T===o)ops.T=null;if(ops.C===o)ops.C=null;if(ops.A===o)ops.A=null;o.yeet=0;if(o===plane)Object.assign(plane,{on:false,sunk:false,hurt:0,mode:'vol',rest:50});else if(o===fisher)Object.assign(fisher,{on:false,b:null,rest:45});else{const i=crew.indexOf(o);if(i>=0)crew.splice(i,1);o.b=null}}
 /* parti pour de bon : par les côtés, ou assez haut pour ne pas retomber */
 /* téléphone retourné : le haut de l'écran n'est pas un mur, ce qui y passe ne revient pas */
 function spill9(){if(Gy>=-.15)return;for(const o of[...units(),plane.on&&plane]){if(!o||isHeld(o)||!loosened(o))continue;if(o===plane?plane.P.every(q=>q.y<-H/2-6):o.b.y<-H/2-(look(o)?.w||90)*.62)gone(o)}}
@@ -1956,30 +1960,30 @@ function ray(x,y,a,l,al,sp=1){if(al<.01)return;if(!cone){cone=document.createEle
   c.save();c.translate(x,y);c.rotate(a);c.globalCompositeOperation='lighter';c.globalAlpha=al;c.drawImage(cone,0,-l*.31*sp,l,l*.62*sp);c.restore()}
 const glow=(x,y,r,al,col)=>{if(al<.01)return;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=al;if(col){const G=c.createRadialGradient(x,y,0,x,y,r);G.addColorStop(0,col);G.addColorStop(.25,col.replace(',1)',',.45)'));G.addColorStop(1,col.replace(',1)',',0)'));c.fillStyle=G;c.fillRect(x-r,y-r,2*r,2*r)}else if(halo)c.drawImage(halo,x-r,y-r,2*r,2*r);c.restore()};
 function unit(o,t,al){const L=look(o);if(!L)return;const{w,h,wl,k}=L,b=o.b,[x,y]=where(o),nt=dark(),dead=b?.sunk,m=o===fisher?1:o.m*L.nat;c.save();c.translate(W/2+x,H/2+y);c.rotate(b?b.a:-phi+(o.r||0));const zo=G3?prof3(o).z:1;c.scale(zo,zo);if(front3(o))wet3(w,h,t);let on3=false;if(G3)torn(o,-w*.62,-wl-h*.1,w*1.24,h*1.2,()=>{on3=body3(o,L,t,al,(b?b.a:-phi+(o.r||0))+phi)||on3});c.save();c.scale(Math.abs(m)<.12?.12*(Math.sign(m)||1):m,1);
-  if(!on3)torn(o,-w/2,-wl,w,h,()=>{c.globalAlpha=al;c.drawImage(k,-w/2,-wl,w,h);if(nt>.01){const D=o===fisher?L.S.n&&L.S.of===L.S.key?L.S.n:(L.S.of=L.S.key,L.S.n=dim(k,L.S.n)):sprite(FLEET[o.k].n,'rgba(18,30,68,.7)');c.globalAlpha=al*nt*(1-.88*lit1(o));c.drawImage(D,-w/2,-wl,w,h)}});
+  if(!on3)torn(o,-w/2,-wl,w,h,()=>{c.globalAlpha=al;c.drawImage(k,-w/2,-wl,w,h);if(nt>.01){const D=o===fisher?L.S.n&&L.S.of===L.S.key?L.S.n:(L.S.of=L.S.key,L.S.n=dim(k,L.S.n)):sprite(genre9(o).n,'rgba(18,30,68,.7)');c.globalAlpha=al*nt*(1-.88*lit1(o));c.drawImage(D,-w/2,-wl,w,h)}});
   const X=q=>(q-.5)*w,Y=q=>q*h-wl;
   if(o.k==='heli'&&!o.broke&&!on3){ /* rotors : un disque flou quand ils tournent, des pales quand ils s'arrêtent */
-    const f=o.spin,a=o.p*31,hx=X(.328),hy=Y(.03),R=w*.52;c.globalAlpha=al*f*.3;const G=c.createLinearGradient(hx-R,0,hx+R,0);G.addColorStop(0,'rgba(30,34,40,.75)');G.addColorStop(.5,'rgba(30,34,40,.18)');G.addColorStop(1,'rgba(30,34,40,.75)');c.fillStyle=G;c.beginPath();c.ellipse(hx,hy,R,w*.022,-.02,0,T);c.fill();
+    const f=o.spin,a=o.p*31,{mo:mo9,qu:qu9}=genre9(o),hx=X(mo9[0]),hy=Y(mo9[1]),R=w*.52;c.globalAlpha=al*f*.3;const G=c.createLinearGradient(hx-R,0,hx+R,0);G.addColorStop(0,'rgba(30,34,40,.75)');G.addColorStop(.5,'rgba(30,34,40,.18)');G.addColorStop(1,'rgba(30,34,40,.75)');c.fillStyle=G;c.beginPath();c.ellipse(hx,hy,R,w*.022,-.02,0,T);c.fill();
     c.strokeStyle='#1b1e24';c.lineWidth=w*.014;c.lineCap='round';for(let i=0;i<3;i++){const q=a+i*T/3;c.globalAlpha=al*(1-f*.62);c.beginPath();c.moveTo(hx,hy);c.lineTo(hx+Math.cos(q)*R,hy+Math.sin(q)*w*.02);c.stroke()}
-    const ax=X(.925),ay=Y(.33),r=w*.075;c.globalAlpha=al*f*.22;c.fillStyle='#22262c';c.beginPath();c.arc(ax,ay,r,0,T);c.fill();c.lineWidth=w*.011;c.globalAlpha=al*(1-f*.5);c.beginPath();c.moveTo(ax-Math.cos(a*1.7)*r,ay-Math.sin(a*1.7)*r);c.lineTo(ax+Math.cos(a*1.7)*r,ay+Math.sin(a*1.7)*r);c.stroke()}
-  if(!dead&&al>.5){const wink=(p,d)=>(t+(o.k==='sar'?0:.4))%p<d?1:0;
-    if(o.k==='sar'){const f=t*1.6%1,q=f<.08||(f>.16&&f<.24)?0:f>.5&&f<.58||(f>.66&&f<.74)?1:-1;if(q>=0){glow(X(q?.462:.405),Y(.325),w*(.09+.1*nt),1,'rgba(70,130,255,1)')}glow(X(.05),Y(.63),w*.05,nt,'rgba(255,60,40,1)')}
-    if(o.k==='heli'){glow(X(.97),Y(.02),w*.13,wink(1.1,.07)*(.5+.5*nt),'rgba(255,255,255,1)');glow(X(.4),Y(.78),w*.09,wink(1.4,.5)*(.25+.75*nt),'rgba(255,50,40,1)')}
+    const ax=X(qu9[0]),ay=Y(qu9[1]),r=w*.075;c.globalAlpha=al*f*.22;c.fillStyle='#22262c';c.beginPath();c.arc(ax,ay,r,0,T);c.fill();c.lineWidth=w*.011;c.globalAlpha=al*(1-f*.5);c.beginPath();c.moveTo(ax-Math.cos(a*1.7)*r,ay-Math.sin(a*1.7)*r);c.lineTo(ax+Math.cos(a*1.7)*r,ay+Math.sin(a*1.7)*r);c.stroke()}
+  if(!dead&&al>.5){const sm=Math.abs(m)<.12?.12*(Math.sign(m)||1):m,feu9=k=>{if(on3&&o.at3){const[a,b]=o.at3(k);return[a/sm,b]}const v=genre9(o)[k];return[X(v[0]),Y(v[1])]},wink=(p,d)=>(t+(o.k==='sar'?0:.4))%p<d?1:0;
+    if(o.k==='sar'){const f=t*1.6%1,q=f<.08||(f>.16&&f<.24)?0:f>.5&&f<.58||(f>.66&&f<.74)?1:-1;if(q>=0){const[a,b]=feu9('f1');glow(a+(q?1.5:-1.5),b,w*(.09+.1*nt),1,'rgba(70,130,255,1)')}glow(...feu9('f2'),w*.05,nt,'rgba(255,60,40,1)')}
+    if(o.k==='heli'){glow(...feu9('f1'),w*.13,wink(1.1,.07)*(.5+.5*nt),'rgba(255,255,255,1)');glow(...feu9('f2'),w*.09,wink(1.4,.5)*(.25+.75*nt),'rgba(255,50,40,1)')}
     if(o===fisher)glow(X(genre()==='yacht'?.45:.14),Y(genre()==='yacht'?.5:.4),w*.13,nt*.8)}
   c.restore();c.restore()}
 /* point d'une image, à l'écran */
-function spot(o,u,v){const L=look(o),[x,y]=where(o),a=o.b?o.b.a:-phi+(o.r||0),z=G3?prof3(o).z:1,p=(u-.5)*L.w*o.m*L.nat*z,q=(v*L.h-L.wl)*z;return[W/2+x+Math.cos(a)*p-Math.sin(a)*q,H/2+y+Math.sin(a)*p+Math.cos(a)*q]}
+function spot(o,u,v,n){const L=look(o),[x,y]=where(o),a=o.b?o.b.a:-phi+(o.r||0),z=G3?prof3(o).z:1,r3=n&&G3&&G3.got.has(o)&&o.at3?o.at3(n):null,p=(r3?r3[0]:(u-.5)*L.w*o.m*L.nat)*z,q=(r3?r3[1]:v*L.h-L.wl)*z;return[W/2+x+Math.cos(a)*p-Math.sin(a)*q,H/2+y+Math.sin(a)*p+Math.cos(a)*q]}
 const devant58=()=>plane.on&&eau9()&&flood.k<=0;
 function hydra9(t){if(plane.mode!=='vol'){afloat(t,1);return}c.save();c.translate(W/2,H/2);c.rotate(-phi);convoy(plane,t,'avion');c.restore()}
 function armada(t,d){if(!F.n)return;const U=units().filter(o=>o!==fisher||o.b);if(!d){beams(lamp,watch,-1,.8);const P0=U.filter(o=>!front3(o)).map(o=>[loin8(o),()=>unit(o,t,1)]);if(!front3(fisher))P0.push([loin8(fisher),()=>sail(t,0)]);if(plane.on&&!devant58())P0.push([loin8(plane),()=>hydra9(t)]);P0.sort((a,b)=>a[0]-b[0]).forEach(o=>o[1]());return}
   if(devant58())hydra9(t);U.sort((a,b)=>loin8(a)-loin8(b));
-  if(!U.length&&!plane.sunk)return;const full=flood.full>0,nt=dark(),T0=ops.C,alive=o=>!o.b;
+  if(!U.length&&!plane.sunk)return;const full=flood.full>0,nt=dark(),alive=o=>!o.b;
   /* reflet et remous de la vedette */
-  for(const o of crew)if(o.k==='sar'&&alive(o)&&!full){const L=look(o),{w,h,k}=L,n=18,sh=k.height/n;c.save();c.translate(W/2,H/2);c.rotate(-phi);c.translate(o.x,o.s+dn3(o));{const z=G3?prof3(o).z:1;c.scale(z,z)}const mir=mirror3(o,L,'vedette',t,.3*(1-.5*nt),.9);c.save();c.scale(o.m,1);if(!mir)for(let i=1;i<n;i++){c.globalAlpha=.3*(1-i/n)**1.3*(1-.5*nt);c.drawImage(k,0,k.height*.9-(i+1)*sh,k.width,sh,-w/2+Math.sin(t*2.6+i*.9)*(.5+i*.16),i*h*.6/n,w,h*.6/n+.4)}c.restore();
+  for(const o of crew)if(o.k==='sar'&&alive(o)&&!full){const L=look(o),{w,h,k}=L,n=18,sh=k.height/n;c.save();c.translate(W/2,H/2);c.rotate(-phi);c.translate(o.x,o.s+dn3(o));{const z=G3?prof3(o).z:1;c.scale(z,z)}const mir=mirror3(o,L,genre9(o).n,t,.3*(1-.5*nt),genre9(o).wl);c.save();c.scale(o.m,1);if(!mir)for(let i=1;i<n;i++){c.globalAlpha=.3*(1-i/n)**1.3*(1-.5*nt);c.drawImage(k,0,k.height*genre9(o).wl-(i+1)*sh,k.width,sh,-w/2+Math.sin(t*2.6+i*.9)*(.5+i*.16),i*h*.6/n,w,h*.6/n+.4)}c.restore();
       const q=clamp(Math.abs(o.vx)/60);c.fillStyle='#fff';for(let i=0;i<30;i++){const u=(i*.618+t*.55)%1;c.globalAlpha=(1-u)*.55*q;c.beginPath();c.ellipse(-Math.sign(o.vx||1)*w*(.42+u*.7),1.5+Math.sin(i*5)*1.8*(1+u),1.5+u*5,.7,0,0,T);c.fill()}c.restore()}
-  if(nt>.02&&!full)for(const o of crew){if(!alive(o))continue;const aim=(x,y,gx,gy)=>{const[a,z]=toS(gx,gy);return[Math.atan2(H/2+z-y,W/2+a-x),Math.hypot(H/2+z-y,W/2+a-x)]},[gx,gy0]=T0?toG(...where(T0)):[o.x+o.m*90,0],haut9=T0&&isHeld(T0);if(haut9){const[x,y]=o.k==='heli'?spot(o,.1,.74):spot(o,.55,.27),[a,l]=aim(x,y,gx,gy0-6);ray(x,y,a,Math.max(l*1.4,90),.7*nt,.7);glow(x,y,9*big(),nt);continue}
-    if(o.k==='heli'){const[x,y]=spot(o,.1,.74),px=T0?gx*.55+o.x*.45+Math.sin(t*.8)*46:o.x-60,[a,l]=aim(x,y,px,lvl),[X,Y]=toS(px,lvl+3);ray(x,y,a,l*1.75,.85*nt,.8);glow(x,y,9*big(),nt);c.save();c.translate(W/2+X,H/2+Y);c.rotate(-phi);c.scale(1,.2);glow(0,0,46*big(),.75*nt);c.restore()}
-    if(o.k==='sar'){const[x,y]=spot(o,.55,.27),px=T0?gx+Math.sin(t*.6+1)*52:o.x+o.m*170,[a,l]=aim(x,y,px,lvl+10),[X,Y]=toS(px,lvl+5);ray(x,y,a,Math.max(l*1.5,90),.8*nt,.7);glow(x,y,10*big(),nt);c.save();c.translate(W/2+X,H/2+Y);c.rotate(-phi);c.scale(1,.18);glow(0,0,34*big(),.6*nt);c.restore()}}}
+  if(nt>.02&&!full)for(const o of crew){if(!alive(o))continue;const T0=cible(o),pr9=genre9(o).pr,aim=(x,y,gx,gy)=>{const[a,z]=toS(gx,gy);return[Math.atan2(H/2+z-y,W/2+a-x),Math.hypot(H/2+z-y,W/2+a-x)]},[gx,gy0]=T0?toG(...where(T0)):[o.x+o.m*90,0],haut9=T0&&isHeld(T0);if(haut9){const[x,y]=o.k==='heli'?spot(o,...pr9,'pr'):spot(o,...pr9,'pr'),[a,l]=aim(x,y,gx,gy0-6);ray(x,y,a,Math.max(l*1.4,90),.7*nt,.7);glow(x,y,9*big(),nt);continue}
+    if(o.k==='heli'){const[x,y]=spot(o,...pr9,'pr'),px=T0?gx*.55+o.x*.45+Math.sin(t*.8)*46:o.x-60,[a,l]=aim(x,y,px,lvl),[X,Y]=toS(px,lvl+3);ray(x,y,a,l*1.75,.85*nt,.8);glow(x,y,9*big(),nt);c.save();c.translate(W/2+X,H/2+Y);c.rotate(-phi);c.scale(1,.2);glow(0,0,46*big(),.75*nt);c.restore()}
+    if(o.k==='sar'){const[x,y]=spot(o,...pr9,'pr'),px=T0?gx+Math.sin(t*.6+1)*52:o.x+o.m*170,[a,l]=aim(x,y,px,lvl+10),[X,Y]=toS(px,lvl+5);ray(x,y,a,Math.max(l*1.5,90),.8*nt,.7);glow(x,y,10*big(),nt);c.save();c.translate(W/2+X,H/2+Y);c.rotate(-phi);c.scale(1,.18);glow(0,0,34*big(),.6*nt);c.restore()}}}
 /* ---- Chocs entre véhicules ---- */
 const bits=[],puffs=[];let boule=null;
 const loosened=o=>o===plane?plane.mode==='pris':!!o.b,isHeld=o=>!!hand&&hand.o===o;
@@ -2230,7 +2234,7 @@ function draw(t){
 
 function size(){if(!ready)return;dpr=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;if(!W||!H)return;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);build();draw(0)}
 /* les modèles arrivent après la photo, sans la retarder */
-setTimeout(()=>{const e=document.createElement('script');e.src='modeles.js?59';e.onload=()=>{try{G3=mk3(self.MODELES)}catch{}self.MODELES=null};document.body.append(e)},900);
+setTimeout(()=>{const e=document.createElement('script');e.src='modeles.js?66';e.onload=()=>{try{G3=mk3(self.MODELES)}catch{}self.MODELES=null};document.body.append(e)},900);
 const ro=new ResizeObserver(size);ro.observe(cv);
 /* l'écran pivote : l'eau, elle, reste d'aplomb */
 let pivot=false;screen.orientation?.addEventListener?.('change',()=>{pivot=true});
